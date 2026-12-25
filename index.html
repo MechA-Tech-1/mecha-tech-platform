@@ -19,6 +19,7 @@
       --text-dim: #6B7280;
       --danger: #EF4444;
       --warning: #F59E0B;
+      --info: #3B82F6;
       --radius: 14px;
       --radius-lg: 20px;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -42,7 +43,6 @@
     button, input, select, textarea { font-family: inherit; }
     .hidden { display: none !important; }
     .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 20px; }
-    @media (min-width: 1440px) { .container { max-width: 1380px; } }
 
     /* Navbar */
     .navbar {
@@ -51,10 +51,7 @@
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 70px; gap: 16px;
-    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 70px; gap: 16px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.03em; }
     .brand-logo { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: #fff; flex-shrink: 0; }
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
@@ -62,7 +59,7 @@
 
     .nav-links { display: flex; align-items: center; gap: 6px; }
     .nav-link {
-      padding: 8px 13px; border-radius: 10px; font-size: 0.9rem; font-weight: 500;
+      padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; font-weight: 500;
       color: var(--text-muted); transition: all 0.2s; cursor: pointer; background: transparent; border: none;
     }
     .nav-link:hover, .nav-link.active { color: var(--text); background: var(--surface-2); }
@@ -78,38 +75,36 @@
     }
     .mobile-drawer.open { display: flex; }
 
-    @media (max-width: 900px) {
+    @media (max-width: 980px) {
       .nav-links { display: none; }
       .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
     }
 
     /* Buttons */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 10px 18px; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
       cursor: pointer; transition: all 0.2s; border: 1px solid transparent; white-space: nowrap;
     }
-    .btn-sm { padding: 7px 12px; font-size: 0.8rem; border-radius: 9px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     .btn-primary { background: var(--emerald); color: #05110C; }
     .btn-primary:hover { background: #34D399; transform: translateY(-1px); }
     .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
     .btn-ghost:hover { background: var(--surface-2); border-color: var(--emerald-border); }
+    .btn-info { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.4); color: #93C5FD; }
+    .btn-warning { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.4); color: #FCD34D; }
     .btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #FCA5A5; }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
 
-    /* Badges & Chips */
+    /* Badges */
     .badge {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
       background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border);
     }
-    .chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 10px; border-radius: 8px; font-size: 0.76rem;
-      background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border);
-    }
+    .badge-info { background: rgba(59, 130, 246, 0.14); color: #93C5FD; border-color: rgba(59, 130, 246, 0.4); }
+    .badge-danger { background: rgba(239, 68, 68, 0.14); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.4); }
 
-    /* Hero Editorial Split Hook */
+    /* Hero */
     .hero { position: relative; padding: 64px 0 56px; overflow: hidden; }
     .hero::before {
       content: ""; position: absolute; top: -140px; inset-inline-end: -120px;
@@ -141,53 +136,36 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
     }
     .trophy-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .trophy-caption {
-      padding: 12px 14px 4px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
+    .trophy-caption { padding: 12px 14px 4px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .trophy-caption strong { display: block; font-size: 0.92rem; }
     .trophy-caption span { font-size: 0.76rem; color: var(--emerald); font-family: var(--font-mono); }
 
     /* Sections & Cards */
-    .section { padding: 56px 0; }
+    .section { padding: 52px 0; }
     .section-head { text-align: center; max-width: 680px; margin: 0 auto 32px; }
     .section-head h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 8px; }
     .section-head p { color: var(--text-muted); font-size: 0.95rem; }
 
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); padding: 22px;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; }
     .card h3 { font-size: 1.08rem; margin-bottom: 6px; }
     .text-muted { color: var(--text-muted); }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
     .video-box {
       position: relative; aspect-ratio: 16 / 9; max-width: 820px; margin: 0 auto; border-radius: var(--radius-lg);
       background: #090E0C; border: 1px solid var(--emerald-border); overflow: hidden;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    .video-box iframe { width: 100%; height: 100%; border: 0; display: block; }
     @media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 640px) {
-      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-      .trophy-frame { aspect-ratio: 4 / 3; min-height: 220px; }
-      .hero { padding: 36px 0 32px; }
-      .section { padding: 38px 0; }
-    }
+    @media (max-width: 640px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } .hero { padding: 36px 0 32px; } .section { padding: 36px 0; } }
 
     /* Gallery */
-    .gallery-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      overflow: hidden; display: flex; flex-direction: column;
-    }
-    .gallery-img-wrap {
-      position: relative; aspect-ratio: 16 / 10; background: #0A0F0D;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px; text-align: center;
-    }
+    .gallery-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+    .gallery-img-wrap { position: relative; aspect-ratio: 16 / 10; background: #0A0F0D; display: flex; align-items: center; justify-content: center; }
     .gallery-img-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .gallery-meta { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .gallery-meta { padding: 12px 14px; }
     .gallery-meta strong { font-size: 0.88rem; }
 
     /* Forms */
@@ -198,39 +176,70 @@
       background: #0A0D0C; border: 1px solid var(--border); color: var(--text); font-size: 0.9rem; outline: none;
     }
     .input:focus, .select:focus, .textarea:focus { border-color: var(--emerald); }
-    .textarea { min-height: 84px; resize: vertical; }
-    .field-error { color: #FCA5A5; font-size: 0.78rem; margin-top: 4px; }
-
-    /* Tabs */
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .tab-btn {
-      padding: 9px 15px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
-      background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); cursor: pointer;
-    }
-    .tab-btn.active { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .textarea { min-height: 80px; resize: vertical; }
+    .field-error { color: #FCA5A5; font-size: 0.8rem; margin-top: 4px; }
 
     /* Tables */
     .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    th, td { padding: 11px 12px; text-align: start; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
-    th { color: var(--text-muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td { padding: 10px; text-align: start; border-bottom: 1px solid var(--border); font-size: 0.83rem; vertical-align: middle; }
+    th { color: var(--text-muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
 
     /* Chat */
-    .chat-layout { display: grid; grid-template-columns: 240px 1fr; gap: 16px; min-height: 440px; }
+    .chat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 16px; min-height: 460px; }
     @media (max-width: 768px) { .chat-layout { grid-template-columns: 1fr; } }
-    .chat-rooms { display: flex; flex-direction: column; gap: 6px; }
+    .chat-sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .chat-section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); margin-bottom: 6px; padding-inline-start: 6px; }
+    .chat-rooms { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
     .room-btn {
-      padding: 10px 12px; border-radius: 10px; text-align: start; cursor: pointer;
-      background: var(--surface-2); border: 1px solid transparent; color: var(--text-muted); font-weight: 600; font-size: 0.86rem;
+      padding: 9px 12px; border-radius: 10px; text-align: start; cursor: pointer;
+      background: var(--surface-2); border: 1px solid transparent; color: var(--text-muted); font-weight: 600; font-size: 0.84rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .room-btn.active { border-color: var(--emerald-border); color: var(--emerald); background: var(--emerald-soft); }
     .chat-box { display: flex; flex-direction: column; background: #0A0D0C; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-    .chat-messages { flex: 1; padding: 16px; overflow-y: auto; max-height: 360px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-messages { flex: 1; padding: 16px; overflow-y: auto; max-height: 380px; min-height: 300px; display: flex; flex-direction: column; gap: 10px; }
     .chat-empty { margin: auto; text-align: center; color: var(--text-dim); padding: 36px 16px; }
-    .msg { max-width: 80%; padding: 9px 13px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+    .msg { max-width: 82%; padding: 9px 13px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
     .msg.mine { align-self: flex-end; background: var(--emerald-dark); border-color: var(--emerald-border); }
-    .msg-meta { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px; }
+    .msg-meta { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .msg-ticks { font-size: 0.76rem; font-weight: 800; letter-spacing: -2px; color: var(--text-muted); margin-inline-start: 6px; }
+    .msg-ticks.seen { color: #34D399; }
+    .unread-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px;
+      background: var(--emerald); color: #05110C; font-size: 0.7rem; font-weight: 800;
+      margin-inline-start: 4px;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); display: inline-block; flex-shrink: 0; }
+    .status-dot.online { background: var(--emerald); box-shadow: 0 0 6px rgba(16, 185, 129, 0.7); }
     .chat-compose { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--surface); }
+
+    /* Profile Avatar */
+    .profile-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 22px; }
+    .avatar-circle {
+      width: 112px; height: 112px; border-radius: 50%; overflow: hidden;
+      background: var(--emerald-soft); border: 2px solid var(--emerald-border);
+      display: grid; place-items: center; font-size: 2.2rem; font-weight: 800; color: var(--emerald);
+      margin-bottom: 12px; position: relative;
+    }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-card {
+      width: 100%; max-width: 460px; background: var(--surface); border: 1px solid var(--emerald-border);
+      border-radius: var(--radius-lg); padding: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .perm-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .perm-row label { margin: 0; font-size: 0.88rem; cursor: pointer; flex: 1; }
+    .perm-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--emerald); cursor: pointer; }
 
     /* Toast */
     .toast {
@@ -241,13 +250,8 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    footer {
-      margin-top: auto; border-top: 1px solid var(--border); padding: 28px 0;
-      background: var(--surface); color: var(--text-muted); font-size: 0.86rem;
-    }
+    footer { margin-top: auto; border-top: 1px solid var(--border); padding: 28px 0; background: var(--surface); color: var(--text-muted); font-size: 0.86rem; }
     .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
-    .footer-links a:hover { color: var(--emerald); }
   </style>
 </head>
 <body>
@@ -268,28 +272,35 @@
       </a>
 
       <nav class="nav-links">
-        <button class="nav-link active" id="nav-home" onclick="navigate('home')" data-i18n="navHome">Home</button>
-        <button class="nav-link" onclick="scrollToSection('zeromine')" data-i18n="navZeroMine">ZeroMine</button>
-        <button class="nav-link" onclick="scrollToSection('teams')" data-i18n="navTeams">Teams</button>
-        <button class="nav-link" onclick="scrollToSection('gallery')" data-i18n="navGallery">Gallery</button>
-        <button class="nav-link" id="nav-apply" onclick="navigate('apply')" data-i18n="navApply">Apply</button>
-        <button class="nav-link" id="nav-signin" onclick="navigate('signin')" data-i18n="navSignIn">Sign In</button>
+        <button class="nav-link" onclick="navigate('home')">Home</button>
+        <button class="nav-link" onclick="scrollToSection('zeromine')">ZeroMine</button>
+        <button class="nav-link" onclick="scrollToSection('teams')">Teams</button>
+        <button class="nav-link" onclick="scrollToSection('gallery')">Gallery</button>
+        <button class="nav-link" id="nav-apply" onclick="navigate('apply')">Apply</button>
+        <button class="nav-link" id="nav-signin" onclick="navigate('signin')">Sign In</button>
+        <button class="nav-link hidden" id="nav-tasks" onclick="navigate('tasks')" style="color:var(--emerald);">Tasks</button>
+        <button class="nav-link hidden" id="nav-chat" onclick="navigate('chat')" style="color:var(--emerald);">Chat <span class="unread-badge hidden" id="nav-chat-badge">0</span></button>
+        <button class="nav-link hidden" id="nav-admin" onclick="navigate('admin')" style="color:var(--emerald);">Control Panel</button>
+        <button class="nav-link hidden" id="nav-profile" onclick="navigate('profile')">Profile</button>
       </nav>
 
       <div class="nav-actions">
-        <button class="btn btn-ghost btn-sm" id="lang-toggle" onclick="toggleLanguage()">AR</button>
         <button class="btn btn-danger btn-sm hidden" id="nav-logout-btn" onclick="logout()">Log Out</button>
         <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
       </div>
     </div>
 
     <div class="mobile-drawer" id="mobile-drawer">
-      <button class="nav-link" onclick="navigate('home'); toggleMobileMenu();" data-i18n="navHome">Home</button>
-      <button class="nav-link" onclick="scrollToSection('zeromine'); toggleMobileMenu();" data-i18n="navZeroMine">ZeroMine</button>
-      <button class="nav-link" onclick="scrollToSection('teams'); toggleMobileMenu();" data-i18n="navTeams">Teams</button>
-      <button class="nav-link" onclick="scrollToSection('gallery'); toggleMobileMenu();" data-i18n="navGallery">Gallery</button>
-      <button class="nav-link" onclick="navigate('apply'); toggleMobileMenu();" data-i18n="navApply">Apply</button>
-      <button class="nav-link" onclick="navigate('signin'); toggleMobileMenu();" data-i18n="navSignIn">Sign In</button>
+      <button class="nav-link" onclick="navigate('home'); toggleMobileMenu();">Home</button>
+      <button class="nav-link" onclick="scrollToSection('zeromine'); toggleMobileMenu();">ZeroMine</button>
+      <button class="nav-link" onclick="scrollToSection('teams'); toggleMobileMenu();">Teams</button>
+      <button class="nav-link" onclick="scrollToSection('gallery'); toggleMobileMenu();">Gallery</button>
+      <button class="nav-link" onclick="navigate('apply'); toggleMobileMenu();">Apply</button>
+      <button class="nav-link" onclick="navigate('signin'); toggleMobileMenu();">Sign In</button>
+      <button class="nav-link hidden" id="mob-tasks" onclick="navigate('tasks'); toggleMobileMenu();">Tasks</button>
+      <button class="nav-link hidden" id="mob-chat" onclick="navigate('chat'); toggleMobileMenu();">Chat <span class="unread-badge hidden" id="mob-chat-badge">0</span></button>
+      <button class="nav-link hidden" id="mob-admin" onclick="navigate('admin'); toggleMobileMenu();">Control Panel</button>
+      <button class="nav-link hidden" id="mob-profile" onclick="navigate('profile'); toggleMobileMenu();">Profile</button>
     </div>
   </header>
 
@@ -299,40 +310,36 @@
       <section class="hero">
         <div class="container hero-split">
           <div class="hero-copy">
-            <span class="badge" data-i18n="heroBadge">Best Team Spirit — Minesweepers 2026 · ZeroMine</span>
+            <span class="badge">Best Team Spirit — Minesweepers 2026 · ZeroMine</span>
             <h1 class="hero-wordmark">MECHA-<span class="accent">TECH</span></h1>
-            <div class="hero-hook" data-i18n="heroHook">Built to Clear Danger. Engineered as One.</div>
-            <p data-i18n="heroSub">Robotics team engineering practical solutions across mechanics, electronics, embedded control, and software.</p>
+            <div class="hero-hook">Built to Clear Danger. Engineered as One.</div>
+            <p>Robotics team engineering practical solutions across mechanics, electronics, embedded control, and software.</p>
             <div class="hero-actions">
-              <button class="btn btn-primary" onclick="navigate('apply')" data-i18n="ctaApply">Apply to Join</button>
-              <button class="btn btn-ghost" onclick="navigate('signin')" data-i18n="ctaSignIn">Sign In</button>
+              <button class="btn btn-primary" onclick="navigate('apply')">Apply to Join</button>
+              <button class="btn btn-ghost" onclick="navigate('signin')">Sign In</button>
             </div>
           </div>
 
           <div class="trophy-card">
-            <div class="trophy-frame" id="trophy-frame">
+            <div class="trophy-frame">
               <img src="assets/trophy.jpg" alt="MECHA-TECH Best Team Spirit Trophy" onerror="this.remove();" />
-              <div id="trophy-placeholder" style="padding:20px;">
-                <div style="font-size:2.4rem; margin-bottom:8px;">🏆</div>
-                <strong style="font-size:1rem;">Best Team Spirit Trophy</strong>
-                <p class="text-muted" style="font-size:0.8rem; margin-top:4px;">Minesweepers 2026 · ZeroMine</p>
-              </div>
             </div>
             <div class="trophy-caption">
               <div>
-                <strong data-i18n="trophyTitle">Best Team Spirit Award</strong>
+                <strong>Best Team Spirit Award</strong>
                 <span>ZeroMine — Minesweepers 2026</span>
               </div>
             </div>
           </div>
         </div>
       </section>
-            <!-- ZeroMine Standalone Video -->
+
+      <!-- ZeroMine Inline Video -->
       <section class="section" id="zeromine">
         <div class="container">
           <div class="section-head">
-            <h2 data-i18n="zmTitle">ZeroMine — Best Team Spirit Winner</h2>
-            <p data-i18n="zmSub">Our semi-autonomous landmine detection and collection robot from Minesweepers 2026.</p>
+            <h2>ZeroMine — Best Team Spirit Winner</h2>
+            <p>Our semi-autonomous landmine detection and collection robot from Minesweepers 2026.</p>
           </div>
           <div id="zm-player-box" class="video-box" onclick="playZeroMineInline()" style="cursor:pointer; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;">
             <img src="https://img.youtube.com/vi/Z-QIE-gkhnI/maxresdefault.jpg" alt="ZeroMine Official Video" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.88;" onerror="this.src='https://img.youtube.com/vi/Z-QIE-gkhnI/hqdefault.jpg';" />
@@ -341,45 +348,21 @@
               <strong style="font-size:1.05rem; color:#fff;">Play ZeroMine Video</strong>
             </div>
           </div>
-          <script>
-            function playZeroMineInline() {
-              const box = document.getElementById('zm-player-box');
-              if (!box || box.dataset.playing) return;
-              box.dataset.playing = '1';
-              box.style.cursor = 'default';
-              box.style.padding = '0';
-              box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/Z-QIE-gkhnI?autoplay=1&rel=0&modestbranding=1" title="ZeroMine Official Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position:absolute; inset:0; width:100%; height:100%; border:0;"></iframe>';
-            }
-          </script>
         </div>
       </section>
-
-
 
       <!-- Sub-Teams -->
       <section class="section" id="teams">
         <div class="container">
           <div class="section-head">
-            <h2 data-i18n="teamsTitle">Our Teams</h2>
-            <p data-i18n="teamsSub">Four specialized units working together on every robot.</p>
+            <h2>Our Teams</h2>
+            <p>Four specialized units working together on every robot.</p>
           </div>
           <div class="grid-4">
-            <div class="card">
-              <h3 style="color:var(--emerald);">Mechanical</h3>
-              <p class="text-muted" data-i18n="teamMechDesc">SolidWorks, MATLAB, CAD modeling, 3D printing, and hands-on workshop fabrication.</p>
-            </div>
-            <div class="card">
-              <h3 style="color:var(--emerald);">Hardware</h3>
-              <p class="text-muted" data-i18n="teamHwDesc">Electronics, PCB design, microcontrollers, sensors, and power systems.</p>
-            </div>
-            <div class="card">
-              <h3 style="color:var(--emerald);">Software</h3>
-              <p class="text-muted" data-i18n="teamSwDesc">ROS 2, embedded C++/Python, computer vision, and web platforms.</p>
-            </div>
-            <div class="card">
-              <h3 style="color:var(--emerald);">Non-Technical</h3>
-              <p class="text-muted" data-i18n="teamNonTechDesc">Media, design, PR, operations, and team coordination.</p>
-            </div>
+            <div class="card"><h3 style="color:var(--emerald);">Mechanical</h3><p class="text-muted">SolidWorks, MATLAB, CAD modeling, 3D printing, and hands-on workshop fabrication.</p></div>
+            <div class="card"><h3 style="color:var(--emerald);">Hardware</h3><p class="text-muted">Electronics, PCB design, microcontrollers, sensors, and power systems.</p></div>
+            <div class="card"><h3 style="color:var(--emerald);">Software</h3><p class="text-muted">ROS 2, embedded C++/Python, computer vision, and web platforms.</p></div>
+            <div class="card"><h3 style="color:var(--emerald);">Non-Technical</h3><p class="text-muted">Media, design, PR, operations, and team coordination.</p></div>
           </div>
         </div>
       </section>
@@ -388,8 +371,8 @@
       <section class="section" id="gallery">
         <div class="container">
           <div class="section-head">
-            <h2 data-i18n="galleryTitle">Our Work</h2>
-            <p data-i18n="gallerySub">Moments from building, testing, and competing together.</p>
+            <h2>Our Work</h2>
+            <p>Moments from building, testing, and competing together.</p>
           </div>
           <div class="grid-3" id="gallery-grid"></div>
         </div>
@@ -398,196 +381,25 @@
 
     <!-- APPLY VIEW -->
     <div id="view-apply" class="hidden section">
-      <div class="container" style="max-width:860px;">
+      <div class="container" style="max-width:760px;">
         <div class="card">
           <h2 style="margin-bottom:6px;">MECHA-TECH Application Form</h2>
-          <p class="text-muted" style="font-size:0.9rem; margin-bottom:22px;">Fill out all sections carefully. You will use your email and password to Sign In and track your status.</p>
-
-          <form id="apply-form" novalidate>
-            <h3 style="color:var(--emerald); margin-bottom:12px;">SECTION 1 — Personal Information</h3>
+          <p class="text-muted" style="font-size:0.9rem; margin-bottom:20px;">Fill out your details carefully to apply.</p>
+          <form onsubmit="handleApplySubmit(event)">
             <div class="grid-2">
-              <div class="field">
-                <label>Full Name * (English, 3–4 names)</label>
-                <input class="input" id="inp-fullname" required placeholder="Name Name Name" />
-                <div class="field-error hidden" id="err-fullname"></div>
-              </div>
-              <div class="field">
-                <label>Current academic year *</label>
-                <select class="select" id="inp-year" required>
-                  <option value="">Select...</option>
-                  <option>1st Year</option>
-                  <option>2nd Year</option>
-                  <option>3rd Year</option>
-                  <option>4th Year</option>
-                  <option>5th Year</option>
+              <div class="field"><label>Full Name (English) *</label><input class="input" id="inp-fullname" required /></div>
+              <div class="field"><label>Full Name (Arabic)</label><input class="input" id="inp-arabicname" /></div>
+              <div class="field"><label>Email Address *</label><input class="input" id="inp-email" type="email" required /></div>
+              <div class="field"><label>Phone / WhatsApp *</label><input class="input" id="inp-phone" required /></div>
+              <div class="field"><label>Track / Team *</label>
+                <select class="select" id="inp-track" required>
+                  <option>Mechanical</option><option>Hardware</option><option>Software</option><option>Non-Technical</option>
                 </select>
               </div>
-              <div class="field">
-                <label>College / University *</label>
-                <input class="input" id="inp-university" required placeholder="Faculty / University" />
-              </div>
-              <div class="field">
-                <label>Email address * (lowercase English only)</label>
-                <input class="input" id="inp-email" type="email" required placeholder="name@gmail.com" />
-                <div class="field-error hidden" id="err-email"></div>
-              </div>
-              <div class="field">
-                <label>WhatsApp / Phone Number * (11 digits)</label>
-                <input class="input" id="inp-phone" required maxlength="11" placeholder="01012345678" />
-                <div class="field-error hidden" id="err-phone"></div>
-              </div>
-              <div class="field">
-                <label>Do you have a CV? *</label>
-                <select class="select" id="inp-hascv" required onchange="toggleCvField()">
-                  <option value="">Select...</option>
-                  <option value="Yes">Yes</option>
-                  <option value="No">No</option>
-                </select>
-              </div>
-              <div class="field hidden" id="cv-url-wrap" style="grid-column:1 / -1;">
-                <label>CV Link (Google Drive / URL)</label>
-                <input class="input" id="inp-cvurl" placeholder="https://..." />
-              </div>
-              <div class="field">
-                <label>Account Password *</label>
-                <input class="input" id="inp-password" type="password" required minlength="6" placeholder="Min 6 characters" />
-              </div>
-              <div class="field">
-                <label>Confirm Password *</label>
-                <input class="input" id="inp-password2" type="password" required placeholder="Repeat password" />
-                <div class="field-error hidden" id="err-password"></div>
-              </div>
+              <div class="field"><label>Account Password *</label><input class="input" id="inp-password" type="password" required minlength="6" /></div>
             </div>
-
-            <h3 style="color:var(--emerald); margin:20px 0 12px;">SECTION 2 — Motivation &amp; Experience</h3>
-            <div class="field">
-              <label>Why do you want to join MECHA-TECH? *</label>
-              <textarea class="textarea" id="inp-motivation" required></textarea>
-            </div>
-            <div class="field">
-              <label>Previous experiences, projects, courses, or activities *</label>
-              <textarea class="textarea" id="inp-experience" required placeholder="If none, write None"></textarea>
-            </div>
-
-            <h3 style="color:var(--emerald); margin:20px 0 12px;">SECTION 3 — Team Selection</h3>
-            <div class="grid-2">
-              <div class="field">
-                <label>Which type of role are you interested in? *</label>
-                <select class="select" id="inp-roletype" required onchange="toggleRoleFields()">
-                  <option value="">Select...</option>
-                  <option value="Technical">Technical</option>
-                  <option value="Non-Technical">Non-Technical</option>
-                  <option value="Both">Both Technical &amp; Non-Technical</option>
-                </select>
-              </div>
-              <div class="field hidden" id="tech-field-wrap">
-                <label>Technical Track</label>
-                <select class="select" id="inp-techtrack">
-                  <option value="">Select...</option>
-                  <option>Mechanical</option>
-                  <option>Hardware</option>
-                  <option>Software</option>
-                  <option>APP</option>
-                  <option>WEP</option>
-                </select>
-              </div>
-              <div class="field hidden" id="nontech-field-wrap">
-                <label>Non-Technical Track</label>
-                <select class="select" id="inp-nontechtrack">
-                  <option value="">Select...</option>
-                  <option>Media &amp; Design</option>
-                  <option>PR</option>
-                  <option>Operations</option>
-                </select>
-              </div>
-            </div>
-
-            <h3 style="color:var(--emerald); margin:20px 0 12px;">SECTION 4 — Commitment</h3>
-            <div class="grid-2">
-              <div class="field">
-                <label>Weekly commitment *</label>
-                <select class="select" id="inp-weekly" required>
-                  <option value="">Select...</option>
-                  <option>3–5 hours</option>
-                  <option>5–8 hours</option>
-                  <option>8–12 hours</option>
-                  <option>12+ hours</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Regular meetings and activities *</label>
-                <select class="select" id="inp-meetings" required>
-                  <option value="">Select...</option>
-                  <option>Yes, regularly</option>
-                  <option>Usually, with occasional conflicts</option>
-                  <option>Limited availability</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>How do you handle a task you do not know? *</label>
-                <select class="select" id="inp-unknown" required>
-                  <option value="">Select...</option>
-                  <option>Research and solve it myself</option>
-                  <option>Try first, then ask for help</option>
-                  <option>Ask someone immediately</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Comfortable under deadlines and competition pressure? *</label>
-                <select class="select" id="inp-pressure" required>
-                  <option value="">Select...</option>
-                  <option>Yes</option>
-                  <option>Sometimes</option>
-                  <option>No</option>
-                </select>
-              </div>
-            </div>
-
-            <h3 style="color:var(--emerald); margin:20px 0 12px;">SECTION 5 — Financial / Team Support</h3>
-            <div class="grid-2">
-              <div class="field">
-                <label>Paid technical courses or training contribution *</label>
-                <select class="select" id="inp-courses" required>
-                  <option value="">Select...</option>
-                  <option>Yes</option>
-                  <option>Maybe, depending on the cost</option>
-                  <option>No</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Materials or component contribution *</label>
-                <select class="select" id="inp-materials" required>
-                  <option value="">Select...</option>
-                  <option>Yes</option>
-                  <option>Maybe, depending on the cost</option>
-                  <option>No</option>
-                </select>
-              </div>
-            </div>
-
-            <h3 style="color:var(--emerald); margin:20px 0 12px;">SECTION 6 — Interview Scheduling</h3>
-            <p class="text-muted" style="font-size:0.84rem; margin-bottom:12px;">Choose one available interview slot. Expired or full slots are hidden automatically.</p>
-            <div class="grid-2">
-              <div class="field">
-                <label>Interview Day *</label>
-                <select class="select" id="inp-int-day" onchange="renderApplyInterviewTimes()"></select>
-              </div>
-              <div class="field">
-                <label>Interview Time *</label>
-                <select class="select" id="inp-int-time"></select>
-              </div>
-            </div>
-            <p class="text-muted hidden" id="no-slots-msg" style="font-size:0.84rem; color:#FCD34D; margin-bottom:12px;">
-              There are currently no available interview appointments. You can still submit your application and check again later.
-            </p>
-
-            <h3 style="color:var(--emerald); margin:20px 0 12px;">SECTION 7 — Final</h3>
-            <div class="field">
-              <label>Anything else you would like us to know? (Optional)</label>
-              <textarea class="textarea" id="inp-anything"></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width:100%; padding:13px;">Submit Application</button>
+            <div class="field"><label>Why do you want to join MECHA-TECH?</label><textarea class="textarea" id="inp-motivation"></textarea></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Submit Application</button>
           </form>
         </div>
       </div>
@@ -595,10 +407,10 @@
 
     <!-- SIGN IN VIEW -->
     <div id="view-signin" class="hidden section">
-      <div class="container" style="max-width:460px;">
+      <div class="container" style="max-width:440px;">
         <div class="card">
-          <h2 style="margin-bottom:6px;" data-i18n="signInTitle">Sign In</h2>
-          <p class="text-muted" style="font-size:0.88rem; margin-bottom:20px;">Use your registered Email and Password to access your profile.</p>
+          <h2 style="margin-bottom:6px;">Sign In</h2>
+          <p class="text-muted" style="font-size:0.88rem; margin-bottom:20px;">Use your registered Email and Password to access Tasks, Chat, and your Profile.</p>
           <form onsubmit="handleSignIn(event)">
             <div class="field">
               <label>Email Address</label>
@@ -611,1144 +423,887 @@
             <div class="field-error hidden" id="login-error" style="margin-bottom:12px;"></div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
           </form>
-          <div style="margin-top:16px; padding:10px 12px; border-radius:10px; background:var(--surface-2); font-size:0.78rem; color:var(--text-muted);">
-            <strong>Admin Setup:</strong> Update <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> at the top of the script with your own credentials.
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS VIEW -->
+    <div id="view-tasks" class="hidden section">
+      <div class="container">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px;">
+          <div>
+            <h2>Tasks &amp; Submissions</h2>
+            <p class="text-muted" style="font-size:0.88rem;">View team tasks, submit your work link, and track your scores.</p>
+          </div>
+          <button class="btn btn-primary btn-sm hidden" id="btn-new-task" onclick="toggleTaskForm()">+ New Task</button>
+        </div>
+
+        <div class="card hidden" id="create-task-card" style="margin-bottom:20px; border-color:var(--emerald-border);">
+          <h3 style="color:var(--emerald); margin-bottom:12px;">Publish New Task</h3>
+          <form onsubmit="handleCreateTask(event)">
+            <div class="grid-2">
+              <div class="field"><label>Task Title *</label><input class="input" id="tk-title" required placeholder="e.g. Chassis CAD V2" /></div>
+              <div class="field"><label>Team *</label>
+                <select class="select" id="tk-team">
+                  <option>All</option><option>Mechanical</option><option>Hardware</option><option>Software</option><option>Non-Technical</option>
+                </select>
+              </div>
+              <div class="field"><label>Deadline *</label><input class="input" id="tk-deadline" type="date" required /></div>
+              <div class="field"><label>Max Score (pts) *</label><input class="input" id="tk-score" type="number" value="10" required /></div>
+            </div>
+            <div class="field"><label>Description</label><textarea class="textarea" id="tk-desc" placeholder="Requirements and submission instructions..."></textarea></div>
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleTaskForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Publish Task</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="grid-2" id="tasks-list"></div>
+      </div>
+    </div>
+
+    <!-- CHAT VIEW -->
+    <div id="view-chat" class="hidden section">
+      <div class="container">
+        <div style="margin-bottom:18px;">
+          <h2>Team Chat &amp; Direct Messages</h2>
+          <p class="text-muted" style="font-size:0.88rem;" id="chat-access-hint">You only see #General, your team room, and your private messages.</p>
+        </div>
+        <div class="chat-layout">
+          <div class="chat-sidebar">
+            <div>
+              <div class="chat-section-label">Team Channels</div>
+              <div class="chat-rooms" id="chat-rooms-list"></div>
+            </div>
+            <div>
+              <div class="chat-section-label">Direct Messages</div>
+              <div class="chat-rooms" id="chat-dm-list"></div>
+            </div>
+            <div id="admin-dm-oversight-wrap" class="hidden">
+              <div class="chat-section-label" style="color:var(--emerald);">Admin Oversight (All DMs)</div>
+              <div class="chat-rooms" id="chat-admin-dm-list"></div>
+            </div>
+          </div>
+
+          <div class="chat-box">
+            <div style="padding:12px 16px; border-bottom:1px solid var(--border); background:var(--surface); font-weight:700; display:flex; align-items:center; justify-content:space-between;" id="chat-room-title"># General</div>
+            <div class="chat-messages" id="chat-messages"></div>
+            <form class="chat-compose" onsubmit="sendChatMessage(event)">
+              <input class="input" id="chat-input" placeholder="Write a message..." required />
+              <button type="submit" class="btn btn-primary btn-sm">Send</button>
+            </form>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- PORTAL VIEW -->
-    <div id="view-portal" class="hidden section">
+    <!-- ADMIN / CO-LEADER CONTROL PANEL -->
+    <div id="view-admin" class="hidden section">
       <div class="container">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px;">
           <div>
-            <h2 id="portal-heading">My Profile &amp; Application Status</h2>
-            <p class="text-muted" id="portal-sub" style="font-size:0.88rem;"></p>
+            <h2 id="panel-title">Control Panel — Team &amp; Accounts</h2>
+            <p class="text-muted" style="font-size:0.88rem;">Manage team members, roles, permissions, passwords, and account statuses.</p>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <a id="jitsi-btn" href="https://meet.jit.si/mecha-tech-room" target="_blank" rel="noopener" class="btn btn-ghost btn-sm hidden">Join Online Meeting ↗</a>
-          </div>
+          <button class="btn btn-primary btn-sm hidden" id="btn-open-add-member" onclick="toggleAddMemberForm()">+ Add Team Member</button>
         </div>
 
-        <div class="tabs">
-          <button class="tab-btn active" id="tab-btn-profile" onclick="openPortalTab('profile', this)">Profile &amp; Status</button>
-          <button class="tab-btn hidden" id="tab-btn-tasks" onclick="openPortalTab('tasks', this)">Tasks &amp; Submissions</button>
-          <button class="tab-btn hidden" id="tab-btn-leaderboard" onclick="openPortalTab('leaderboard', this)">Leaderboard</button>
-          <button class="tab-btn hidden" id="tab-btn-chat" onclick="openPortalTab('chat', this)">Team Chat</button>
-          <button class="tab-btn hidden" id="tab-btn-admin" onclick="openPortalTab('admin', this)">Admin Panel</button>
+        <div class="card hidden" id="add-member-card" style="margin-bottom:20px; border-color:var(--emerald-border);">
+          <h3 style="color:var(--emerald); margin-bottom:12px;">Add New Member Directly</h3>
+          <form onsubmit="handleAdminAddMember(event)">
+            <div class="grid-3">
+              <div class="field"><label>Code *</label><input class="input" id="am-code" required placeholder="1014" /></div>
+              <div class="field"><label>English Name *</label><input class="input" id="am-name-en" required /></div>
+              <div class="field"><label>Arabic Name</label><input class="input" id="am-name-ar" /></div>
+              <div class="field"><label>Email *</label><input class="input" id="am-email" type="email" required /></div>
+              <div class="field"><label>Phone *</label><input class="input" id="am-phone" required /></div>
+              <div class="field"><label>Track</label><input class="input" id="am-track" placeholder="Software / Mechanical / Hardware" /></div>
+              <div class="field"><label>National ID</label><input class="input" id="am-nid" /></div>
+              <div class="field"><label>University Code</label><input class="input" id="am-ucode" /></div>
+              <div class="field"><label>Password *</label><input class="input" id="am-password" required value="mechatech123" /></div>
+            </div>
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleAddMemberForm()">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Save Member</button>
+            </div>
+          </form>
         </div>
 
-        <!-- Profile Tab -->
-        <div id="tab-profile" class="portal-tab">
-          <div class="grid-2">
-            <div class="card" id="profile-status-card"></div>
-            <div class="card" id="profile-details-card"></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Name (EN / AR)</th>
+                  <th>Email &amp; Phone</th>
+                  <th>Role &amp; Track</th>
+                  <th>ID / Uni Code</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-members-tbody"></tbody>
+            </table>
           </div>
         </div>
+      </div>
+    </div>
 
-        <!-- Tasks Tab -->
-        <div id="tab-tasks" class="portal-tab hidden">
-          <div id="tasks-member-list" class="grid-2"></div>
-        </div>
-
-        <!-- Leaderboard Tab -->
-        <div id="tab-leaderboard" class="portal-tab hidden">
-          <div class="card">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;">
-              <div>
-                <h3>Team Leaderboard</h3>
-                <p class="text-muted" style="font-size:0.84rem;">
-                  Overall and per-team rankings are tracked <strong>independently</strong> — resetting one team never erases members' All-Teams score.
-                </p>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn btn-primary btn-sm" id="lb-filter-All" onclick="setLeaderboardFilter('All')">All Teams</button>
-                <button class="btn btn-ghost btn-sm" id="lb-filter-Mechanical" onclick="setLeaderboardFilter('Mechanical')">Mechanical</button>
-                <button class="btn btn-ghost btn-sm" id="lb-filter-Hardware" onclick="setLeaderboardFilter('Hardware')">Hardware</button>
-                <button class="btn btn-ghost btn-sm" id="lb-filter-Software" onclick="setLeaderboardFilter('Software')">Software</button>
-                <button class="btn btn-ghost btn-sm" id="lb-filter-Non-Technical" onclick="setLeaderboardFilter('Non-Technical')">Non-Technical</button>
-              </div>
-            </div>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Rank</th>
-                    <th>Member</th>
-                    <th>Team</th>
-                    <th>Score (<span id="lb-scope-label">All Teams</span>)</th>
-                    <th>All-Teams Total</th>
-                  </tr>
-                </thead>
-                <tbody id="leaderboard-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Chat Tab -->
-        <div id="tab-chat" class="portal-tab hidden">
-          <div class="card">
-            <div class="chat-layout">
-              <div class="chat-rooms" id="chat-rooms-list"></div>
-              <div class="chat-box">
-                <div class="chat-messages" id="chat-messages"></div>
-                <form class="chat-compose" onsubmit="sendChatMessage(event)">
-                  <input class="input" id="chat-input" placeholder="Write a message..." />
-                  <button type="submit" class="btn btn-primary btn-sm">Send</button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Admin Tab -->
-        <div id="tab-admin" class="portal-tab hidden">
-          <!-- Independent Leaderboard Reset Controls -->
-          <div class="card" style="margin-bottom:20px;">
-            <h3 style="margin-bottom:8px;">Leaderboard Reset Controls (Independent)</h3>
-            <p class="text-muted" style="font-size:0.84rem; margin-bottom:14px;">
-              Resetting a single team sets its members' <strong>in-team</strong> score to 0 without affecting their <strong>All Teams</strong> cumulative score.
-            </p>
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button class="btn btn-danger btn-sm" onclick="resetLeaderboard('All')">Reset All Teams Only</button>
-              <button class="btn btn-ghost btn-sm" onclick="resetLeaderboard('Mechanical')">Reset Mechanical</button>
-              <button class="btn btn-ghost btn-sm" onclick="resetLeaderboard('Hardware')">Reset Hardware</button>
-              <button class="btn btn-ghost btn-sm" onclick="resetLeaderboard('Software')">Reset Software</button>
-              <button class="btn btn-ghost btn-sm" onclick="resetLeaderboard('Non-Technical')">Reset Non-Technical</button>
-            </div>
-          </div>
-
-          <!-- Tasks & Grading -->
-          <div class="card" style="margin-bottom:20px;">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
-              <h3>Create Task / Project &amp; Grade Submissions</h3>
-              <span class="badge" id="tasks-count-badge">0 Tasks</span>
-            </div>
-            <form onsubmit="addAdminTask(event)" class="grid-2" style="margin-bottom:18px;">
-              <div class="field" style="margin-bottom:0;">
-                <label>Task / Project Title *</label>
-                <input class="input" id="task-title" required placeholder="e.g. ROS 2 Publisher Node" />
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>Target Team *</label>
-                <select class="select" id="task-team" required>
-                  <option value="All">All Teams</option>
-                  <option value="Mechanical">Mechanical</option>
-                  <option value="Hardware">Hardware</option>
-                  <option value="Software">Software</option>
-                  <option value="Non-Technical">Non-Technical</option>
-                </select>
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>Deadline *</label>
-                <input class="input" id="task-deadline" type="datetime-local" required />
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>Max Score (Points) *</label>
-                <input class="input" id="task-max-score" type="number" min="1" max="100000" value="100" required />
-              </div>
-              <div class="field" style="grid-column:1 / -1; margin-bottom:0;">
-                <label>Description</label>
-                <textarea class="textarea" id="task-desc" placeholder="Instructions for members..."></textarea>
-              </div>
-              <div style="grid-column:1 / -1;">
-                <button type="submit" class="btn btn-primary btn-sm">+ Publish &amp; Notify Team by Email</button>
-              </div>
-            </form>
-
-            <h4 style="font-size:0.9rem; margin:16px 0 10px; color:var(--emerald);">Submissions &amp; Grading</h4>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Task</th>
-                    <th>Member</th>
-                    <th>Team</th>
-                    <th>Submission</th>
-                    <th>Score</th>
-                    <th>Feedback</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-submissions-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Interview Slots Manager -->
-          <div class="card" style="margin-bottom:20px;">
-            <h3 style="margin-bottom:12px;">Interview Slots Manager</h3>
-            <form onsubmit="addInterviewSlot(event)" class="grid-4" style="margin-bottom:14px; align-items:end;">
-              <div class="field" style="margin-bottom:0;">
-                <label>Date *</label>
-                <input class="input" id="slot-date" type="date" required />
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>Time *</label>
-                <input class="input" id="slot-time" type="time" required />
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>Capacity *</label>
-                <input class="input" id="slot-cap" type="number" min="1" max="20" value="1" required />
-              </div>
-              <button type="submit" class="btn btn-primary btn-sm">+ Add Slot</button>
-            </form>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Booked / Capacity</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-slots-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Applicants Manager -->
-          <div class="card" style="margin-bottom:20px;">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
-              <h3>Applicants Management</h3>
-              <button class="btn btn-ghost btn-sm" onclick="exportCSV()">Export CSV</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Email / Phone</th>
-                    <th>Track</th>
-                    <th>Status</th>
-                    <th>Admin Note / Reason</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-applicants-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Automatic Email Log -->
-          <div class="card">
-            <h3 style="margin-bottom:6px;">Automated Email Log</h3>
-            <p class="text-muted" style="font-size:0.82rem; margin-bottom:12px;">
-              Every application, interview update, new task, submission, and grade triggers an email record to both Admin and Member/Applicant.
-            </p>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Time</th>
-                    <th>To</th>
-                    <th>Subject</th>
-                    <th>Event</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-email-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+    <!-- MEMBER PROFILE VIEW -->
+    <div id="view-profile" class="hidden section">
+      <div class="container" style="max-width:720px;">
+        <div class="card" id="profile-card"></div>
       </div>
     </div>
   </main>
 
+  <!-- PERMISSIONS MODAL -->
+  <div class="modal-backdrop hidden" id="perm-modal">
+    <div class="modal-card">
+      <h3 style="color:var(--emerald); margin-bottom:4px;">Role &amp; Permissions</h3>
+      <p class="text-muted" id="perm-modal-name" style="font-size:0.86rem; margin-bottom:16px;"></p>
+
+      <div class="perm-row" style="border-color:var(--emerald-border);">
+        <label for="perm-is-coleader"><strong>Promote to Co-Leader</strong></label>
+        <input type="checkbox" id="perm-is-coleader" onchange="togglePermChecks()" />
+      </div>
+
+      <div id="perm-details-wrap">
+        <p class="text-muted" style="font-size:0.8rem; margin:12px 0 8px;">Choose what this Co-Leader is allowed to do:</p>
+        <div class="perm-row"><label for="perm-add">Add new team members</label><input type="checkbox" id="perm-add" /></div>
+        <div class="perm-row"><label for="perm-password">Change member passwords</label><input type="checkbox" id="perm-password" /></div>
+        <div class="perm-row"><label for="perm-suspend">Pause / Unpause accounts</label><input type="checkbox" id="perm-suspend" /></div>
+        <div class="perm-row"><label for="perm-delete">Delete accounts</label><input type="checkbox" id="perm-delete" /></div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+        <button class="btn btn-ghost btn-sm" onclick="closePermModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="savePermissions()">Save Permissions</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
     <div class="container footer-inner">
-      <div>© 2026 MECHA-TECH Robotics Team. All rights reserved.</div>
-      <div class="footer-links">
-        <a href="https://www.facebook.com/share/19JtxCQEm7" target="_blank" rel="noopener">Facebook</a>
-        <a href="https://youtube.com/@mecha-tech-1" target="_blank" rel="noopener">YouTube</a>
-        <a href="https://www.instagram.com/mecha_tech_team" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://www.facebook.com/share/p/1FysuVGR2h/" target="_blank" rel="noopener">Team Post</a>
-      </div>
+      <span>© 2026 MECHA-TECH Robotics Team. All rights reserved.</span>
+      <a href="https://youtu.be/Z-QIE-gkhnI" target="_blank" rel="noopener">YouTube</a>
     </div>
   </footer>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    // ============================================================
-    // CONFIG & GOOGLE SHEETS BACKGROUND SYNC
-    // ============================================================
-    // 1. Change these credentials to your own before deploying:
-    const ADMIN_EMAIL = "YOUR_ADMIN_EMAIL@gmail.com";
-    const ADMIN_PASSWORD = "CHANGE_THIS_PASSWORD";
-    const HR_EMAIL = "YOUR_HR_EMAIL@gmail.com";
-    const HR_PASSWORD = "CHANGE_HR_PASSWORD";
+    const ADMIN_EMAIL = "a.s.mechatronics.a.s@gmail.com";
+    const ADMIN_PASSWORD = "07072007"; // <-- غيّر الباسورد بتاعك هنا!
 
-    // 2. Your Google Apps Script Web App URL (LINKED!):
     const GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzRm3ebj03WNDDw5vwzOHj08gEQBrQ9lJ4nISuURCMISgr0fXvZhFoCIwk-klcHy1I5Xg/exec";
 
-    // Fast background sync (Optimistic UI — zero delay for users)
-    function syncToSheet(action, payload) {
-      if (!GAS_WEBHOOK_URL || GAS_WEBHOOK_URL.indexOf("http") !== 0) return;
+    const GALLERY_ITEMS = [
+      { src: "assets/team-field.jpg", title: "Teamwork & collaboration" },
+      { src: "assets/team-hall.jpg", title: "Inside the competition hall" },
+      { src: "assets/gallery/1 (1).jpg", title: "Competition Day — Moment 1" },
+      { src: "assets/gallery/1 (2).jpg", title: "Competition Day — Moment 2" },
+      { src: "assets/gallery/1 (3).jpg", title: "Competition Day — Moment 3" },
+      { src: "assets/gallery/1 (4).jpg", title: "Hands-on electronics" },
+      { src: "assets/gallery/1 (5).jpg", title: "Prototyping & testing" },
+      { src: "assets/gallery/1 (6).jpg", title: "Testing the robot" },
+      { src: "assets/gallery/1 (7).jpg", title: "Build. Test. Improve." }
+    ];
+
+    const ALL_TEAM_ROOMS = ["General", "Mechanical", "Hardware", "Software", "Non-Technical"];
+    const DEFAULT_PERMS = { canAdd: false, canPassword: false, canSuspend: false, canDelete: false };
+
+    const SEED_MEMBERS = [
+      { Code: "1000", NameEN: "A.S (Leader)", NameAR: "أدمن الفريق", Email: ADMIN_EMAIL, Phone: "", Track: "Leadership", Role: "ADMIN", Permissions: { canAdd: true, canPassword: true, canSuspend: true, canDelete: true }, NationalID: "", UniCode: "", Status: "Active", Suspended: false, Password: ADMIN_PASSWORD, Avatar: "" },
+      { Code: "1001", NameEN: "Ziad Mohamed Elshahat Elsaid", NameAR: "زياد محمد الشحات السيد", Email: "mecha.tech.soft.el.shahat@gmail.com", Phone: "01227272564", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30705070103557", UniCode: "922250101", Status: "Active", Suspended: false, Password: "mt1001", Avatar: "" },
+      { Code: "1002", NameEN: "Ahmed Hatem Ahmed Shawky", NameAR: "أحمد حاتم أحمد شوقي", Email: "mecha.tech.soft.hatem@gmail.com", Phone: "01157552856", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30701012121531", UniCode: "922250011", Status: "Active", Suspended: false, Password: "mt1002", Avatar: "" },
+      { Code: "1003", NameEN: "Fady Tamer Mahrous Ibrahim", NameAR: "فادي تامر محروس ابراهيم", Email: "mecha.tech.soft.fady@gmail.com", Phone: "01152285642", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30605130103514", UniCode: "922250184", Status: "Active", Suspended: false, Password: "mt1003", Avatar: "" },
+      { Code: "1004", NameEN: "Ahmed Mohamed Ahmed Ibrahim", NameAR: "احمد محمد احمد ابراهيم", Email: "mecha.tech.hard.a.mohamed@gmail.com", Phone: "01100271607", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30601050101035", UniCode: "922250029", Status: "Active", Suspended: false, Password: "mt1004", Avatar: "" },
+      { Code: "1005", NameEN: "Habiba Ayman Sayed Abdellatif", NameAR: "حبيبة ايمن سيد عبداللطيف", Email: "mecha.tech.hard.habiba@gmail.com", Phone: "01203261011", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30701060100686", UniCode: "922250082", Status: "Active", Suspended: false, Password: "mt1005", Avatar: "" },
+      { Code: "1006", NameEN: "Zyad Ahmed Rashad Mohamed", NameAR: "زياد احمد رشاد محمد", Email: "mecha.tech.mech.nassar@gmail.com", Phone: "01500094648", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30704142103771", UniCode: "922250094", Status: "Active", Suspended: false, Password: "mt1006", Avatar: "" },
+      { Code: "1008", NameEN: "Mustafa Ahmed Radwan Abdelrahman", NameAR: "مصطفي احمد رضوان عبدالرحمن", Email: "mecha.tech.mech.mustafa@gmail.com", Phone: "01224129921", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30512260103097", UniCode: "922250266", Status: "Active", Suspended: false, Password: "mt1008", Avatar: "" },
+      { Code: "1009", NameEN: "Mona Mostafa Abdelhafez Gad", NameAR: "منى مصطفى عبدالحافظ جاد", Email: "mecha.tech.hard.mona@gmail.com", Phone: "01099431414", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30701012729467", UniCode: "922250282", Status: "Active", Suspended: false, Password: "mt1009", Avatar: "" },
+      { Code: "1010", NameEN: "Ziad Ayman Mahmoud Khalifa", NameAR: "زياد ايمن محمود خليفه", Email: "mecha.tech.co.leader@gmail.com", Phone: "01159650095", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30708012505857", UniCode: "922250099", Status: "Active", Suspended: false, Password: "mt1010", Avatar: "" },
+      { Code: "1011", NameEN: "Mohamed Hesham Fathi Abdulaziz", NameAR: "محمد هشام فتحي عبد العزيز", Email: "mecha.tech.mech.mohamedhesham@gmail.com", Phone: "01555557169", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30712050102011", UniCode: "922250253", Status: "Active", Suspended: false, Password: "mt1011", Avatar: "" },
+      { Code: "1012", NameEN: "KEROLLOS Shenouda Talaat Mourad", NameAR: "كيرلس شنوده طلعت مراد", Email: "mecha.tech.mech.kerollosshenouda@gmail.com", Phone: "01273467977", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30705032502731", UniCode: "922250197", Status: "Active", Suspended: false, Password: "mt1012", Avatar: "" },
+      { Code: "1013", NameEN: "Reda Karim Osama Mohammed Abdelfattah", NameAR: "رضا كريم أسامة محمد عبدالفتاح", Email: "mecha.tech.hard.redakarim@gmail.com", Phone: "01001949089", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30708050106435", UniCode: "922250090", Status: "Active", Suspended: false, Password: "mt1013", Avatar: "" }
+    ];
+
+    const STORAGE_KEY = "mechatech_platform_v7";
+    const SESSION_KEY = "mechatech_session_v1";
+    const PRESENCE_KEY = "mechatech_presence_v1";
+    let state = loadState();
+    let currentUser = null;
+    let activeView = "home";
+    let activeChatKey = "room:General";
+    let editingPermCode = null;
+
+    function loadState() {
       try {
-        fetch(GAS_WEBHOOK_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action, payload })
-        }).catch(() => {});
-      } catch (err) {}
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.tasks) parsed.tasks = [];
+          if (!parsed.submissions) parsed.submissions = [];
+          if (!parsed.chats) parsed.chats = {};
+          if (!parsed.readReceipts) parsed.readReceipts = {};
+          return parsed;
+        }
+      } catch (e) {}
+      return { members: SEED_MEMBERS, tasks: [], submissions: [], chats: {}, readReceipts: {} };
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    // Presence (Online / Last Seen)
+    function updatePresence() {
+      if (!currentUser) return;
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        map[currentUser.Email.toLowerCase()] = Date.now();
+        localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+    function getPresenceInfo(email) {
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        const ts = map[(email || "").toLowerCase()];
+        if (!ts) return { online: false, label: "Offline" };
+        const diff = Date.now() - ts;
+        if (diff < 60000) return { online: true, label: "Online" };
+        const d = new Date(ts);
+        return { online: false, label: "Last seen " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+      } catch (e) {
+        return { online: false, label: "Offline" };
+      }
+    }
+    setInterval(() => {
+      if (currentUser) {
+        updatePresence();
+        updateChatBadges();
+        if (activeView === "chat") renderChatHeaderAndSidebarPresence();
+      }
+    }, 15000);
+
+    // Auto-sync across open tabs without needing Refresh
+    window.addEventListener("storage", function(e) {
+      if (e.key === STORAGE_KEY || e.key === PRESENCE_KEY) {
+        state = loadState();
+        if (currentUser && currentUser.Role !== "ADMIN") {
+          const fresh = state.members.find(m => m.Email.toLowerCase() === currentUser.Email.toLowerCase());
+          if (!fresh || fresh.Suspended) {
+            logout();
+            toast("تم إيقاف هذا الحساب مؤقتاً.");
+            return;
+          }
+          currentUser = { ...fresh, Role: fresh.Role || "MEMBER", Permissions: fresh.Permissions || { ...DEFAULT_PERMS } };
+          updateNavAuth();
+        }
+        updateChatBadges();
+        if (currentUser && activeView === "chat") renderChat();
+        if (currentUser && activeView === "tasks") renderTasks();
+        if (currentUser && activeView === "admin") renderAdminPanel();
+        if (currentUser && activeView === "profile") renderProfile();
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    let lang = "en";
-
-    const I18N = {
-      en: {
-        navHome: "Home", navZeroMine: "ZeroMine", navTeams: "Teams", navGallery: "Gallery", navApply: "Apply", navSignIn: "Sign In",
-        heroBadge: "Best Team Spirit — Minesweepers 2026 · ZeroMine",
-        heroHook: "Built to Clear Danger. Engineered as One.",
-        heroSub: "Robotics team engineering practical solutions across mechanics, electronics, embedded control, and software.",
-        ctaApply: "Apply to Join", ctaSignIn: "Sign In",
-        trophyTitle: "Best Team Spirit Award",
-        zmTitle: "ZeroMine — Best Team Spirit Winner",
-        zmSub: "Our semi-autonomous landmine detection and collection robot from Minesweepers 2026.",
-        teamsTitle: "Our Teams", teamsSub: "Four specialized units working together on every robot.",
-        teamMechDesc: "SolidWorks, MATLAB, CAD modeling, 3D printing, and hands-on workshop fabrication.",
-        teamHwDesc: "Electronics, PCB design, microcontrollers, sensors, and power systems.",
-        teamSwDesc: "ROS 2, embedded C++/Python, computer vision, and web platforms.",
-        teamNonTechDesc: "Media, design, PR, operations, and team coordination.",
-        galleryTitle: "Our Work", gallerySub: "Moments from building, testing, and competing together.",
-        signInTitle: "Sign In"
-      },
-      ar: {
-        navHome: "الرئيسية", navZeroMine: "ZeroMine", navTeams: "الفرق", navGallery: "المعرض", navApply: "التقديم", navSignIn: "تسجيل الدخول",
-        heroBadge: "أفضل روح فريق — Minesweepers 2026 · ZeroMine",
-        heroHook: "صُمم لإزالة الخطر. وهُندس بروح فريق واحد.",
-        heroSub: "فريق روبوتات يطور أنظمة عملية في الميكانيكا والإلكترونيات والتحكم المدمج والبرمجيات.",
-        ctaApply: "قدّم للانضمام", ctaSignIn: "تسجيل الدخول",
-        trophyTitle: "كأس أفضل روح فريق",
-        zmTitle: "ZeroMine — الفائز بأفضل روح فريق",
-        zmSub: "روبوت شبه ذاتي لاكتشاف وجمع الألغام في مسابقة Minesweepers 2026.",
-        teamsTitle: "فرقنا الهندسية", teamsSub: "أربع فرق متخصصة تعمل معاً على كل روبوت.",
-        teamMechDesc: "SolidWorks و MATLAB وتصميم CAD والطباعة ثلاثية الأبعاد والتصنيع داخل الورش.",
-        teamHwDesc: "الإلكترونيات وتصميم PCB والمتحكمات الدقيقة والحساسات وأنظمة الطاقة.",
-        teamSwDesc: "ROS 2 و C++/Python المدمجة والرؤية الحاسوبية ومنصات الويب.",
-        teamNonTechDesc: "الميديا والتصميم والعلاقات العامة والتشغيل وتنسيق الفريق.",
-        galleryTitle: "أعمالنا", gallerySub: "لقطات من التصنيع والاختبار والمنافسة معاً.",
-        signInTitle: "تسجيل الدخول"
-      }
-    };
-
-    function toggleLanguage() {
-      lang = lang === "en" ? "ar" : "en";
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-      document.getElementById("lang-toggle").textContent = lang === "en" ? "AR" : "EN";
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.getAttribute("data-i18n");
-        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+    function hasPerm(perm) {
+      if (!currentUser) return false;
+      if (currentUser.Role === "ADMIN") return true;
+      if (currentUser.Role === "CO_LEADER" && currentUser.Permissions) return !!currentUser.Permissions[perm];
+      return false;
+    }
+    function isStaff() {
+      return currentUser && (currentUser.Role === "ADMIN" || currentUser.Role === "CO_LEADER");
+    }
+    function getAllowedRooms() {
+      if (!currentUser) return [];
+      if (currentUser.Role === "ADMIN") return ALL_TEAM_ROOMS;
+      const track = (currentUser.Track || "").toLowerCase();
+      const allowed = ["General"];
+      ["Mechanical", "Hardware", "Software", "Non-Technical"].forEach(r => {
+        if (track.includes(r.toLowerCase())) allowed.push(r);
       });
+      return allowed;
+    }
+    function dmKey(emailA, emailB) {
+      return "dm:" + [emailA.toLowerCase(), emailB.toLowerCase()].sort().join("|");
+    }
+
+    function syncToSheet(action, payload) {
+      if (!GAS_WEBHOOK_URL || GAS_WEBHOOK_URL.indexOf("http") !== 0) return;
+      fetch(GAS_WEBHOOK_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, payload })
+      }).catch(() => {});
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function navigate(view) {
-      ["home", "apply", "signin", "portal"].forEach(v => {
+      activeView = view;
+      ["home", "apply", "signin", "tasks", "chat", "admin", "profile"].forEach(v => {
         document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
       });
-      document.querySelectorAll(".nav-link").forEach(el => el.classList.remove("active"));
-      const navBtn = document.getElementById("nav-" + view);
-      if (navBtn) navBtn.classList.add("active");
+      if (currentUser) saveSession();
+      if (view === "tasks") renderTasks();
+      if (view === "chat") { if (!activeChatKey) activeChatKey = "room:General"; renderChat(); }
+      if (view === "admin") renderAdminPanel();
+      if (view === "profile") renderProfile();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function scrollToSection(id) {
       navigate("home");
-      setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: "smooth" });
-      }, 60);
+      setTimeout(() => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60);
     }
+    function toggleMobileMenu() { document.getElementById("mobile-drawer").classList.toggle("open"); }
 
-    function toggleMobileMenu() {
-      document.getElementById("mobile-drawer").classList.toggle("open");
+    function playZeroMineInline() {
+      const box = document.getElementById("zm-player-box");
+      if (!box || box.dataset.playing) return;
+      box.dataset.playing = "1";
+      box.style.cursor = "default";
+      box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/Z-QIE-gkhnI?autoplay=1&rel=0&modestbranding=1" title="ZeroMine Official Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position:absolute; inset:0; width:100%; height:100%; border:0;"></iframe>';
     }
-
-    function toast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 3200);
-    }
-
-    // ============================================================
-    // GALLERY
-    // ============================================================
-    const GALLERY_ITEMS = [
-  { src: "assets/team-field.jpg", title: "Teamwork & collaboration" },
-  { src: "assets/team-hall.jpg", title: "Inside the competition hall" },
-  { src: "assets/gallery/1 (1).jpg", title: "Competition Day — Moment 1" },
-  { src: "assets/gallery/1 (2).jpg", title: "Competition Day — Moment 2" },
-  { src: "assets/gallery/1 (3).jpg", title: "Competition Day — Moment 3" },
-  { src: "assets/gallery/1 (4).jpg", title: "Hands-on electronics" },
-  { src: "assets/gallery/1 (5).jpg", title: "Prototyping & testing" },
-  { src: "assets/gallery/1 (6).jpg", title: "Testing the robot" },
-  { src: "assets/gallery/1 (7).jpg", title: "Build. Test. Improve." }
-];
-
 
     function renderGallery() {
-      const grid = document.getElementById("gallery-grid");
-      grid.innerHTML = GALLERY_ITEMS.map((item, i) => `
+      document.getElementById("gallery-grid").innerHTML = GALLERY_ITEMS.map(item => `
         <div class="gallery-card">
-          <div class="gallery-img-wrap" id="gal-wrap-${i}">
-            <img src="${item.src}" alt="${item.title}" onerror="this.remove();" />
-            <span style="font-size:1.5rem;">📷</span>
-            <span class="text-muted" style="font-size:0.78rem;">${item.title}</span>
-          </div>
-          <div class="gallery-meta">
-            <strong>${item.title}</strong>
-            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
-              Preview
-              <input type="file" accept="image/*" hidden onchange="previewGalleryPhoto(event, ${i})" />
-            </label>
-          </div>
-        </div>
-      `).join("");
+          <div class="gallery-img-wrap"><img src="${item.src}" alt="${item.title}" onerror="this.remove();" /></div>
+          <div class="gallery-meta"><strong>${item.title}</strong></div>
+        </div>`).join("");
     }
 
-    function previewGalleryPhoto(e, i) {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        const wrap = document.getElementById("gal-wrap-" + i);
-        wrap.innerHTML = `<img src="${ev.target.result}" alt="Preview" />`;
-      };
-      r.readAsDataURL(f);
-    }
-
-    // ============================================================
-    // EMAIL LOG & AUTO-NOTIFIER
-    // ============================================================
-    const emailLogDB = [];
-    function logEmail(to, subject, eventType) {
-      emailLogDB.unshift({
-        time: new Date().toLocaleTimeString(),
-        to, subject, eventType
-      });
-      renderEmailLog();
-    }
-
-    function renderEmailLog() {
-      const tbody = document.getElementById("admin-email-tbody");
-      if (!tbody) return;
-      if (!emailLogDB.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-dim);">No emails sent yet.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = emailLogDB.map(e => `
-        <tr>
-          <td style="font-family:var(--font-mono); font-size:0.78rem;">${e.time}</td>
-          <td>${e.to}</td>
-          <td>${e.subject}</td>
-          <td><span class="chip">${e.eventType}</span></td>
-        </tr>
-      `).join("");
-    }
-
-    // ============================================================
-    // STATE: USERS, APPLICANTS, INTERVIEW SLOTS, TASKS, LEADERBOARD
-    // ============================================================
-    const usersDB = [
-      {
-        FullName: "Super Admin",
-        Email: ADMIN_EMAIL.toLowerCase(),
-        Password: ADMIN_PASSWORD,
-        Phone: "01000000000",
-        isAdmin: true,
-        isHR: false,
-        Status: "Accepted - Training",
-        TechnicalFields: "Software"
-      },
-      {
-        FullName: "HR Team",
-        Email: HR_EMAIL.toLowerCase(),
-        Password: HR_PASSWORD,
-        Phone: "01000000001",
-        isAdmin: false,
-        isHR: true,
-        Status: "Accepted - Training",
-        NonTechnicalFields: "HR"
-      }
-    ];
-    const applicantsDB = [];
-    const interviewSlots = [];
-    const tasksDB = [];
-    const submissionsDB = [];
-    const chatRooms = ["General", "Software Team", "Hardware Team", "Mechanical Team"];
-    const chatMessages = { General: [], "Software Team": [], "Hardware Team": [], "Mechanical Team": [] };
-    let activeChatRoom = "General";
-    let currentUser = null;
-    let countdownTimer = null;
-
-    // Independent Leaderboard Stores
-    let leaderboardFilter = "All";
-    const overallScores = {};
-    const teamScores = {
-      Mechanical: {},
-      Hardware: {},
-      Software: {},
-      "Non-Technical": {}
-    };
-
-    function getUserTeam(user) {
-      if (!user) return "Software";
-      if (user.TechnicalFields) return user.TechnicalFields;
-      if (user.NonTechnicalFields) return "Non-Technical";
-      return "Software";
-    }
-
-    // ============================================================
-    // INTERVIEW SLOTS (AUTO-PRUNE EXPIRED)
-    // ============================================================
-    function pruneExpiredSlots() {
-      const now = Date.now();
-      for (let i = interviewSlots.length - 1; i >= 0; i--) {
-        const s = interviewSlots[i];
-        const slotTime = new Date(`${s.date}T${s.time}:00`).getTime();
-        if (slotTime < now && s.booked === 0) {
-          interviewSlots.splice(i, 1);
-        }
-      }
-      renderAdminSlots();
-      renderApplyInterviewDays();
-    }
-
-    function addInterviewSlot(e) {
-      e.preventDefault();
-      const date = document.getElementById("slot-date").value;
-      const time = document.getElementById("slot-time").value;
-      const capacity = Math.max(1, parseInt(document.getElementById("slot-cap").value, 10) || 1);
-      interviewSlots.push({
-        id: "SLOT-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
-        date, time, capacity, booked: 0
-      });
-      e.target.reset();
-      document.getElementById("slot-cap").value = 1;
-      renderAdminSlots();
-      renderApplyInterviewDays();
-      toast("Interview slot added.");
-    }
-
-    function deleteSlot(id) {
-      const idx = interviewSlots.findIndex(s => s.id === id);
-      if (idx >= 0) interviewSlots.splice(idx, 1);
-      renderAdminSlots();
-      renderApplyInterviewDays();
-    }
-
-    function renderAdminSlots() {
-      const tbody = document.getElementById("admin-slots-tbody");
-      if (!tbody) return;
-      if (!interviewSlots.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-dim);">No interview slots configured.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = interviewSlots.map(s => `
-        <tr>
-          <td>${s.date}</td>
-          <td>${s.time}</td>
-          <td>${s.booked} / ${s.capacity}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="deleteSlot('${s.id}')">Delete</button></td>
-        </tr>
-      `).join("");
-    }
-
-    function renderApplyInterviewDays() {
-      const daySel = document.getElementById("inp-int-day");
-      const msg = document.getElementById("no-slots-msg");
-      const avail = interviewSlots.filter(s => s.booked < s.capacity);
-      const days = [...new Set(avail.map(s => s.date))].sort();
-      if (!days.length) {
-        daySel.innerHTML = `<option value="">No available interview slots</option>`;
-        document.getElementById("inp-int-time").innerHTML = `<option value="">No times available</option>`;
-        msg.classList.remove("hidden");
-        return;
-      }
-      msg.classList.add("hidden");
-      daySel.innerHTML = `<option value="">Select day...</option>` + days.map(d => `<option value="${d}">${d}</option>`).join("");
-      renderApplyInterviewTimes();
-    }
-
-    function renderApplyInterviewTimes() {
-      const day = document.getElementById("inp-int-day").value;
-      const timeSel = document.getElementById("inp-int-time");
-      if (!day) { timeSel.innerHTML = `<option value="">Select day first</option>`; return; }
-      const times = interviewSlots.filter(s => s.date === day && s.booked < s.capacity);
-      timeSel.innerHTML = times.map(s => `<option value="${s.id}">${s.time} (${s.capacity - s.booked} left)</option>`).join("");
-    }
-
-    // ============================================================
-    // APPLY FORM VALIDATION & SUBMISSION
-    // ============================================================
-    function toggleCvField() {
-      document.getElementById("cv-url-wrap").classList.toggle("hidden", document.getElementById("inp-hascv").value !== "Yes");
-    }
-
-    function toggleRoleFields() {
-      const val = document.getElementById("inp-roletype").value;
-      document.getElementById("tech-field-wrap").classList.toggle("hidden", val !== "Technical" && val !== "Both");
-      document.getElementById("nontech-field-wrap").classList.toggle("hidden", val !== "Non-Technical" && val !== "Both");
-    }
-
-    const nameInp = document.getElementById("inp-fullname");
-    const phoneInp = document.getElementById("inp-phone");
-    const emailInp = document.getElementById("inp-email");
-
-    nameInp.addEventListener("input", () => {
-      nameInp.value = nameInp.value.replace(/[^A-Za-z\s]/g, "");
-    });
-    phoneInp.addEventListener("input", () => {
-      phoneInp.value = phoneInp.value.replace(/\D/g, "").slice(0, 11);
-    });
-    emailInp.addEventListener("input", () => {
-      emailInp.value = emailInp.value.replace(/[\u0600-\u06FF]/g, "").toLowerCase();
-    });
-
-    document.getElementById("apply-form").addEventListener("submit", e => {
-      e.preventDefault();
-      let ok = true;
-
-      const fullName = nameInp.value.trim().replace(/\s+/g, " ");
-      const words = fullName.split(" ").filter(Boolean);
-      const errName = document.getElementById("err-fullname");
-      if (words.length < 3 || words.length > 4 || !/^[A-Za-z]+(\s+[A-Za-z]+){2,3}$/.test(fullName)) {
-        errName.textContent = "Enter 3 or 4 English names only.";
-        errName.classList.remove("hidden"); ok = false;
-      } else errName.classList.add("hidden");
-
-      const email = emailInp.value.trim();
-      const errEmail = document.getElementById("err-email");
-      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) {
-        errEmail.textContent = "Enter a valid lowercase English email address.";
-        errEmail.classList.remove("hidden"); ok = false;
-      } else errEmail.classList.add("hidden");
-
-      const phone = phoneInp.value.trim();
-      const errPhone = document.getElementById("err-phone");
-      if (!/^01[0125][0-9]{8}$/.test(phone)) {
-        errPhone.textContent = "Enter a valid 11-digit Egyptian mobile number (010/011/012/015).";
-        errPhone.classList.remove("hidden"); ok = false;
-      } else errPhone.classList.add("hidden");
-
-      const pw = document.getElementById("inp-password").value;
-      const pw2 = document.getElementById("inp-password2").value;
-      const errPw = document.getElementById("err-password");
-      if (pw.length < 6 || pw !== pw2) {
-        errPw.textContent = "Passwords must match and be at least 6 characters.";
-        errPw.classList.remove("hidden"); ok = false;
-      } else errPw.classList.add("hidden");
-
-      if (!ok) return;
-
-      const slotId = document.getElementById("inp-int-time").value;
-      let intDate = "", intTime = "";
-      if (slotId) {
-        const slot = interviewSlots.find(s => s.id === slotId);
-        if (slot && slot.booked < slot.capacity) {
-          slot.booked += 1;
-          intDate = slot.date;
-          intTime = slot.time;
-        }
-      }
-
-      const app = {
-        ApplicantID: "APP-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
-        FullName: fullName,
-        AcademicYear: document.getElementById("inp-year").value,
-        University: document.getElementById("inp-university").value.trim(),
-        Email: email,
-        Phone: phone,
-        Password: pw,
-        RoleType: document.getElementById("inp-roletype").value,
-        TechnicalFields: document.getElementById("inp-techtrack").value || "",
-        NonTechnicalFields: document.getElementById("inp-nontechtrack").value || "",
-        Status: intDate ? "Approved for Interview" : "Under Review",
-        AdminNote: intDate ? "Your interview has been scheduled. We look forward to meeting you!" : "Application received and under review.",
-        InterviewDate: intDate,
-        InterviewTime: intTime,
-        MeetingLink: ""
-      };
-
-      applicantsDB.unshift(app);
-      usersDB.push(app);
-
-      // Instant Background Sync to Google Sheets & Auto-Emails
-      syncToSheet("NEW_APPLICATION", app);
-
-      logEmail(app.Email, `MECHA-TECH — Application Received (${app.Status})`, "APPLICATION");
-      logEmail(ADMIN_EMAIL, `New Applicant: ${app.FullName} (${app.Phone}) — ${intDate || "No Slot"}`, "NEW_APPLICATION");
-      logEmail(HR_EMAIL, `New Applicant: ${app.FullName} (${getUserTeam(app)}) — Interview: ${intDate ? `${intDate} ${intTime}` : "No Slot"}`, "NEW_APPLICATION_HR");
-
-      renderAdminSlots();
-      renderApplyInterviewDays();
-      renderAdminTable();
-      e.target.reset();
-      toast("Application submitted! Confirmation email logged.");
-      navigate("signin");
-    });
-
-    // ============================================================
-    // AUTH & PORTAL ACCESS CONTROL
-    // ============================================================
+    // AUTH
     function handleSignIn(e) {
       e.preventDefault();
       const email = document.getElementById("login-email").value.trim().toLowerCase();
-      const pw = document.getElementById("login-password").value;
-      const user = usersDB.find(u => u.Email === email && u.Password === pw);
+      const password = document.getElementById("login-password").value;
       const err = document.getElementById("login-error");
-      if (!user) {
-        err.textContent = "Invalid email or password.";
-        err.classList.remove("hidden");
+      err.classList.add("hidden");
+
+      if (email === ADMIN_EMAIL.toLowerCase() && password === ADMIN_PASSWORD) {
+        const adminMember = state.members.find(m => m.Email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) || { Code: "1000", NameEN: "A.S (Admin)", NameAR: "أدمن الفريق", Email: ADMIN_EMAIL, Track: "Leadership", Avatar: "" };
+        currentUser = { ...adminMember, Role: "ADMIN", Permissions: { canAdd: true, canPassword: true, canSuspend: true, canDelete: true } };
+        updateNavAuth();
+        navigate("admin");
+        toast("Welcome Admin!");
         return;
       }
-      err.classList.add("hidden");
-      currentUser = user;
-      enterPortal();
+
+      const member = state.members.find(m => m.Email.toLowerCase() === email && m.Password === password);
+      if (!member) { err.textContent = "Invalid email or password."; err.classList.remove("hidden"); return; }
+      if (member.Suspended) { err.textContent = "هذا الحساب موقوف مؤقتاً. تواصل مع إدارة MECHA-TECH."; err.classList.remove("hidden"); return; }
+
+      currentUser = { ...member, Role: member.Role || "MEMBER", Permissions: member.Permissions || { ...DEFAULT_PERMS } };
+      updateNavAuth();
+      navigate(currentUser.Role === "CO_LEADER" ? "admin" : "chat");
+      updatePresence();
+      updateChatBadges();
+      toast("Welcome " + member.NameEN + "!");
     }
 
-    function enterPortal() {
-      document.getElementById("nav-logout-btn").classList.remove("hidden");
-      const isAccepted = currentUser.isAdmin || currentUser.isHR || currentUser.Status === "Accepted - Training";
-      const canManageInterviews = currentUser.isAdmin || currentUser.isHR;
-      document.getElementById("tab-btn-tasks").classList.toggle("hidden", !isAccepted);
-      document.getElementById("tab-btn-leaderboard").classList.toggle("hidden", !isAccepted);
-      document.getElementById("tab-btn-chat").classList.toggle("hidden", !isAccepted);
-      document.getElementById("tab-btn-admin").classList.toggle("hidden", !canManageInterviews);
-      document.getElementById("tab-btn-admin").textContent = currentUser.isAdmin ? "Admin Panel" : "HR Panel";
-      document.getElementById("jitsi-btn").classList.toggle("hidden", !isAccepted);
-      document.getElementById("portal-heading").textContent = currentUser.isHR ? "HR Workspace" : (isAccepted ? "Team Workspace" : "My Profile & Application Status");
-      document.getElementById("portal-sub").textContent = `${currentUser.FullName} · ${currentUser.Email}`;
+    function saveSession() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          email: currentUser.Email,
+          view: activeView
+        }));
+      } catch (e) {}
+    }
 
-      renderProfile();
-      renderMemberTasks();
-      renderLeaderboard();
-      renderChat();
-      if (canManageInterviews) {
-        renderAdminSlots();
-        renderAdminTable();
-        renderAdminSubmissions();
-        renderEmailLog();
+    function restoreSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) {
+          updateNavAuth();
+          return;
+        }
+        const sess = JSON.parse(raw);
+        if (!sess || !sess.email) {
+          updateNavAuth();
+          return;
+        }
+        const email = sess.email.toLowerCase();
+        if (email === ADMIN_EMAIL.toLowerCase()) {
+          const adminMember = state.members.find(m => m.Email.toLowerCase() === email) || {
+            Code: "1000", NameEN: "A.S (Admin)", NameAR: "أدمن الفريق", Email: ADMIN_EMAIL, Track: "Leadership", Avatar: ""
+          };
+          currentUser = { ...adminMember, Role: "ADMIN", Permissions: { canAdd: true, canPassword: true, canSuspend: true, canDelete: true } };
+        } else {
+          const member = state.members.find(m => m.Email.toLowerCase() === email);
+          if (!member || member.Suspended) {
+            localStorage.removeItem(SESSION_KEY);
+            updateNavAuth();
+            return;
+          }
+          currentUser = { ...member, Role: member.Role || "MEMBER", Permissions: member.Permissions || { ...DEFAULT_PERMS } };
+        }
+        updateNavAuth();
+        if (sess.view && ["tasks", "chat", "admin", "profile", "home"].includes(sess.view)) {
+          navigate(sess.view);
+        } else {
+          navigate(currentUser.Role === "CO_LEADER" || currentUser.Role === "ADMIN" ? "admin" : "chat");
+        }
+      } catch (e) {
+        updateNavAuth();
       }
-      const adminTab = document.getElementById("tab-admin");
-      if (adminTab) {
-        adminTab.querySelectorAll(".card").forEach((card, idx) => {
-          const isAdminOnly = (idx === 0 || idx === 1 || idx === 4);
-          card.classList.toggle("hidden", currentUser.isHR && isAdminOnly);
-        });
-      }
-      openPortalTab("profile", document.getElementById("tab-btn-profile"));
-      navigate("portal");
+    }
+
+    function updateNavAuth() {
+      const loggedIn = !!currentUser;
+      const staff = isStaff();
+      document.getElementById("nav-apply").classList.toggle("hidden", loggedIn);
+      document.getElementById("nav-signin").classList.toggle("hidden", loggedIn);
+      document.getElementById("nav-tasks").classList.toggle("hidden", !loggedIn);
+      document.getElementById("nav-chat").classList.toggle("hidden", !loggedIn);
+      document.getElementById("nav-admin").classList.toggle("hidden", !staff);
+      document.getElementById("nav-profile").classList.toggle("hidden", !loggedIn);
+      document.getElementById("nav-logout-btn").classList.toggle("hidden", !loggedIn);
+
+      document.getElementById("mob-tasks").classList.toggle("hidden", !loggedIn);
+      document.getElementById("mob-chat").classList.toggle("hidden", !loggedIn);
+      document.getElementById("mob-admin").classList.toggle("hidden", !staff);
+      document.getElementById("mob-profile").classList.toggle("hidden", !loggedIn);
     }
 
     function logout() {
       currentUser = null;
-      if (countdownTimer) clearInterval(countdownTimer);
-      document.getElementById("nav-logout-btn").classList.add("hidden");
+      activeChatKey = "room:General";
+      localStorage.removeItem(SESSION_KEY);
+      updateNavAuth();
       navigate("home");
+      toast("Logged out successfully.");
     }
 
-    function openPortalTab(tabId, btn) {
-      document.querySelectorAll(".portal-tab").forEach(t => t.classList.add("hidden"));
-      document.getElementById("tab-" + tabId).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
+    // TASKS & SUBMISSIONS
+    function toggleTaskForm() {
+      document.getElementById("create-task-card").classList.toggle("hidden");
     }
 
-    // ============================================================
-    // PROFILE & LIVE COUNTDOWN
-    // ============================================================
-    function renderProfile() {
-      const statusCard = document.getElementById("profile-status-card");
-      const detailsCard = document.getElementById("profile-details-card");
-      if (!statusCard || !detailsCard || !currentUser) return;
-
-      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
-
-      const hasInterview = Boolean(currentUser.InterviewDate && currentUser.InterviewTime);
-      statusCard.innerHTML = `
-        <h3 style="margin-bottom:10px;">Application / Account Status</h3>
-        <div style="margin-bottom:12px;"><span class="badge">${currentUser.Status || "Under Review"}</span></div>
-        <p class="text-muted" style="font-size:0.9rem; margin-bottom:14px;">${currentUser.AdminNote || "No additional notes yet."}</p>
-        ${hasInterview ? `
-          <div style="padding:14px; border-radius:12px; background:var(--surface-2); border:1px solid var(--emerald-border);">
-            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:4px;">Scheduled Interview</div>
-            <strong style="font-size:1rem;">${currentUser.InterviewDate} at ${currentUser.InterviewTime}</strong>
-            <div id="interview-countdown" style="margin-top:8px; font-family:var(--font-mono); font-size:0.95rem; font-weight:700; color:var(--emerald);"></div>
-          </div>
-        ` : `<p class="text-muted" style="font-size:0.84rem;">No interview appointment scheduled yet.</p>`}
-      `;
-
-      detailsCard.innerHTML = `
-        <h3 style="margin-bottom:12px;">Profile Details</h3>
-        <div style="display:grid; gap:8px; font-size:0.9rem;">
-          <div><span class="text-muted">Full Name:</span> <strong>${currentUser.FullName}</strong></div>
-          <div><span class="text-muted">Email:</span> <strong>${currentUser.Email}</strong></div>
-          <div><span class="text-muted">Phone:</span> <strong>${currentUser.Phone || "—"}</strong></div>
-          <div><span class="text-muted">Track / Role:</span> <strong>${currentUser.isAdmin ? "Super Admin" : (currentUser.isHR ? "HR Team" : getUserTeam(currentUser))}</strong></div>
-          ${currentUser.AcademicYear ? `<div><span class="text-muted">Academic Year:</span> <strong>${currentUser.AcademicYear}</strong></div>` : ""}
-          ${currentUser.University ? `<div><span class="text-muted">University:</span> <strong>${currentUser.University}</strong></div>` : ""}
-        </div>
-      `;
-
-      if (hasInterview) {
-        const updateCountdown = () => {
-          const el = document.getElementById("interview-countdown");
-          if (!el) return;
-          const target = new Date(`${currentUser.InterviewDate}T${currentUser.InterviewTime}:00`).getTime();
-          const diff = target - Date.now();
-          if (diff <= 0) {
-            el.textContent = lang === "ar" ? "حان موعد الإنترفيو!" : "Interview time has arrived!";
-            clearInterval(countdownTimer);
-            return;
-          }
-          const d = Math.floor(diff / 86400000);
-          const h = Math.floor((diff % 86400000) / 3600000);
-          const m = Math.floor((diff % 3600000) / 60000);
-          const s = Math.floor((diff % 60000) / 1000);
-          el.textContent = lang === "ar"
-            ? `${d} يوم : ${h} ساعة : ${m} دقيقة : ${s} ثانية`
-            : `${d}d : ${h}h : ${m}m : ${s}s`;
-        };
-        updateCountdown();
-        countdownTimer = setInterval(updateCountdown, 1000);
-      }
-    }
-
-    // ============================================================
-    // ADMIN & HR APPLICANTS & STATUS UPDATE
-    // ============================================================
-    function renderAdminTable() {
-      const tbody = document.getElementById("admin-applicants-tbody");
-      if (!tbody) return;
-      if (!applicantsDB.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-dim);">No applicants yet.</td></tr>`;
-        return;
-      }
-      const isSuperAdmin = currentUser && currentUser.isAdmin;
-      const allowedStatuses = isSuperAdmin
-        ? ["Under Review", "Approved for Interview", "Interview Rescheduled", "Postponed", "Cancelled", "Accepted - Training", "Rejected"]
-        : ["Under Review", "Approved for Interview", "Interview Rescheduled", "Postponed", "Cancelled"];
-
-      tbody.innerHTML = applicantsDB.map((a, i) => {
-        const isFinalDecision = (a.Status === "Accepted - Training" || a.Status === "Rejected");
-        const lockedForHR = !isSuperAdmin && isFinalDecision;
-        return `
-        <tr>
-          <td><strong>${a.FullName}</strong></td>
-          <td>${a.Email}<div class="text-muted" style="font-size:0.75rem;">${a.Phone}</div></td>
-          <td>${getUserTeam(a)}</td>
-          <td>
-            ${lockedForHR
-              ? `<span class="badge">${a.Status} (Admin Only)</span>`
-              : `<select class="select" style="padding:6px; font-size:0.8rem;" onchange="updateApplicantStatus(${i}, this.value)">
-                  ${allowedStatuses.map(st => `<option ${a.Status === st ? "selected" : ""}>${st}</option>`).join("")}
-                </select>`}
-          </td>
-          <td>
-            <input class="input" style="padding:6px 8px; font-size:0.8rem;" value="${a.AdminNote || ""}" ${lockedForHR ? "disabled" : ""} onchange="applicantsDB[${i}].AdminNote=this.value" placeholder="Reason / note..." />
-          </td>
-        </tr>
-      `;
-      }).join("");
-    }
-
-    function updateApplicantStatus(idx, newStatus) {
-      if (currentUser && currentUser.isHR && (newStatus === "Accepted - Training" || newStatus === "Rejected")) {
-        toast("Only Super Admin can accept or reject applicants.");
-        renderAdminTable();
-        return;
-      }
-      const a = applicantsDB[idx];
-      a.Status = newStatus;
-      syncToSheet("STATUS_UPDATE", a);
-      logEmail(a.Email, `Status Updated: ${newStatus}`, "STATUS_UPDATE");
-      logEmail(ADMIN_EMAIL, `Updated ${a.FullName} → ${newStatus}`, "STATUS_UPDATE");
-      if (newStatus.includes("Interview") || newStatus === "Postponed" || newStatus === "Cancelled") {
-        logEmail(HR_EMAIL, `Interview Update: ${a.FullName} → ${newStatus}`, "STATUS_UPDATE_HR");
-      }
-      toast(`${a.FullName} updated to ${newStatus}`);
-    }
-
-    function exportCSV() {
-      const headers = ["ApplicantID", "FullName", "AcademicYear", "University", "Email", "Phone", "RoleType", "TechnicalFields", "NonTechnicalFields", "Status", "InterviewDate", "InterviewTime", "AdminNote"];
-      const rows = applicantsDB.map(a => headers.map(h => `"${String(a[h] || "").replace(/"/g, '""')}"`).join(","));
-      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = "mecha-tech-applicants.csv"; a.click();
-    }
-
-    // ============================================================
-    // TASKS, GRADING & INDEPENDENT LEADERBOARDS
-    // ============================================================
-    function addAdminTask(e) {
+    function handleCreateTask(e) {
       e.preventDefault();
-      const title = document.getElementById("task-title").value.trim();
-      const team = document.getElementById("task-team").value;
-      const deadline = document.getElementById("task-deadline").value.replace("T", " ");
-      const maxScore = Math.max(1, parseInt(document.getElementById("task-max-score").value, 10) || 100);
-      const desc = document.getElementById("task-desc").value.trim();
-
-      const taskObj = {
-        TaskID: "TASK-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
-        Title: title, Team: team, Deadline: deadline, MaxScore: maxScore, Description: desc
+      if (!isStaff()) return;
+      const task = {
+        TaskID: "TK-" + Date.now(),
+        Title: document.getElementById("tk-title").value.trim(),
+        Team: document.getElementById("tk-team").value,
+        Deadline: document.getElementById("tk-deadline").value,
+        MaxScore: document.getElementById("tk-score").value,
+        Description: document.getElementById("tk-desc").value.trim()
       };
-      tasksDB.unshift(taskObj);
-
-      const targetMembers = usersDB.filter(u =>
-        !u.isAdmin &&
-        !u.isHR &&
-        u.Status === "Accepted - Training" &&
-        (team === "All" || getUserTeam(u) === team)
-      );
-
-      syncToSheet("NEW_TASK", {
-        ...taskObj,
-        TargetEmails: targetMembers.map(m => m.Email)
-      });
-
-      targetMembers.forEach(m => {
-        logEmail(
-          m.Email,
-          `MECHA-TECH New Task (${team}): ${title} — Deadline: ${deadline}`,
-          "NEW_TASK_MEMBER"
-        );
-      });
-
-      logEmail(
-        ADMIN_EMAIL,
-        `Task Published Successfully: ${title} (${team}) — Notified ${targetMembers.length} member(s)`,
-        "NEW_TASK_ADMIN"
-      );
-
-      document.getElementById("tasks-count-badge").textContent = `${tasksDB.length} Task${tasksDB.length === 1 ? "" : "s"}`;
+      state.tasks.unshift(task);
+      saveState();
+      syncToSheet("NEW_TASK", { ...task, TargetEmails: state.members.filter(m => !m.Suspended && (task.Team === "All" || (m.Track || "").toLowerCase().includes(task.Team.toLowerCase()))).map(m => m.Email) });
       e.target.reset();
-      document.getElementById("task-max-score").value = 100;
-      renderMemberTasks();
-      toast(`Task published! Notified ${targetMembers.length} member(s) & Admin.`);
+      toggleTaskForm();
+      renderTasks();
+      toast("Task published!");
     }
 
-    function renderMemberTasks() {
-      const box = document.getElementById("tasks-member-list");
-      if (!box) return;
-      const team = getUserTeam(currentUser);
-      const visible = currentUser && currentUser.isAdmin ? tasksDB : tasksDB.filter(t => t.Team === "All" || t.Team === team);
-      if (!visible.length) {
-        box.innerHTML = `<div class="card" style="grid-column:1/-1;"><h3>Assigned Tasks</h3><p class="text-muted">No tasks assigned yet.</p></div>`;
+    function renderTasks() {
+      if (!currentUser) return;
+      const staff = isStaff();
+      document.getElementById("btn-new-task").classList.toggle("hidden", !staff);
+      const list = document.getElementById("tasks-list");
+      const visibleTasks = state.tasks.filter(t => staff || t.Team === "All" || (currentUser.Track || "").toLowerCase().includes(t.Team.toLowerCase()));
+      if (!visibleTasks.length) {
+        list.innerHTML = `<div class="card" style="grid-column:1 / -1; text-align:center;"><p class="text-muted">No tasks published yet.</p></div>`;
         return;
       }
-      box.innerHTML = visible.map(t => {
-        const sub = currentUser ? submissionsDB.find(s => s.TaskID === t.TaskID && s.Email === currentUser.Email) : null;
-        return `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
-              <strong>${t.Title}</strong>
-              <span class="chip">${t.Team} · ${t.MaxScore} pts</span>
-            </div>
-            <p class="text-muted" style="font-size:0.86rem; margin-bottom:8px;">${t.Description || "Submit your work link below."}</p>
-            <div style="font-size:0.78rem; color:var(--emerald); font-family:var(--font-mono); margin-bottom:10px;">Deadline: ${t.Deadline}</div>
-            ${sub && sub.Score !== null ? `<div class="badge" style="margin-bottom:8px;">Grade: ${sub.Score} / ${t.MaxScore} ${sub.Feedback ? `· ${sub.Feedback}` : ""}</div>` : ""}
-            <form onsubmit="submitMemberTask(event, '${t.TaskID}')" style="display:grid; gap:8px;">
-              <input class="input" name="Link" required value="${sub ? sub.Link : ""}" placeholder="Submission link (GitHub / Drive)" />
-              <input class="input" name="Note" value="${sub ? sub.Note : ""}" placeholder="Optional note..." />
-              <button type="submit" class="btn btn-primary btn-sm">${sub ? "Update Submission" : "Submit Work"}</button>
-            </form>
+      list.innerHTML = visibleTasks.map(t => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="badge">${t.Team}</span>
+            <span class="text-muted" style="font-size:0.78rem;">Due: ${t.Deadline} · ${t.MaxScore} pts</span>
           </div>
-        `;
-      }).join("");
+          <h3>${t.Title}</h3>
+          <p class="text-muted" style="font-size:0.86rem; margin-bottom:12px;">${t.Description || "—"}</p>
+          ${!staff ? `<button class="btn btn-primary btn-sm" onclick="submitTaskLink('${t.TaskID}')">Submit Work Link</button>` : ""}
+        </div>`).join("");
     }
 
-    function submitMemberTask(e, taskId) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const link = fd.get("Link").trim();
-      const note = fd.get("Note").trim();
-      const task = tasksDB.find(t => t.TaskID === taskId);
-      let sub = submissionsDB.find(s => s.TaskID === taskId && s.Email === currentUser.Email);
-      if (sub) {
-        sub.Link = link; sub.Note = note;
-      } else {
-        sub = {
-          TaskID: taskId,
-          TaskTitle: task ? task.Title : taskId,
-          Email: currentUser.Email,
-          FullName: currentUser.FullName,
-          Team: getUserTeam(currentUser),
-          Link: link, Note: note, Score: null, Feedback: ""
-        };
-        submissionsDB.unshift(sub);
-      }
-      syncToSheet("SUBMISSION", sub);
-      logEmail(ADMIN_EMAIL, `New Submission: ${currentUser.FullName} → ${task ? task.Title : taskId}`, "SUBMISSION");
-      logEmail(currentUser.Email, `Submission Received: ${task ? task.Title : taskId}`, "SUBMISSION");
-      renderMemberTasks();
-      renderAdminSubmissions();
-      toast("Work submitted & email logged!");
-    }
-
-    function renderAdminSubmissions() {
-      const tbody = document.getElementById("admin-submissions-tbody");
-      if (!tbody) return;
-      if (!submissionsDB.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-dim);">No submissions yet.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = submissionsDB.map((s, i) => {
-        const t = tasksDB.find(x => x.TaskID === s.TaskID);
-        return `
-          <tr>
-            <td><strong>${t ? t.Title : s.TaskID}</strong></td>
-            <td>${s.FullName}</td>
-            <td>${s.Team}</td>
-            <td><a href="${s.Link}" target="_blank" style="color:var(--emerald); text-decoration:underline;">Open ↗</a></td>
-            <td><input class="input" type="number" min="0" max="${t ? t.MaxScore : 100000}" style="width:90px; padding:6px;" value="${s.Score !== null ? s.Score : ""}" onchange="gradeSubmission(${i}, 'Score', this.value)" /></td>
-            <td><input class="input" style="padding:6px;" value="${s.Feedback || ""}" onchange="gradeSubmission(${i}, 'Feedback', this.value)" placeholder="Feedback..." /></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function gradeSubmission(idx, field, val) {
-      const s = submissionsDB[idx];
-      const t = tasksDB.find(x => x.TaskID === s.TaskID);
-      const maxScore = t ? t.MaxScore : 100000;
-      if (field === "Score") {
-        let newScore = val === "" ? null : Number(val);
-        if (newScore !== null) {
-          newScore = Math.max(0, Math.min(maxScore, newScore));
-        }
-        const oldScore = s.Score !== null ? Number(s.Score) : 0;
-        const delta = (newScore !== null ? newScore : 0) - oldScore;
-        s.Score = newScore;
-
-        if (!overallScores[s.Email]) overallScores[s.Email] = { FullName: s.FullName, Team: s.Team, Total: 0 };
-        overallScores[s.Email].Total += delta;
-
-        if (!teamScores[s.Team]) teamScores[s.Team] = {};
-        if (!teamScores[s.Team][s.Email]) teamScores[s.Team][s.Email] = { FullName: s.FullName, Team: s.Team, Total: 0 };
-        teamScores[s.Team][s.Email].Total += delta;
-
-        syncToSheet("GRADED", s);
-        logEmail(s.Email, `Grade Posted: ${newScore} pts on your submission`, "GRADED");
-        logEmail(ADMIN_EMAIL, `Graded ${s.FullName}: ${newScore} pts`, "GRADED");
-      } else {
-        s.Feedback = val;
-      }
-      renderAdminSubmissions();
-      renderLeaderboard();
-      renderMemberTasks();
-      toast("Grade saved to both Overall & Team leaderboards!");
-    }
-
-    function resetLeaderboard(scope) {
-      if (scope === "All") {
-        Object.keys(overallScores).forEach(k => delete overallScores[k]);
-        toast("Overall (All Teams) leaderboard reset to 0.");
-      } else {
-        teamScores[scope] = {};
-        toast(`${scope} team leaderboard reset to 0 (Overall scores untouched!).`);
-      }
-      renderLeaderboard();
-    }
-
-    function setLeaderboardFilter(team) {
-      leaderboardFilter = team;
-      document.getElementById("lb-scope-label").textContent = team === "All" ? "All Teams" : team;
-      ["All", "Mechanical", "Hardware", "Software", "Non-Technical"].forEach(t => {
-        const btn = document.getElementById("lb-filter-" + t);
-        if (btn) btn.className = t === team ? "btn btn-primary btn-sm" : "btn btn-ghost btn-sm";
+    function submitTaskLink(taskId) {
+      const link = prompt("Paste your submission link (GitHub / Google Drive):");
+      if (!link || !link.trim()) return;
+      const task = state.tasks.find(t => t.TaskID === taskId);
+      if (!task) return;
+      state.submissions.push({
+        TaskID: taskId, TaskTitle: task.Title,
+        FullName: currentUser.NameEN, Email: currentUser.Email,
+        Team: currentUser.Track, Link: link.trim(), ts: Date.now()
       });
-      renderLeaderboard();
+      saveState();
+      syncToSheet("SUBMISSION", { TaskID: taskId, TaskTitle: task.Title, FullName: currentUser.NameEN, Email: currentUser.Email, Team: currentUser.Track, Link: link.trim() });
+      toast("Submission sent!");
     }
 
-    function renderLeaderboard() {
-      const tbody = document.getElementById("leaderboard-tbody");
-      if (!tbody) return;
-      const sourceMap = leaderboardFilter === "All" ? overallScores : (teamScores[leaderboardFilter] || {});
-      const rows = Object.entries(sourceMap)
-        .map(([email, d]) => ({
-          Email: email,
-          FullName: d.FullName,
-          Team: d.Team,
-          ScopeTotal: d.Total,
-          OverallTotal: overallScores[email] ? overallScores[email].Total : 0
-        }))
-        .sort((a, b) => b.ScopeTotal - a.ScopeTotal);
+    // CHAT (Unread Badges, WhatsApp Ticks, Admin Stealth Read, Online / Last Seen)
+    function getUnreadCountForKey(key) {
+      if (!currentUser) return 0;
+      const msgs = state.chats[key] || [];
+      const myEmail = currentUser.Email.toLowerCase();
+      const lastRead = ((state.readReceipts || {})[myEmail] || {})[key] || 0;
+      return msgs.filter(m => (m.email || "").toLowerCase() !== myEmail && (m.ts || 0) > lastRead).length;
+    }
 
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-dim);">No scores recorded yet for ${leaderboardFilter === "All" ? "All Teams" : leaderboardFilter}.</td></tr>`;
-        return;
+    function getTotalUnreadCount() {
+      if (!currentUser) return 0;
+      let total = 0;
+      const myEmail = currentUser.Email.toLowerCase();
+      getAllowedRooms().forEach(r => { total += getUnreadCountForKey("room:" + r); });
+      state.members.forEach(m => {
+        if (m.Email.toLowerCase() !== myEmail) {
+          total += getUnreadCountForKey(dmKey(myEmail, m.Email));
+        }
+      });
+      return total;
+    }
+
+    function updateChatBadges() {
+      if (!currentUser) return;
+      const total = getTotalUnreadCount();
+      ["nav-chat-badge", "mob-chat-badge"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = total;
+        el.classList.toggle("hidden", total === 0);
+      });
+    }
+
+    function markChatRead(key) {
+      if (!currentUser) return;
+      // Admin stealth mode: NEVER send seen/read receipts to others
+      if (currentUser.Role === "ADMIN") return;
+      const myEmail = currentUser.Email.toLowerCase();
+      if (!state.readReceipts) state.readReceipts = {};
+      if (!state.readReceipts[myEmail]) state.readReceipts[myEmail] = {};
+      state.readReceipts[myEmail][key] = Date.now();
+      saveState();
+      updateChatBadges();
+    }
+
+    function selectChat(key) {
+      activeChatKey = key;
+      markChatRead(key);
+      renderChat();
+    }
+
+    function getChatDisplayTitle(key) {
+      if (key.startsWith("room:")) return "# " + key.replace("room:", "");
+      if (key.startsWith("dm:")) {
+        const [a, b] = key.replace("dm:", "").split("|");
+        const memA = state.members.find(m => m.Email.toLowerCase() === a);
+        const memB = state.members.find(m => m.Email.toLowerCase() === b);
+        const nameA = (memA || {}).NameEN || a;
+        const nameB = (memB || {}).NameEN || b;
+        if (currentUser.Email.toLowerCase() === a) {
+          const p = getPresenceInfo(b);
+          return `<span>DM: ${nameB}</span><span style="font-size:0.75rem; font-weight:500; color:${p.online ? 'var(--emerald)' : 'var(--text-muted)'}; display:inline-flex; align-items:center; gap:6px;"><span class="status-dot ${p.online ? 'online' : ''}"></span>${p.label}</span>`;
+        }
+        if (currentUser.Email.toLowerCase() === b) {
+          const p = getPresenceInfo(a);
+          return `<span>DM: ${nameA}</span><span style="font-size:0.75rem; font-weight:500; color:${p.online ? 'var(--emerald)' : 'var(--text-muted)'}; display:inline-flex; align-items:center; gap:6px;"><span class="status-dot ${p.online ? 'online' : ''}"></span>${p.label}</span>`;
+        }
+        return `<span>Oversight: ${nameA} ↔ ${nameB}</span>`;
       }
-      tbody.innerHTML = rows.map((r, i) => `
-        <tr>
-          <td style="font-family:var(--font-mono); font-weight:800; color:${i === 0 ? "#F59E0B" : "var(--text-muted)"};">#${i + 1}</td>
-          <td><strong>${r.FullName}</strong></td>
-          <td>${r.Team}</td>
-          <td style="font-family:var(--font-mono); font-weight:800; color:var(--emerald);">${r.ScopeTotal} pts</td>
-          <td style="font-family:var(--font-mono); color:var(--text-muted);">${r.OverallTotal} pts</td>
-        </tr>
-      `).join("");
+      return key;
     }
 
-    // ============================================================
-    // CHAT
-    // ============================================================
+    function renderChatHeaderAndSidebarPresence() {
+      document.getElementById("chat-room-title").innerHTML = getChatDisplayTitle(activeChatKey);
+    }
+
+    function getMessageTicks(msg, key) {
+      if (!currentUser || (msg.email || "").toLowerCase() !== currentUser.Email.toLowerCase()) return "";
+      if (key.startsWith("dm:")) {
+        const [a, b] = key.replace("dm:", "").split("|");
+        const other = currentUser.Email.toLowerCase() === a ? b : a;
+        const otherLastRead = ((state.readReceipts || {})[other] || {})[key] || 0;
+        const isSeen = (msg.ts || 0) <= otherLastRead && otherLastRead > 0;
+        return `<span class="msg-ticks ${isSeen ? "seen" : ""}" title="${isSeen ? "Seen" : "Delivered"}">✓✓</span>`;
+      }
+      if (key.startsWith("room:")) {
+        const roomName = key.replace("room:", "");
+        const senderEmail = (msg.email || "").toLowerCase();
+        // Exclude ADMIN (stealth) and the sender themselves
+        const membersInRoom = state.members.filter(m => {
+          if (m.Role === "ADMIN" || m.Suspended) return false;
+          if (m.Email.toLowerCase() === senderEmail) return false;
+          if (roomName === "General") return true;
+          return (m.Track || "").toLowerCase().includes(roomName.toLowerCase());
+        });
+        if (!membersInRoom.length) return `<span class="msg-ticks" title="Sent">✓</span>`;
+        const allSeen = membersInRoom.every(m => {
+          const lastRead = ((state.readReceipts || {})[m.Email.toLowerCase()] || {})[key] || 0;
+          return lastRead >= (msg.ts || 0) && lastRead > 0;
+        });
+        return allSeen
+          ? `<span class="msg-ticks seen" title="Seen by everyone">✓✓</span>`
+          : `<span class="msg-ticks" title="Sent (waiting for everyone to read)">✓</span>`;
+      }
+      return `<span class="msg-ticks" title="Sent">✓</span>`;
+    }
+
     function renderChat() {
-      const roomsEl = document.getElementById("chat-rooms-list");
-      const msgsEl = document.getElementById("chat-messages");
-      if (!roomsEl || !msgsEl) return;
+      if (!currentUser) return;
+      const isAdmin = currentUser.Role === "ADMIN";
+      document.getElementById("chat-access-hint").textContent = isAdmin
+        ? "Admin Mode: Full access to all team channels & private chats. Your read receipts are hidden (stealth)."
+        : "Private Access: You can only view #General, your own team channel, and your direct messages.";
 
-      roomsEl.innerHTML = chatRooms.map(r => `
-        <button class="room-btn ${r === activeChatRoom ? "active" : ""}" onclick="activeChatRoom='${r}'; renderChat();"># ${r}</button>
-      `).join("");
+      const allowedRooms = getAllowedRooms();
+      document.getElementById("chat-rooms-list").innerHTML = allowedRooms.map(r => {
+        const key = "room:" + r;
+        const unread = getUnreadCountForKey(key);
+        return `<button class="room-btn ${activeChatKey === key ? "active" : ""}" onclick="selectChat('${key}')"><span># ${r}</span>${unread ? `<span class="unread-badge">${unread}</span>` : ""}</button>`;
+      }).join("");
 
-      const list = chatMessages[activeChatRoom] || [];
-      if (!list.length) {
-        msgsEl.innerHTML = `<div class="chat-empty">No messages yet in #${activeChatRoom}. Start the conversation!</div>`;
-        return;
+      const others = state.members.filter(m => m.Email.toLowerCase() !== currentUser.Email.toLowerCase());
+      document.getElementById("chat-dm-list").innerHTML = others.map(m => {
+        const key = dmKey(currentUser.Email, m.Email);
+        const unread = getUnreadCountForKey(key);
+        const p = getPresenceInfo(m.Email);
+        return `<button class="room-btn ${activeChatKey === key ? "active" : ""}" onclick="selectChat('${key}')">
+          <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+            <span class="status-dot ${p.online ? "online" : ""}" title="${p.label}"></span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.NameEN}</span>
+          </div>
+          ${unread ? `<span class="unread-badge">${unread}</span>` : `<span style="font-size:0.65rem; opacity:0.6;">${p.online ? "Online" : ""}</span>`}
+        </button>`;
+      }).join("");
+
+      const ovWrap = document.getElementById("admin-dm-oversight-wrap");
+      ovWrap.classList.toggle("hidden", !isAdmin);
+      if (isAdmin) {
+        const allDmKeys = Object.keys(state.chats).filter(k => k.startsWith("dm:") && state.chats[k].length > 0);
+        document.getElementById("chat-admin-dm-list").innerHTML = allDmKeys.length
+          ? allDmKeys.map(k => {
+              const [a, b] = k.replace("dm:", "").split("|");
+              const nA = (state.members.find(m => m.Email.toLowerCase() === a) || {}).NameEN || a;
+              const nB = (state.members.find(m => m.Email.toLowerCase() === b) || {}).NameEN || b;
+              return `<button class="room-btn ${activeChatKey === k ? "active" : ""}" onclick="selectChat('${k}')"><span>${nA} ↔ ${nB}</span></button>`;
+            }).join("")
+          : `<div class="text-muted" style="font-size:0.78rem; padding:6px;">No private chats yet.</div>`;
       }
-      msgsEl.innerHTML = list.map(m => `
-        <div class="msg ${currentUser && m.sender === currentUser.FullName ? "mine" : ""}">
-          <div class="msg-meta">${m.sender} · ${m.time}</div>
-          <div>${m.text}</div>
-        </div>
-      `).join("");
-      msgsEl.scrollTop = msgsEl.scrollHeight;
+
+      document.getElementById("chat-room-title").innerHTML = getChatDisplayTitle(activeChatKey);
+      const msgs = state.chats[activeChatKey] || [];
+      const box = document.getElementById("chat-messages");
+      if (!msgs.length) { box.innerHTML = `<div class="chat-empty">No messages here yet. Start the conversation!</div>`; return; }
+      box.innerHTML = msgs.map(m => `
+        <div class="msg ${m.email === currentUser.Email ? "mine" : ""}">
+          <div class="msg-meta"><strong>${escapeHtml(m.name)}</strong><span>${m.time} ${getMessageTicks(m, activeChatKey)}</span></div>
+          <div>${escapeHtml(m.text)}</div>
+        </div>`).join("");
+      box.scrollTop = box.scrollHeight;
+      updateChatBadges();
     }
 
     function sendChatMessage(e) {
       e.preventDefault();
-      if (!currentUser) return;
-      const inp = document.getElementById("chat-input");
-      const text = inp.value.trim();
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
       if (!text) return;
-      chatMessages[activeChatRoom].push({
-        sender: currentUser.FullName,
-        text,
+      if (!state.chats[activeChatKey]) state.chats[activeChatKey] = [];
+      state.chats[activeChatKey].push({
+        name: currentUser.NameEN, email: currentUser.Email, text: text,
+        ts: Date.now(),
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
-      inp.value = "";
+      saveState();
+      input.value = "";
       renderChat();
     }
 
-    // Init
-    pruneExpiredSlots();
-    setInterval(pruneExpiredSlots, 60000);
+    // PROFILE & AVATAR
+    function handleAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file || !currentUser) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const dataUrl = ev.target.result;
+        currentUser.Avatar = dataUrl;
+        const m = state.members.find(x => x.Email.toLowerCase() === currentUser.Email.toLowerCase());
+        if (m) m.Avatar = dataUrl;
+        saveState();
+        renderProfile();
+        toast("Profile photo updated!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderProfile() {
+      if (!currentUser) return;
+      const initials = (currentUser.NameEN || "M").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+      document.getElementById("profile-card").innerHTML = `
+        <div class="profile-head">
+          <div class="avatar-circle">
+            ${currentUser.Avatar ? `<img src="${currentUser.Avatar}" alt="${currentUser.NameEN}" />` : initials}
+          </div>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer; margin-bottom:12px;">
+            Upload Photo
+            <input type="file" accept="image/*" hidden onchange="handleAvatarUpload(event)" />
+          </label>
+          <h2>${currentUser.NameEN}</h2>
+          <p class="text-muted">${currentUser.NameAR || ""} · Code: <strong>${currentUser.Code || "1000"}</strong></p>
+        </div>
+        <div class="grid-2" style="border-top:1px solid var(--border); padding-top:18px;">
+          <div><span class="text-muted">Email:</span> <strong>${currentUser.Email}</strong></div>
+          <div><span class="text-muted">Phone:</span> <strong>${currentUser.Phone || "—"}</strong></div>
+          <div><span class="text-muted">Track:</span> <strong>${currentUser.Track || "—"}</strong></div>
+          <div><span class="text-muted">University Code:</span> <strong>${currentUser.UniCode || "—"}</strong></div>
+        </div>`;
+    }
+
+    // APPLY
+    function handleApplySubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("inp-email").value.trim().toLowerCase();
+      if (state.members.some(x => x.Email.toLowerCase() === email)) {
+        toast("هذا الإيميل مسجل بالفعل.");
+        return;
+      }
+      const m = {
+        Code: "APP-" + Math.floor(1000 + Math.random() * 9000),
+        NameEN: document.getElementById("inp-fullname").value.trim(),
+        NameAR: document.getElementById("inp-arabicname").value.trim(),
+        Email: email,
+        Phone: document.getElementById("inp-phone").value.trim(),
+        Track: document.getElementById("inp-track").value,
+        Role: "MEMBER", Permissions: { ...DEFAULT_PERMS },
+        NationalID: "", UniCode: "", Status: "Pending", Suspended: false,
+        Password: document.getElementById("inp-password").value, Avatar: ""
+      };
+      state.members.push(m); saveState();
+      syncToSheet("NEW_APPLICATION", { ApplicantID: m.Code, FullName: m.NameEN, Email: m.Email, Phone: m.Phone, RoleType: m.Track, Status: "Pending" });
+      e.target.reset(); toast("Application submitted! You can now Sign In."); navigate("signin");
+    }
+
+    // ADMIN PANEL
+    function toggleAddMemberForm() {
+      if (!hasPerm("canAdd")) return toast("ليس لديك صلاحية إضافة أعضاء.");
+      document.getElementById("add-member-card").classList.toggle("hidden");
+    }
+    function handleAdminAddMember(e) {
+      e.preventDefault(); if (!hasPerm("canAdd")) return;
+      const code = document.getElementById("am-code").value.trim();
+      const email = document.getElementById("am-email").value.trim().toLowerCase();
+      if (state.members.some(x => x.Code === code || x.Email.toLowerCase() === email)) {
+        return toast("الكود أو الإيميل مستخدم بالفعل!");
+      }
+      const m = {
+        Code: code,
+        NameEN: document.getElementById("am-name-en").value.trim(),
+        NameAR: document.getElementById("am-name-ar").value.trim(),
+        Email: email,
+        Phone: document.getElementById("am-phone").value.trim(),
+        Track: document.getElementById("am-track").value.trim() || "Member",
+        Role: "MEMBER", Permissions: { ...DEFAULT_PERMS },
+        NationalID: document.getElementById("am-nid").value.trim(),
+        UniCode: document.getElementById("am-ucode").value.trim(),
+        Status: "Active", Suspended: false, Password: document.getElementById("am-password").value.trim(), Avatar: ""
+      };
+      state.members.push(m); saveState(); e.target.reset(); toggleAddMemberForm(); renderAdminPanel(); toast("Member added!");
+    }
+    function adminChangePassword(code) {
+      if (!hasPerm("canPassword")) return toast("ليس لديك صلاحية تعديل الباسورد.");
+      const m = state.members.find(x => x.Code === code); if (!m) return;
+      const np = prompt("اكتب الباسورد الجديد لحساب " + m.NameEN + ":", m.Password);
+      if (!np || np.trim().length < 6) return;
+      m.Password = np.trim(); saveState(); toast("تم تعديل الباسورد بنجاح");
+    }
+    function adminToggleSuspend(code) {
+      if (!hasPerm("canSuspend")) return toast("ليس لديك صلاحية إيقاف الحسابات.");
+      const m = state.members.find(x => x.Code === code); if (!m || m.Role === "ADMIN") return;
+      m.Suspended = !m.Suspended; saveState(); renderAdminPanel();
+      toast(m.Suspended ? "تم إيقاف الحساب مؤقتاً" : "تم إعادة تفعيل الحساب");
+    }
+    function adminDeleteAccount(code) {
+      if (!hasPerm("canDelete")) return toast("ليس لديك صلاحية مسح الحسابات.");
+      const m = state.members.find(x => x.Code === code); if (!m || m.Role === "ADMIN") return;
+      if (!confirm("هل أنت متأكد من مسح حساب " + m.NameEN + "؟")) return;
+      state.members = state.members.filter(x => x.Code !== code); saveState(); renderAdminPanel(); toast("تم مسح الحساب");
+    }
+    function openPermModal(code) {
+      if (!currentUser || currentUser.Role !== "ADMIN") return;
+      const m = state.members.find(x => x.Code === code); if (!m || m.Role === "ADMIN") return;
+      editingPermCode = code;
+      document.getElementById("perm-modal-name").textContent = m.NameEN + " (" + m.Code + ")";
+      const isCo = m.Role === "CO_LEADER"; const p = m.Permissions || DEFAULT_PERMS;
+      document.getElementById("perm-is-coleader").checked = isCo;
+      document.getElementById("perm-add").checked = !!p.canAdd;
+      document.getElementById("perm-password").checked = !!p.canPassword;
+      document.getElementById("perm-suspend").checked = !!p.canSuspend;
+      document.getElementById("perm-delete").checked = !!p.canDelete;
+      togglePermChecks(); document.getElementById("perm-modal").classList.remove("hidden");
+    }
+    function togglePermChecks() {
+      const en = document.getElementById("perm-is-coleader").checked;
+      document.getElementById("perm-details-wrap").style.opacity = en ? "1" : "0.4";
+      ["perm-add", "perm-password", "perm-suspend", "perm-delete"].forEach(id => document.getElementById(id).disabled = !en);
+    }
+    function closePermModal() { editingPermCode = null; document.getElementById("perm-modal").classList.add("hidden"); }
+    function savePermissions() {
+      const m = state.members.find(x => x.Code === editingPermCode); if (!m) return;
+      const isCo = document.getElementById("perm-is-coleader").checked;
+      m.Role = isCo ? "CO_LEADER" : "MEMBER";
+      m.Permissions = isCo ? {
+        canAdd: document.getElementById("perm-add").checked,
+        canPassword: document.getElementById("perm-password").checked,
+        canSuspend: document.getElementById("perm-suspend").checked,
+        canDelete: document.getElementById("perm-delete").checked
+      } : { ...DEFAULT_PERMS };
+      saveState(); closePermModal(); renderAdminPanel(); toast("Permissions updated!");
+    }
+    function renderAdminPanel() {
+      const isAdmin = currentUser && currentUser.Role === "ADMIN";
+      document.getElementById("panel-title").textContent = isAdmin ? "Admin Panel — Team & Permissions" : "Co-Leader Control Panel";
+      document.getElementById("btn-open-add-member").classList.toggle("hidden", !hasPerm("canAdd"));
+      document.getElementById("admin-members-tbody").innerHTML = state.members.map(m => {
+        const isTA = m.Role === "ADMIN";
+        const rb = isTA ? `<span class="badge">ADMIN</span>` : m.Role === "CO_LEADER" ? `<span class="badge badge-info">Co-Leader</span>` : `<span class="text-muted">Member</span>`;
+        const btns = [];
+        if (isAdmin && !isTA) btns.push(`<button class="btn btn-info btn-sm" onclick="openPermModal('${m.Code}')">Permissions</button>`);
+        if (hasPerm("canPassword") && (!isTA || isAdmin)) btns.push(`<button class="btn btn-ghost btn-sm" onclick="adminChangePassword('${m.Code}')">Password</button>`);
+        if (hasPerm("canSuspend") && !isTA) btns.push(`<button class="btn btn-warning btn-sm" onclick="adminToggleSuspend('${m.Code}')">${m.Suspended ? "Unpause" : "Pause"}</button>`);
+        if (hasPerm("canDelete") && !isTA) btns.push(`<button class="btn btn-danger btn-sm" onclick="adminDeleteAccount('${m.Code}')">Delete</button>`);
+        return `<tr>
+          <td><strong>${m.Code}</strong></td>
+          <td><strong>${m.NameEN}</strong><div class="text-muted" style="font-size:0.78rem;">${m.NameAR || ""}</div></td>
+          <td>${m.Email}<div class="text-muted" style="font-size:0.78rem;">${m.Phone || "—"}</div></td>
+          <td>${rb}<div class="text-muted" style="font-size:0.76rem;">${m.Track || "—"}</div></td>
+          <td style="font-size:0.76rem;">ID: ${m.NationalID || "—"}<div class="text-muted">Uni: ${m.UniCode || "—"}</div></td>
+          <td><span class="badge ${m.Suspended ? "badge-danger" : ""}">${m.Suspended ? "Paused" : m.Status}</span></td>
+          <td><div style="display:flex; gap:4px; flex-wrap:wrap;">${btns.join("") || "—"}</div></td>
+        </tr>`;
+      }).join("");
+    }
+
     renderGallery();
-    renderAdminSlots();
-    renderApplyInterviewDays();
-    renderAdminTable();
-    renderAdminSubmissions();
-    renderLeaderboard();
-    renderEmailLog();
-    renderChat();
+    restoreSession();
+    updatePresence();
+    updateChatBadges();
   </script>
 </body>
 </html>
