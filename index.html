@@ -1227,7 +1227,16 @@
         }
         saveState();
         updateChatBadges();
-        if (activeView === "chat") renderChat();
+        if (activeView === "chat") {
+          const isAudioPlaying = Array.from(document.querySelectorAll("#chat-messages audio")).some(a => !a.paused && !a.ended);
+          const curMsgs = state.chats[activeChatKey] || [];
+          const renderedCount = document.querySelectorAll("#chat-messages .msg").length;
+          if (!isAudioPlaying && curMsgs.length !== renderedCount) {
+            renderChat();
+          } else {
+            renderChatHeaderAndSidebarPresence();
+          }
+        }
         if (activeView === "apply") renderApplyInterviewOptions();
         if (activeView === "admin") {
           const activeTag = document.activeElement ? document.activeElement.tagName : "";
