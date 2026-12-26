@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MECHA-TECH — Robotics Team Platform</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpeg" />
+  <link rel="apple-touch-icon" href="assets/logo.jpeg" />
   <style>
     :root {
       --bg: #0A0C0B;
@@ -176,8 +178,12 @@
       background: #0A0D0C; border: 1px solid var(--border); color: var(--text); font-size: 0.9rem; outline: none;
     }
     .input:focus, .select:focus, .textarea:focus { border-color: var(--emerald); }
+    .input:disabled, .select:disabled, .textarea:disabled { opacity: 0.65; cursor: not-allowed; }
     .textarea { min-height: 80px; resize: vertical; }
     .field-error { color: #FCA5A5; font-size: 0.8rem; margin-top: 4px; }
+    .cb-grid { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #0A0D0C; border: 1px solid var(--border); }
+    .cb-grid label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-weight: 500; font-size: 0.85rem; }
+    .cb-grid input[type="checkbox"] { accent-color: var(--emerald); width: 16px; height: 16px; }
 
     /* Tables */
     .table-wrap { width: 100%; overflow-x: auto; }
@@ -185,7 +191,7 @@
     th, td { padding: 10px; text-align: start; border-bottom: 1px solid var(--border); font-size: 0.83rem; vertical-align: middle; }
     th { color: var(--text-muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
 
-    /* Small Avatar (for Chat, DMs, Admin Panel, Applicants) */
+    /* Small Avatar */
     .avatar-sm {
       width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
       background: var(--emerald-soft); border: 1px solid var(--emerald-border);
@@ -239,7 +245,8 @@
       backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-card {
-      width: 100%; max-width: 460px; background: var(--surface); border: 1px solid var(--emerald-border);
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--emerald-border);
       border-radius: var(--radius-lg); padding: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
     .perm-row {
@@ -387,93 +394,140 @@
       </section>
     </div>
 
-    <!-- APPLY VIEW -->
+    <!-- APPLY VIEW (Conditional Logic: Technical / Non-Technical / Both) -->
     <div id="view-apply" class="hidden section">
-      <div class="container" style="max-width:780px;">
+      <div class="container" style="max-width:800px;">
         <div class="card">
           <h2 style="margin-bottom:6px;">MECHA-TECH Application Form</h2>
-          <p class="text-muted" style="font-size:0.9rem; margin-bottom:20px;">Fill out your details carefully. Your draft is saved automatically if you refresh.</p>
+          <p class="text-muted" style="font-size:0.9rem; margin-bottom:20px;">Fill out your details carefully. Your draft is saved automatically.</p>
           <form onsubmit="handleApplySubmit(event)">
+            <h3 style="color:var(--emerald); margin-bottom:10px; font-size:0.95rem;">Section 1 — Introduce Yourself</h3>
             <div class="grid-2">
-              <div class="field"><label>Name (up to fourth name) — English *</label><input class="input" id="inp-fullname" required oninput="saveApplyDraft()" /></div>
-              <div class="field"><label>Full Name (Arabic)</label><input class="input" id="inp-arabicname" oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>Name (up to fourth name) *</label><input class="input" id="inp-fullname" required oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>Phone Number *</label><input class="input" id="inp-phone" required oninput="saveApplyDraft()" /></div>
               <div class="field"><label>Email Address *</label><input class="input" id="inp-email" type="email" required oninput="saveApplyDraft()" /></div>
-              <div class="field"><label>Phone Number / WhatsApp *</label><input class="input" id="inp-phone" required oninput="saveApplyDraft()" /></div>
-              <div class="field"><label>College / University *</label><input class="input" id="inp-university" required placeholder="e.g. Helwan National University" oninput="saveApplyDraft()" /></div>
-              <div class="field"><label>Faculty / Major</label><input class="input" id="inp-major" placeholder="e.g. Mechatronics Engineering" oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>Account Password *</label><input class="input" id="inp-password" type="password" required minlength="6" /></div>
               <div class="field">
                 <label>The Level (2025/2026) *</label>
                 <select class="select" id="inp-year" required onchange="saveApplyDraft()">
                   <option value="">— Select Level —</option>
-                  <option>Prep / High School</option>
-                  <option>Level 1 / Freshman</option>
-                  <option>Level 2 / Sophomore</option>
-                  <option>Level 3 / Junior</option>
-                  <option>Level 4 / Senior</option>
-                  <option>Graduate</option>
+                  <option value="Level 0">Level 0</option>
+                  <option value="Level 1">Level 1</option>
+                  <option value="Level 2">Level 2</option>
+                  <option value="Level 3">Level 3</option>
+                  <option value="Level 4">Level 4</option>
                 </select>
               </div>
+              <div class="field"><label>College? *</label><input class="input" id="inp-university" required placeholder="e.g. Helwan National University" oninput="saveApplyDraft()" /></div>
               <div class="field">
-                <label>تحب تدخل تيم Robo Kings؟</label>
-                <select class="select" id="inp-robokings" onchange="saveApplyDraft()">
+                <label>If there are paid courses, will you pay for them? *</label>
+                <select class="select" id="inp-paid-courses" required onchange="saveApplyDraft()">
                   <option value="Yes">Yes</option>
                   <option value="No">No</option>
-                  <option value="Maybe">Maybe</option>
                 </select>
               </div>
               <div class="field">
-                <label>If there are paid courses, will you pay for them?</label>
-                <select class="select" id="inp-paid-courses" onchange="saveApplyDraft()">
+                <label>If we need to buy materials for the team, will you help us? *</label>
+                <select class="select" id="inp-buy-materials" required onchange="saveApplyDraft()">
                   <option value="Yes">Yes</option>
                   <option value="No">No</option>
-                  <option value="Depends on cost">Depends on cost</option>
                 </select>
               </div>
+              <div class="field" style="grid-column:1 / -1;"><label>C.V (if available)</label><input class="input" id="inp-cv" placeholder="Google Drive / PDF link..." oninput="saveApplyDraft()" /></div>
+            </div>
+            <div class="field"><label>Why do you want to join? *</label><textarea class="textarea" id="inp-motivation" required oninput="saveApplyDraft()"></textarea></div>
+            <div class="field"><label>Your Experiences (if there's)</label><textarea class="textarea" id="inp-experience" oninput="saveApplyDraft()"></textarea></div>
+
+            <h3 style="color:var(--emerald); margin:18px 0 10px; font-size:0.95rem; border-top:1px solid var(--border); padding-top:16px;">Section 2 — Teams</h3>
+            <div class="field">
+              <label>Which type of role are you interested in? *</label>
+              <select class="select" id="inp-role-type" required onchange="toggleApplyRoleSections(); saveApplyDraft();">
+                <option value="Technical">Technical</option>
+                <option value="Non-Technical">Non-Technical</option>
+                <option value="Both">Both</option>
+              </select>
+            </div>
+
+            <!-- Technical Section -->
+            <div id="section-apply-technical" style="margin-top:14px; padding:14px; border-radius:12px; background:rgba(16,185,129,0.04); border:1px solid var(--emerald-border);">
+              <h4 style="color:var(--emerald); margin-bottom:10px;">Technical</h4>
               <div class="field">
-                <label>If we need to buy materials for the team, will you help us?</label>
-                <select class="select" id="inp-buy-materials" onchange="saveApplyDraft()">
-                  <option value="Yes">Yes</option>
-                  <option value="No">No</option>
-                  <option value="If possible">If possible</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Which type of role are you interested in?</label>
-                <select class="select" id="inp-role-type" onchange="saveApplyDraft()">
-                  <option value="Technical">Technical</option>
-                  <option value="Non-Technical">Non-Technical</option>
-                  <option value="Both">Both</option>
-                </select>
-              </div>
-              <div class="field"><label>C.V. Link (if available)</label><input class="input" id="inp-cv" placeholder="Google Drive / PDF link..." oninput="saveApplyDraft()" /></div>
-              <div class="field" style="grid-column:1 / -1;">
-                <label>Which team would you like to join? * (You can select more than one)</label>
-                <div style="display:flex; flex-wrap:wrap; gap:10px; padding:10px 12px; border-radius:10px; background:#0A0D0C; border:1px solid var(--border);" id="inp-tracks-group">
-                  <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-weight:500;"><input type="checkbox" name="inp-track-cb" value="Mechanical" style="accent-color:var(--emerald); width:16px; height:16px;" onchange="saveApplyDraft()" /> Mechanical</label>
-                  <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-weight:500;"><input type="checkbox" name="inp-track-cb" value="Hardware" style="accent-color:var(--emerald); width:16px; height:16px;" onchange="saveApplyDraft()" /> Hardware</label>
-                  <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-weight:500;"><input type="checkbox" name="inp-track-cb" value="Software" style="accent-color:var(--emerald); width:16px; height:16px;" onchange="saveApplyDraft()" /> Software</label>
-                  <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-weight:500;"><input type="checkbox" name="inp-track-cb" value="Non-Technical" style="accent-color:var(--emerald); width:16px; height:16px;" onchange="saveApplyDraft()" /> Non-Technical</label>
+                <label>Which team would you like to join? *</label>
+                <div class="cb-grid">
+                  <label><input type="checkbox" name="inp-tech-team" value="Hardware" onchange="saveApplyDraft()" /> Hardware</label>
+                  <label><input type="checkbox" name="inp-tech-team" value="Mechanical" onchange="saveApplyDraft()" /> Mechanical</label>
+                  <label><input type="checkbox" name="inp-tech-team" value="Software" onchange="saveApplyDraft()" /> Software</label>
+                  <label><input type="checkbox" name="inp-tech-team" value="WEP" onchange="saveApplyDraft()" /> WEP</label>
+                  <label><input type="checkbox" name="inp-tech-team" value="APP" onchange="saveApplyDraft()" /> APP</label>
                 </div>
               </div>
-              <div class="field"><label>Account Password *</label><input class="input" id="inp-password" type="password" required minlength="6" /></div>
               <div class="field">
-                <label>Preferred Interview Slot *</label>
-                <select class="select" id="inp-interview-slot" onchange="saveApplyDraft()">
-                  <option value="">Loading available slots...</option>
-                </select>
+                <label>Tools, technologies, or programming languages</label>
+                <div class="cb-grid">
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="C / C++" onchange="saveApplyDraft()" /> C / C++</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="Python" onchange="saveApplyDraft()" /> Python</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="Java" onchange="saveApplyDraft()" /> Java</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="HTML / CSS / JavaScript" onchange="saveApplyDraft()" /> HTML / CSS / JavaScript</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="MATLAB" onchange="saveApplyDraft()" /> MATLAB</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="Git / GitHub" onchange="saveApplyDraft()" /> Git / GitHub</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="Arduino" onchange="saveApplyDraft()" /> Arduino</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="ESP32" onchange="saveApplyDraft()" /> ESP32</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="Raspberry Pi" onchange="saveApplyDraft()" /> Raspberry Pi</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="ROS / ROS 2" onchange="saveApplyDraft()" /> ROS / ROS 2</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="Sensors & Actuators" onchange="saveApplyDraft()" /> Sensors &amp; Actuators</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="Basic Electronics / Circuit Design" onchange="saveApplyDraft()" /> Basic Electronics / Circuit Design</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="SolidWorks" onchange="saveApplyDraft()" /> SolidWorks</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="AutoCAD" onchange="saveApplyDraft()" /> AutoCAD</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="Fusion 360" onchange="saveApplyDraft()" /> Fusion 360</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="3D Printing" onchange="saveApplyDraft()" /> 3D Printing</label>
+                  <label><input type="checkbox" name="inp-tech-tools-cb" value="CNC / Manufacturing" onchange="saveApplyDraft()" /> CNC / Manufacturing</label>
+                </div>
+                <input class="input" id="inp-tech-tools-other" placeholder="Other tools (optional)..." style="margin-top:8px;" oninput="saveApplyDraft()" />
               </div>
-              <div class="field" style="grid-column:1 / -1;"><label>Portfolio / GitHub / LinkedIn / Work Link</label><input class="input" id="inp-portfolio" placeholder="https://..." oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>One technical project</label><textarea class="textarea" id="inp-tech-project" oninput="saveApplyDraft()"></textarea></div>
+              <div class="field"><label>Anything you built/worked on that you are proud of?</label><textarea class="textarea" id="inp-proud-of" oninput="saveApplyDraft()"></textarea></div>
             </div>
-            <div class="field"><label>Why do you want to join?</label><textarea class="textarea" id="inp-motivation" oninput="saveApplyDraft()"></textarea></div>
-            <div class="field"><label>Your Experiences (if there's)</label><textarea class="textarea" id="inp-experience" oninput="saveApplyDraft()"></textarea></div>
-            <div class="grid-2">
-              <div class="field"><label>Tools, technologies, or programming languages</label><input class="input" id="inp-tech-tools" placeholder="SolidWorks, Arduino, C++, ROS 2..." oninput="saveApplyDraft()" /></div>
-              <div class="field"><label>One technical project</label><input class="input" id="inp-tech-project" placeholder="Project name & brief description" oninput="saveApplyDraft()" /></div>
-              <div class="field"><label>Anything you built/worked on that you are proud of?</label><input class="input" id="inp-proud-of" oninput="saveApplyDraft()" /></div>
-              <div class="field"><label>Non-technical field(s)</label><input class="input" id="inp-nontech-fields" placeholder="Media, Design, PR, Operations..." oninput="saveApplyDraft()" /></div>
-              <div class="field"><label>Non-technical tools or platforms</label><input class="input" id="inp-nontech-tools" placeholder="Photoshop, Premiere, Canva..." oninput="saveApplyDraft()" /></div>
-              <div class="field"><label>Project, event, campaign, design, or activity</label><input class="input" id="inp-nontech-project" oninput="saveApplyDraft()" /></div>
+
+            <!-- Non-Technical Section -->
+            <div id="section-apply-nontechnical" class="hidden" style="margin-top:14px; padding:14px; border-radius:12px; background:rgba(59,130,246,0.05); border:1px solid rgba(59,130,246,0.35);">
+              <h4 style="color:#93C5FD; margin-bottom:10px;">Non-Technical</h4>
+              <div class="field">
+                <label>Non-technical field(s) *</label>
+                <div class="cb-grid">
+                  <label><input type="checkbox" name="inp-nontech-fields-cb" value="Media & Design" onchange="saveApplyDraft()" /> Media &amp; Design</label>
+                  <label><input type="checkbox" name="inp-nontech-fields-cb" value="Marketing" onchange="saveApplyDraft()" /> Marketing</label>
+                  <label><input type="checkbox" name="inp-nontech-fields-cb" value="PR" onchange="saveApplyDraft()" /> PR</label>
+                  <label><input type="checkbox" name="inp-nontech-fields-cb" value="Sponsorship" onchange="saveApplyDraft()" /> Sponsorship</label>
+                  <label><input type="checkbox" name="inp-nontech-fields-cb" value="HR & Management" onchange="saveApplyDraft()" /> HR &amp; Management</label>
+                </div>
+              </div>
+              <div class="field">
+                <label>Tools or platforms</label>
+                <div class="cb-grid">
+                  <label><input type="checkbox" name="inp-nontech-tools-cb" value="Canva" onchange="saveApplyDraft()" /> Canva</label>
+                  <label><input type="checkbox" name="inp-nontech-tools-cb" value="Photoshop" onchange="saveApplyDraft()" /> Photoshop</label>
+                  <label><input type="checkbox" name="inp-nontech-tools-cb" value="Illustrator" onchange="saveApplyDraft()" /> Illustrator</label>
+                  <label><input type="checkbox" name="inp-nontech-tools-cb" value="Premiere Pro" onchange="saveApplyDraft()" /> Premiere Pro</label>
+                  <label><input type="checkbox" name="inp-nontech-tools-cb" value="After Effects" onchange="saveApplyDraft()" /> After Effects</label>
+                  <label><input type="checkbox" name="inp-nontech-tools-cb" value="Microsoft Excel" onchange="saveApplyDraft()" /> Microsoft Excel</label>
+                  <label><input type="checkbox" name="inp-nontech-tools-cb" value="Microsoft PowerPoint" onchange="saveApplyDraft()" /> Microsoft PowerPoint</label>
+                  <label><input type="checkbox" name="inp-nontech-tools-cb" value="Social Media Management" onchange="saveApplyDraft()" /> Social Media Management</label>
+                  <label><input type="checkbox" name="inp-nontech-tools-cb" value="Google Workspace" onchange="saveApplyDraft()" /> Google Workspace</label>
+                </div>
+                <input class="input" id="inp-nontech-tools-other" placeholder="Other tools (optional)..." style="margin-top:8px;" oninput="saveApplyDraft()" />
+              </div>
+              <div class="field"><label>Project, event, campaign, design, or activity</label><textarea class="textarea" id="inp-nontech-project" oninput="saveApplyDraft()"></textarea></div>
+              <div class="field"><label>Portfolio / work link</label><input class="input" id="inp-portfolio" placeholder="https://..." oninput="saveApplyDraft()" /></div>
             </div>
+
+            <h3 style="color:var(--emerald); margin:18px 0 10px; font-size:0.95rem; border-top:1px solid var(--border); padding-top:16px;">Section 3 — Time of the interview (on Zoom)</h3>
+            <div class="field">
+              <label>Preferred Interview Slot *</label>
+              <select class="select" id="inp-interview-slot" onchange="saveApplyDraft()">
+                <option value="">Loading available slots...</option>
+              </select>
+            </div>
+
             <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Submit Application</button>
           </form>
         </div>
@@ -643,30 +697,18 @@
           <form onsubmit="handleAddInterviewSlot(event)" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <input class="input" type="date" id="iv-date" required style="flex:1; min-width:150px;" />
             <select class="select" id="iv-time" required style="flex:1; min-width:140px;">
-              <option value="12:00 PM">12:00 PM</option>
-              <option value="12:30 PM">12:30 PM</option>
-              <option value="1:00 PM">1:00 PM</option>
-              <option value="1:30 PM">1:30 PM</option>
-              <option value="2:00 PM">2:00 PM</option>
-              <option value="2:30 PM">2:30 PM</option>
-              <option value="3:00 PM">3:00 PM</option>
-              <option value="3:30 PM">3:30 PM</option>
-              <option value="4:00 PM">4:00 PM</option>
-              <option value="4:30 PM">4:30 PM</option>
-              <option value="5:00 PM">5:00 PM</option>
-              <option value="5:30 PM">5:30 PM</option>
-              <option value="6:00 PM">6:00 PM</option>
-              <option value="6:30 PM">6:30 PM</option>
-              <option value="7:00 PM">7:00 PM</option>
-              <option value="7:30 PM">7:30 PM</option>
-              <option value="8:00 PM">8:00 PM</option>
-              <option value="8:30 PM">8:30 PM</option>
-              <option value="9:00 PM">9:00 PM</option>
-              <option value="9:30 PM">9:30 PM</option>
-              <option value="10:00 PM">10:00 PM</option>
-              <option value="10:30 PM">10:30 PM</option>
-              <option value="11:00 PM">11:00 PM</option>
-              <option value="11:30 PM">11:30 PM</option>
+              <option value="12:00 PM">12:00 PM</option><option value="12:30 PM">12:30 PM</option>
+              <option value="1:00 PM">1:00 PM</option><option value="1:30 PM">1:30 PM</option>
+              <option value="2:00 PM">2:00 PM</option><option value="2:30 PM">2:30 PM</option>
+              <option value="3:00 PM">3:00 PM</option><option value="3:30 PM">3:30 PM</option>
+              <option value="4:00 PM">4:00 PM</option><option value="4:30 PM">4:30 PM</option>
+              <option value="5:00 PM">5:00 PM</option><option value="5:30 PM">5:30 PM</option>
+              <option value="6:00 PM">6:00 PM</option><option value="6:30 PM">6:30 PM</option>
+              <option value="7:00 PM">7:00 PM</option><option value="7:30 PM">7:30 PM</option>
+              <option value="8:00 PM">8:00 PM</option><option value="8:30 PM">8:30 PM</option>
+              <option value="9:00 PM">9:00 PM</option><option value="9:30 PM">9:30 PM</option>
+              <option value="10:00 PM">10:00 PM</option><option value="10:30 PM">10:30 PM</option>
+              <option value="11:00 PM">11:00 PM</option><option value="11:30 PM">11:30 PM</option>
             </select>
             <input class="input" type="text" id="iv-note" placeholder="Location / Note (optional)" style="flex:2; min-width:180px;" />
             <input class="input" type="number" id="iv-cap" min="1" value="1" title="Max people for this slot" placeholder="Max" style="width:90px;" />
@@ -677,7 +719,7 @@
 
         <div class="card" id="applicants-manager-card" style="margin-top:20px; border-color:var(--emerald-border);">
           <h3 style="color:var(--emerald); margin-bottom:6px;">New Applicants</h3>
-          <p class="text-muted" style="font-size:0.84rem; margin-bottom:14px;">Review everyone who submitted the Apply form and update their status.</p>
+          <p class="text-muted" style="font-size:0.84rem; margin-bottom:14px;">Review applicants, update status, set Zoom links, edit info, or require extra info.</p>
           <div id="admin-applicants-list" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
       </div>
@@ -717,6 +759,39 @@
     </div>
   </div>
 
+  <!-- ADMIN EDIT PERSON MODAL -->
+  <div class="modal-backdrop hidden" id="edit-person-modal">
+    <div class="modal-card">
+      <h3 style="color:var(--emerald); margin-bottom:4px;">Admin Edit Info (All Details)</h3>
+      <p class="text-muted" id="ep-modal-sub" style="font-size:0.84rem; margin-bottom:14px;"></p>
+      <form onsubmit="saveAdminEditPerson(event)">
+        <div class="grid-2">
+          <div class="field"><label>Name (EN)</label><input class="input" id="ep-name-en" required /></div>
+          <div class="field"><label>Name (AR)</label><input class="input" id="ep-name-ar" /></div>
+          <div class="field"><label>Email</label><input class="input" id="ep-email" type="email" /></div>
+          <div class="field"><label>Phone</label><input class="input" id="ep-phone" /></div>
+          <div class="field"><label>Track</label><input class="input" id="ep-track" /></div>
+          <div class="field"><label>National ID</label><input class="input" id="ep-nid" /></div>
+          <div class="field"><label>University Code</label><input class="input" id="ep-ucode" /></div>
+          <div class="field"><label>ID Expiry</label><input class="input" id="ep-id-expiry" placeholder="5/2025" /></div>
+          <div class="field"><label>Emergency Phone</label><input class="input" id="ep-emerg-phone" /></div>
+          <div class="field"><label>Emergency Contact Name (AR)</label><input class="input" id="ep-emerg-name" /></div>
+          <div class="field" style="grid-column:1 / -1;"><label>Front ID Link</label><input class="input" id="ep-id-front" placeholder="https://..." /></div>
+          <div class="field" style="grid-column:1 / -1;"><label>Back ID Link</label><input class="input" id="ep-id-back" placeholder="https://..." /></div>
+          <div class="field" style="grid-column:1 / -1;"><label>Formal Image Link</label><input class="input" id="ep-formal" placeholder="https://..." /></div>
+        </div>
+        <div class="perm-row" style="margin-top:6px;">
+          <label for="ep-extra-done">Extra Info Completed (hide Require Extra button)</label>
+          <input type="checkbox" id="ep-extra-done" />
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeEditPersonModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save &amp; Sync to Everyone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <footer>
     <div class="container footer-inner">
       <span>© 2026 MECHA-TECH Robotics Team. All rights reserved.</span>
@@ -752,19 +827,19 @@
     const DEFAULT_PERMS = { canAdd: false, canPassword: false, canSuspend: false, canDelete: false };
 
     const SEED_MEMBERS = [
-      { Code: "1000", NameEN: "A.S (Leader)", NameAR: "أدمن الفريق", Email: ADMIN_EMAIL, Phone: "", Track: "Leadership", Role: "ADMIN", Permissions: { canAdd: true, canPassword: true, canSuspend: true, canDelete: true }, NationalID: "", UniCode: "", Status: "Active", Suspended: false, Password: ADMIN_PASSWORD, Avatar: "" },
-      { Code: "1001", NameEN: "Ziad Mohamed Elshahat Elsaid", NameAR: "زياد محمد الشحات السيد", Email: "mecha.tech.soft.el.shahat@gmail.com", Phone: "01227272564", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30705070103557", UniCode: "922250101", Status: "Active", Suspended: false, Password: "mt1001", Avatar: "" },
-      { Code: "1002", NameEN: "Ahmed Hatem Ahmed Shawky", NameAR: "أحمد حاتم أحمد شوقي", Email: "mecha.tech.soft.hatem@gmail.com", Phone: "01157552856", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30701012121531", UniCode: "922250011", Status: "Active", Suspended: false, Password: "mt1002", Avatar: "" },
-      { Code: "1003", NameEN: "Fady Tamer Mahrous Ibrahim", NameAR: "فادي تامر محروس ابراهيم", Email: "mecha.tech.soft.fady@gmail.com", Phone: "01152285642", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30605130103514", UniCode: "922250184", Status: "Active", Suspended: false, Password: "mt1003", Avatar: "" },
-      { Code: "1004", NameEN: "Ahmed Mohamed Ahmed Ibrahim", NameAR: "احمد محمد احمد ابراهيم", Email: "mecha.tech.hard.a.mohamed@gmail.com", Phone: "01100271607", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30601050101035", UniCode: "922250029", Status: "Active", Suspended: false, Password: "mt1004", Avatar: "" },
-      { Code: "1005", NameEN: "Habiba Ayman Sayed Abdellatif", NameAR: "حبيبة ايمن سيد عبداللطيف", Email: "mecha.tech.hard.habiba@gmail.com", Phone: "01203261011", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30701060100686", UniCode: "922250082", Status: "Active", Suspended: false, Password: "mt1005", Avatar: "" },
-      { Code: "1006", NameEN: "Zyad Ahmed Rashad Mohamed", NameAR: "زياد احمد رشاد محمد", Email: "mecha.tech.mech.nassar@gmail.com", Phone: "01500094648", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30704142103771", UniCode: "922250094", Status: "Active", Suspended: false, Password: "mt1006", Avatar: "" },
-      { Code: "1008", NameEN: "Mustafa Ahmed Radwan Abdelrahman", NameAR: "مصطفي احمد رضوان عبدالرحمن", Email: "mecha.tech.mech.mustafa@gmail.com", Phone: "01224129921", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30512260103097", UniCode: "922250266", Status: "Active", Suspended: false, Password: "mt1008", Avatar: "" },
-      { Code: "1009", NameEN: "Mona Mostafa Abdelhafez Gad", NameAR: "منى مصطفى عبدالحافظ جاد", Email: "mecha.tech.hard.mona@gmail.com", Phone: "01099431414", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30701012729467", UniCode: "922250282", Status: "Active", Suspended: false, Password: "mt1009", Avatar: "" },
-      { Code: "1010", NameEN: "Ziad Ayman Mahmoud Khalifa", NameAR: "زياد ايمن محمود خليفه", Email: "mecha.tech.co.leader@gmail.com", Phone: "01159650095", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30708012505857", UniCode: "922250099", Status: "Active", Suspended: false, Password: "mt1010", Avatar: "" },
-      { Code: "1011", NameEN: "Mohamed Hesham Fathi Abdulaziz", NameAR: "محمد هشام فتحي عبد العزيز", Email: "mecha.tech.mech.mohamedhesham@gmail.com", Phone: "01555557169", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30712050102011", UniCode: "922250253", Status: "Active", Suspended: false, Password: "mt1011", Avatar: "" },
-      { Code: "1012", NameEN: "KEROLLOS Shenouda Talaat Mourad", NameAR: "كيرلس شنوده طلعت مراد", Email: "mecha.tech.mech.kerollosshenouda@gmail.com", Phone: "01273467977", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30705032502731", UniCode: "922250197", Status: "Active", Suspended: false, Password: "mt1012", Avatar: "" },
-      { Code: "1013", NameEN: "Reda Karim Osama Mohammed Abdelfattah", NameAR: "رضا كريم أسامة محمد عبدالفتاح", Email: "mecha.tech.hard.redakarim@gmail.com", Phone: "01001949089", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30708050106435", UniCode: "922250090", Status: "Active", Suspended: false, Password: "mt1013", Avatar: "" }
+      { Code: "1000", NameEN: "A.S (Leader)", NameAR: "أدمن الفريق", Email: ADMIN_EMAIL, Phone: "", Track: "Leadership", Role: "ADMIN", Permissions: { canAdd: true, canPassword: true, canSuspend: true, canDelete: true }, NationalID: "", UniCode: "", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: false, Password: ADMIN_PASSWORD, Avatar: "" },
+      { Code: "1001", NameEN: "Ziad Mohamed Elshahat Elsaid", NameAR: "زياد محمد الشحات السيد", Email: "mecha.tech.soft.el.shahat@gmail.com", Phone: "01227272564", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30705070103557", UniCode: "922250101", IDExpiry: "2/2030", IDFront: "https://drive.google.com/open?id=1-7ZonH-lcJ6EJW3KRA0rMrBXucAaNh8y", IDBack: "https://drive.google.com/open?id=158tK7trzMUl1hSMUqJf9d7dLiPPIITV2", FormalImage: "https://drive.google.com/open?id=1C247Ve1hTPjkZ4w3qjDz2exgvXH4P8db", EmergencyPhone: "", EmergencyNameAR: "", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1001", Avatar: "" },
+      { Code: "1002", NameEN: "Ahmed Hatem Ahmed Shawky", NameAR: "أحمد حاتم أحمد شوقي", Email: "mecha.tech.soft.hatem@gmail.com", Phone: "01157552856", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30701012121531", UniCode: "922250011", IDExpiry: "8/2032", IDFront: "https://drive.google.com/open?id=1ATZE3cmf36CDX0lJ_K3aF5eIh3_nxy57", IDBack: "https://drive.google.com/open?id=1DYLmJyWbDDOE9KLRhaKgm02RtQ-RZJ5C", FormalImage: "https://drive.google.com/open?id=1fMZUOQrhMMDGDmJ71_1gk5yiPD0ysKob", EmergencyPhone: "", EmergencyNameAR: "", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1002", Avatar: "" },
+      { Code: "1003", NameEN: "Fady Tamer Mahrous Ibrahim", NameAR: "فادي تامر محروس ابراهيم", Email: "mecha.tech.soft.fady@gmail.com", Phone: "01152285642", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30605130103514", UniCode: "922250184", IDExpiry: "8/2029", IDFront: "https://drive.google.com/open?id=1p7LFoZDCacfgB0f4DWlof5_--OUzmYtK", IDBack: "https://drive.google.com/open?id=1On7FcrhC__UhuUKOXY-4ry_BoBtAGq8v", FormalImage: "https://drive.google.com/open?id=1yZtxrgcgMWFCtptZOitXcK4h8uvPEUc1", EmergencyPhone: "01117202751", EmergencyNameAR: "تامر محروس ابراهيم", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1003", Avatar: "" },
+      { Code: "1004", NameEN: "Ahmed Mohamed Ahmed Ibrahim", NameAR: "احمد محمد احمد ابراهيم", Email: "mecha.tech.hard.a.mohamed@gmail.com", Phone: "01100271607", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30601050101035", UniCode: "922250029", IDExpiry: "6/2030", IDFront: "https://drive.google.com/open?id=15yb0YDBSeVmD87v4zNpdtZ-YSpwx-pc6", IDBack: "https://drive.google.com/open?id=1r7fejq_nYs9QHnuaWNaiAAIrHUUWqerV", FormalImage: "https://drive.google.com/open?id=1qOaUdnfoR2rYczQeSpejPwFkKTF8H8Rt", EmergencyPhone: "", EmergencyNameAR: "", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1004", Avatar: "" },
+      { Code: "1005", NameEN: "Habiba Ayman Sayed Abdellatif", NameAR: "حبيبة ايمن سيد عبداللطيف", Email: "mecha.tech.hard.habiba@gmail.com", Phone: "01203261011", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30701060100686", UniCode: "922250082", IDExpiry: "7/2031", IDFront: "https://drive.google.com/open?id=1q1GDj3shyf2UgSxbyT_q5hmnZHyoWoQL", IDBack: "https://drive.google.com/open?id=1VbunwCLCHPG5ZhlnB1dF7qSxFDSKh02c", FormalImage: "https://drive.google.com/open?id=1B7CKtvPnpJM3oiqYUsvV9V8i70mLQIb-", EmergencyPhone: "01113144838", EmergencyNameAR: "حنان عبدالمجيد", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1005", Avatar: "" },
+      { Code: "1006", NameEN: "Zyad Ahmed Rashad Mohamed", NameAR: "زياد احمد رشاد محمد", Email: "mecha.tech.mech.nassar@gmail.com", Phone: "01500094648", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30704142103771", UniCode: "922250094", IDExpiry: "3/2030", IDFront: "https://drive.google.com/open?id=1VzDr3RRI2INwCVbraP0Z8F_k23wJ6Sca", IDBack: "https://drive.google.com/open?id=1bGXTxwGdAXycv_sQ9Nd6M8AKkbcKsjrA", FormalImage: "https://drive.google.com/open?id=1tmUYCZzwRghhEUgJAK1YVwlHAD4mNJ_h", EmergencyPhone: "01063409348", EmergencyNameAR: "زياد احمد رشاد", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1006", Avatar: "" },
+      { Code: "1008", NameEN: "Mustafa Ahmed Radwan Abdelrahman", NameAR: "مصطفي احمد رضوان عبدالرحمن", Email: "mecha.tech.mech.mustafa@gmail.com", Phone: "01224129921", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30512260103097", UniCode: "922250266", IDExpiry: "2/2029", IDFront: "https://drive.google.com/open?id=1nxPoRfA3yMBWux7uvB0QVL7cSbD9FwHa", IDBack: "https://drive.google.com/open?id=1LN_LN60s_DqT5KFwTsER-YnkBKdbltrl", FormalImage: "https://drive.google.com/open?id=1gRbiGgMQFeoNlpTL_vppmRgHzVVIOyBG, https://drive.google.com/open?id=12wUHmQ8YWrhpI3BcHbl9BMS5-kfEp-dM", EmergencyPhone: "01016806162", EmergencyNameAR: "مصطفي", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1008", Avatar: "" },
+      { Code: "1009", NameEN: "Mona Mostafa Abdelhafez Gad", NameAR: "منى مصطفى عبدالحافظ جاد", Email: "mecha.tech.hard.mona@gmail.com", Phone: "01099431414", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30701012729467", UniCode: "922250282", IDExpiry: "8/2031", IDFront: "https://drive.google.com/open?id=1de-BWtIYfXxNfgmPuMP22H0BWLbZJPwK", IDBack: "https://drive.google.com/open?id=1YaZ5yGeEcK0VYwslxgoT4XABKodklHaa", FormalImage: "https://drive.google.com/open?id=1Yk54vnaRgtuJm3IEHpIEuUOSoERChSfU", EmergencyPhone: "01014282083", EmergencyNameAR: "منى سعيد احمد عبدالسيد", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1009", Avatar: "" },
+      { Code: "1010", NameEN: "Ziad Ayman Mahmoud Khalifa", NameAR: "زياد ايمن محمود خليفه", Email: "mecha.tech.co.leader@gmail.com", Phone: "01159650095", Track: "Software", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30708012505857", UniCode: "922250099", IDExpiry: "8/2031", IDFront: "https://drive.google.com/open?id=1uEMuFSwlZclpLH9z2jxTm3CQnSoh5zvq", IDBack: "https://drive.google.com/open?id=15Du_TDpdfOEMAdj7b4mawotUmG4-qoRL", FormalImage: "https://drive.google.com/open?id=13PjessEcjl6IGbJuMEp7nOXkbc__Thpt", EmergencyPhone: "01288008999", EmergencyNameAR: "زياد ايمن محمود خليفه", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1010", Avatar: "" },
+      { Code: "1011", NameEN: "Mohamed Hesham Fathi Abdulaziz", NameAR: "محمد هشام فتحي عبد العزيز", Email: "mecha.tech.mech.mohamedhesham@gmail.com", Phone: "01555557169", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30712050102011", UniCode: "922250253", IDExpiry: "8/2033", IDFront: "https://drive.google.com/open?id=1GGvEeHmldWiYMdbc88vSsyvbIG0z-q4C", IDBack: "https://drive.google.com/open?id=1yXfXWrLanzDq0XKEiLOY3-uaHfoHTi53", FormalImage: "https://drive.google.com/open?id=1A50dBl4GyshdW77RhqBB08DFo-kZDP13", EmergencyPhone: "01094073774", EmergencyNameAR: "رقمي الثاني", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1011", Avatar: "" },
+      { Code: "1012", NameEN: "KEROLLOS Shenouda Talaat Mourad", NameAR: "كيرلس شنوده طلعت مراد", Email: "mecha.tech.mech.kerollosshenouda@gmail.com", Phone: "01273467977", Track: "Mechanical", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30705032502731", UniCode: "922250197", IDExpiry: "9/2030", IDFront: "https://drive.google.com/open?id=19qRiCbND4XM2ZhVl-vjElAme40B3pxav", IDBack: "https://drive.google.com/open?id=1m28t2IHNH4B1v4QZSwIUPCKg4eK5oM9d", FormalImage: "https://drive.google.com/open?id=1uhsBozdjNxLDyuwEmT9UY9gukY72YP1y", EmergencyPhone: "01273467977", EmergencyNameAR: "كيرلس شنوده", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1012", Avatar: "" },
+      { Code: "1013", NameEN: "Reda Karim Osama Mohammed Abdelfattah", NameAR: "رضا كريم أسامة محمد عبدالفتاح", Email: "mecha.tech.hard.redakarim@gmail.com", Phone: "01001949089", Track: "Hardware", Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: "30708050106435", UniCode: "922250090", IDExpiry: "1/2033", IDFront: "https://drive.google.com/open?id=1H3U_7dM4c-EKp0iDnX8Ix7fTJBih0sZY", IDBack: "https://drive.google.com/open?id=1UktxOloBuPvsfvWce-6rkt-La050ZUeP", FormalImage: "https://drive.google.com/open?id=1tiZNyQNNQvgPZSZWJhnPCr27MMUIcP3O", EmergencyPhone: "01023390970", EmergencyNameAR: "ماما", Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: true, Password: "mt1013", Avatar: "" }
     ];
 
     const STORAGE_KEY = "mechatech_platform_v7";
@@ -776,6 +851,7 @@
     let activeView = "home";
     let activeChatKey = "room:General";
     let editingPermCode = null;
+    let editingPersonCode = null;
     let remoteAvatars = {};
     let remotePresence = {};
 
@@ -816,6 +892,11 @@
       if (isStaff()) return true;
       const st = String(currentUser.Status || "Active");
       return st === "Active" || st === "Accepted";
+    }
+
+    function needsExtraInfoGate() {
+      if (!currentUser || currentUser.Role === "ADMIN") return false;
+      return !!currentUser.ExtraInfoRequired && !currentUser.ExtraInfoCompleted;
     }
 
     function hasPerm(permKey) {
@@ -876,6 +957,34 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          if (!parsed.members || !parsed.members.length) {
+            parsed.members = SEED_MEMBERS;
+          } else {
+            // إزالة يوسف 1007 إذا كان محفوظاً في الكاش القديم
+            parsed.members = parsed.members.filter(m => String(m.Code) !== "1007");
+            // تحديث بيانات أعضاء التيم الأساسيين من SEED_MEMBERS (الأسماء + ExtraInfoCompleted)
+            SEED_MEMBERS.forEach(seed => {
+              const idx = parsed.members.findIndex(m => String(m.Code) === String(seed.Code));
+              if (idx !== -1) {
+                parsed.members[idx] = {
+                  ...parsed.members[idx],
+                  NameEN: parsed.members[idx].NameEN || seed.NameEN,
+                  NameAR: parsed.members[idx].NameAR || seed.NameAR,
+                  NationalID: parsed.members[idx].NationalID || seed.NationalID,
+                  UniCode: parsed.members[idx].UniCode || seed.UniCode,
+                  IDExpiry: parsed.members[idx].IDExpiry || seed.IDExpiry,
+                  IDFront: parsed.members[idx].IDFront || seed.IDFront,
+                  IDBack: parsed.members[idx].IDBack || seed.IDBack,
+                  FormalImage: parsed.members[idx].FormalImage || seed.FormalImage,
+                  EmergencyPhone: parsed.members[idx].EmergencyPhone || seed.EmergencyPhone,
+                  EmergencyNameAR: parsed.members[idx].EmergencyNameAR || seed.EmergencyNameAR,
+                  ExtraInfoCompleted: seed.ExtraInfoCompleted ? true : !!parsed.members[idx].ExtraInfoCompleted
+                };
+              } else {
+                parsed.members.push(seed);
+              }
+            });
+          }
           if (!parsed.tasks) parsed.tasks = [];
           if (!parsed.submissions) parsed.submissions = [];
           if (!parsed.chats) parsed.chats = {};
@@ -907,15 +1016,25 @@
     async function syncChatsFromCloud() {
       if (!FIREBASE_DB_URL || !currentUser) return;
       try {
-        const [chatsRes, readsRes, tasksRes, subsRes, slotsRes, appsRes, avatarsRes] = await Promise.all([
+        const [chatsRes, readsRes, tasksRes, subsRes, slotsRes, appsRes, avatarsRes, membersRes] = await Promise.all([
           fetch(fbPath("chats")),
           fetch(fbPath("readReceipts")),
           fetch(fbPath("tasks")),
           fetch(fbPath("submissions")),
           fetch(fbPath("interviewSlots")),
           fetch(fbPath("applicants")),
-          fetch(fbPath("avatars"))
+          fetch(fbPath("avatars")),
+          fetch(fbPath("members"))
         ]);
+        if (membersRes && membersRes.ok) {
+          const rawMems = (await membersRes.json()) || {};
+          Object.entries(rawMems).forEach(([code, remote]) => {
+            if (!remote) return;
+            const idx = state.members.findIndex(m => String(m.Code) === String(code));
+            if (idx !== -1) state.members[idx] = { ...state.members[idx], ...remote };
+            else state.members.push(remote);
+          });
+        }
         if (avatarsRes && avatarsRes.ok) {
           remoteAvatars = (await avatarsRes.json()) || {};
           const myAv = remoteAvatars[fbEmailKey(currentUser.Email)];
@@ -981,8 +1100,21 @@
               currentUser.InterviewDate = myApp.InterviewDate || "";
               currentUser.InterviewTime = myApp.InterviewTime || "";
               currentUser.ZoomLink = myApp.ZoomLink || "";
+              currentUser.ExtraInfoRequired = !!myApp.ExtraInfoRequired;
+              currentUser.ExtraInfoCompleted = !!myApp.ExtraInfoCompleted;
               updateNavAuth();
-              if (activeView === "profile") renderProfile();
+              if (needsExtraInfoGate()) {
+                const isShowingMandatoryForm = !!document.getElementById("m-nid");
+                if (activeView !== "profile") {
+                  navigate("profile");
+                } else if (!isShowingMandatoryForm) {
+                  renderProfile();
+                }
+              } else if (activeView === "profile") {
+                const activeTag = document.activeElement ? document.activeElement.tagName : "";
+                const isTypingInProfile = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
+                if (!isTypingInProfile) renderProfile();
+              }
             }
           }
         }
@@ -1053,7 +1185,10 @@
     // [4] التنقل بين الصفحات والمعرض والفيديو (NAVIGATION & MEDIA)
     // =========================================================================
     function navigate(view) {
-      if ((view === "tasks" || view === "chat") && !isAcceptedMember()) {
+      if (currentUser && needsExtraInfoGate() && view !== "profile") {
+        toast("Please complete your required extra info (Section 2 of 2) first.");
+        view = "profile";
+      } else if ((view === "tasks" || view === "chat") && !isAcceptedMember()) {
         toast("Tasks & Chat are unlocked only after your application is accepted.");
         view = "profile";
       }
@@ -1063,7 +1198,7 @@
       });
       if (currentUser) saveSession();
       else localStorage.setItem("mechatech_last_public_view", view);
-      if (view === "apply") { renderApplyInterviewOptions(); syncPublicSlots(); loadApplyDraft(); }
+      if (view === "apply") { renderApplyInterviewOptions(); syncPublicSlots(); loadApplyDraft(); toggleApplyRoleSections(); }
       if (view === "tasks") renderTasks();
       if (view === "chat") { if (!activeChatKey) activeChatKey = "room:General"; renderChat(); }
       if (view === "admin") renderAdminPanel();
@@ -1116,7 +1251,7 @@
 
       currentUser = { ...member, Role: member.Role || "MEMBER", Permissions: member.Permissions || { ...DEFAULT_PERMS } };
       updateNavAuth();
-      const targetView = currentUser.Role === "CO_LEADER" ? "admin" : (isAcceptedMember() ? "chat" : "profile");
+      const targetView = needsExtraInfoGate() ? "profile" : (currentUser.Role === "CO_LEADER" ? "admin" : (isAcceptedMember() ? "chat" : "profile"));
       navigate(targetView); updatePresence(); updateChatBadges(); toast("Welcome " + member.NameEN + "!");
     }
 
@@ -1142,7 +1277,8 @@
           currentUser = { ...member, Role: member.Role || "MEMBER", Permissions: member.Permissions || { ...DEFAULT_PERMS } };
         }
         updateNavAuth();
-        if (sess.view && ["tasks", "chat", "admin", "profile", "home"].includes(sess.view)) navigate(sess.view);
+        if (needsExtraInfoGate()) navigate("profile");
+        else if (sess.view && ["tasks", "chat", "admin", "profile", "home"].includes(sess.view)) navigate(sess.view);
         else navigate(currentUser.Role === "CO_LEADER" || currentUser.Role === "ADMIN" ? "admin" : "chat");
         updatePresence();
         if (FIREBASE_DB_URL) syncChatsFromCloud();
@@ -1151,8 +1287,9 @@
 
     function updateNavAuth() {
       const loggedIn = !!currentUser;
-      const staff = isStaff();
-      const memberAccess = isAcceptedMember();
+      const gated = needsExtraInfoGate();
+      const staff = isStaff() && !gated;
+      const memberAccess = isAcceptedMember() && !gated;
       document.getElementById("nav-apply").classList.toggle("hidden", loggedIn);
       document.getElementById("nav-signin").classList.toggle("hidden", loggedIn);
       document.getElementById("nav-tasks").classList.toggle("hidden", !memberAccess);
@@ -1494,76 +1631,181 @@
     // =========================================================================
     // [8] البروفايل والصور المشتركة والبيانات الإضافية (PROFILE & EXTRA INFO)
     // =========================================================================
-    function handleAvatarUpload(e) {
-      const file = e.target.files[0]; if (!file || !currentUser) return;
+    function compressImageFile(file, maxSize, callback) {
       const reader = new FileReader();
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement("canvas");
-          const size = 160;
-          canvas.width = size; canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
-          currentUser.Avatar = dataUrl;
-          const m = state.members.find(x => x.Email.toLowerCase() === currentUser.Email.toLowerCase());
-          if (m) m.Avatar = dataUrl;
-          const app = (state.applicants || []).find(a => (a.Email || "").toLowerCase() === currentUser.Email.toLowerCase());
-          if (app) app.Avatar = dataUrl;
-          remoteAvatars[fbEmailKey(currentUser.Email)] = dataUrl;
-          saveState();
-          if (FIREBASE_DB_URL) {
-            fetch(fbPath("avatars/" + fbEmailKey(currentUser.Email)), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dataUrl) }).catch(() => {});
-          }
-          renderProfile();
-          toast("Profile photo updated & shared!");
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+          else if (h >= w && h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/jpeg", 0.72));
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
 
+    function handleAvatarUpload(e) {
+      const file = e.target.files[0]; if (!file || !currentUser) return;
+      compressImageFile(file, 200, function(dataUrl) {
+        currentUser.Avatar = dataUrl;
+        const m = state.members.find(x => x.Email.toLowerCase() === currentUser.Email.toLowerCase());
+        if (m) m.Avatar = dataUrl;
+        const app = (state.applicants || []).find(a => (a.Email || "").toLowerCase() === currentUser.Email.toLowerCase());
+        if (app) app.Avatar = dataUrl;
+        remoteAvatars[fbEmailKey(currentUser.Email)] = dataUrl;
+        saveState();
+        if (FIREBASE_DB_URL) {
+          fetch(fbPath("avatars/" + fbEmailKey(currentUser.Email)), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dataUrl) }).catch(() => {});
+        }
+        renderProfile();
+        toast("Profile photo updated & shared!");
+      });
+    }
+
+    function handleMandatoryExtraInfoSubmit(e) {
+      e.preventDefault(); if (!currentUser) return;
+      const nid = document.getElementById("m-nid").value.trim();
+      const phone = document.getElementById("m-phone").value.trim();
+      const emergPhone = document.getElementById("m-emerg-phone").value.trim();
+      const ucode = document.getElementById("m-ucode").value.trim();
+      const expiry = document.getElementById("m-id-expiry").value.trim();
+      const ageInput = document.getElementById("m-age").value.trim();
+
+      if (!/^[23]\d{13}$/.test(nid)) { toast("الرقم القومي يجب أن يكون 14 رقم بالظبط ويبدأ بـ 2 أو 3."); return; }
+      if (!/^01[0125]\d{8}$/.test(phone)) { toast("رقم الموبايل يجب أن يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015."); return; }
+      if (!/^01[0125]\d{8}$/.test(emergPhone)) { toast("رقم الطوارئ يجب أن يكون 11 رقم ويبدأ بـ 01."); return; }
+      if (!/^\d{4,15}$/.test(ucode)) { toast("كود الجامعة يجب أن يحتوي على أرقام فقط."); return; }
+      if (!/^(0?[1-9]|1[0-2])\/20\d{2}$/.test(expiry)) { toast("تاريخ انتهاء البطاقة يجب أن يكون بصيغة شهر/سنة مثل 5/2029."); return; }
+
+      const frontFile = document.getElementById("m-id-front").files[0];
+      const backFile = document.getElementById("m-id-back").files[0];
+      const formalFile = document.getElementById("m-formal").files[0];
+      if (!frontFile || !backFile || !formalFile) { toast("Please upload Front ID, Back ID, and Formal Image."); return; }
+
+      const readPromise = f => new Promise(res => compressImageFile(f, 520, res));
+      Promise.all([readPromise(frontFile), readPromise(backFile), readPromise(formalFile)]).then(([frontUrl, backUrl, formalUrl]) => {
+        const ageVal = calcAgeFromNationalID(nid) || ageInput;
+        const payload = {
+          NameEN: document.getElementById("m-name-en").value.trim(),
+          Email: currentUser.Email,
+          Score: "",
+          NameAR: document.getElementById("m-name-ar").value.trim(),
+          Age: ageVal,
+          ActiveEmailConfirm: document.getElementById("m-active-email").value.trim(),
+          Phone: phone,
+          NationalID: nid,
+          UniCode: ucode,
+          IDExpiry: expiry,
+          IDFront: "Uploaded in platform",
+          IDBack: "Uploaded in platform",
+          FormalImage: "Uploaded in platform",
+          EmergencyPhone: emergPhone,
+          EmergencyNameAR: document.getElementById("m-emerg-name").value.trim(),
+          Code: currentUser.Code || ""
+        };
+        const applyUpdate = obj => {
+          obj.NameEN = payload.NameEN; obj.NameAR = payload.NameAR; obj.Phone = payload.Phone;
+          obj.NationalID = payload.NationalID; obj.UniCode = payload.UniCode;
+          obj.IDExpiry = payload.IDExpiry; obj.EmergencyPhone = payload.EmergencyPhone;
+          obj.EmergencyNameAR = payload.EmergencyNameAR; obj.Avatar = formalUrl;
+          obj.ExtraInfoCompleted = true; obj.ExtraInfoRequired = false;
+        };
+        applyUpdate(currentUser);
+        const m = state.members.find(x => x.Email.toLowerCase() === currentUser.Email.toLowerCase());
+        if (m) applyUpdate(m);
+        const app = (state.applicants || []).find(a => (a.Email || "").toLowerCase() === currentUser.Email.toLowerCase());
+        if (app) applyUpdate(app);
+        remoteAvatars[fbEmailKey(currentUser.Email)] = formalUrl;
+        saveState();
+        if (FIREBASE_DB_URL) {
+          fetch(fbPath("avatars/" + fbEmailKey(currentUser.Email)), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(formalUrl) }).catch(() => {});
+          if (app) fetch(fbPath("applicants/" + app.Code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(app) }).catch(() => {});
+        }
+        syncToSheet("EXTRA_INFO", payload);
+        updateNavAuth();
+        toast("Extra info submitted! Your account is now unlocked.");
+        navigate(isAcceptedMember() ? "chat" : "profile");
+      });
+    }
+
+    function renderMandatoryExtraInfoForm() {
+      const autoAge = calcAgeFromNationalID(currentUser.NationalID);
+      document.getElementById("profile-card").innerHTML = `
+        <h2 style="color:var(--warning); margin-bottom:6px;">Complete Your Extra Info (Section 2 of 2)</h2>
+        <p class="text-muted" style="font-size:0.88rem; margin-bottom:18px;">The team leader requested these details before you can access the rest of your account.</p>
+        <form onsubmit="handleMandatoryExtraInfoSubmit(event)">
+          <div class="grid-2">
+            <div class="field"><label>Name (up to fourth name) in English *</label><input class="input" id="m-name-en" required pattern="[A-Za-z\\s]{3,}" oninput="this.value=this.value.replace(/[^A-Za-z\\s]/g,'')" value="${escapeHtml(currentUser.NameEN || "")}" /></div>
+            <div class="field"><label>Name (up to fourth name) in Arabic *</label><input class="input" id="m-name-ar" required oninput="this.value=this.value.replace(/[^\\u0600-\\u06FF\\s]/g,'')" value="${escapeHtml(currentUser.NameAR || "")}" /></div>
+            <div class="field"><label>Age (16 - 30) *</label><input class="input" id="m-age" type="number" min="16" max="30" required value="${autoAge !== null ? autoAge : ""}" placeholder="e.g. 20" /></div>
+            <div class="field"><label>Active email address *</label><input class="input" id="m-active-email" type="email" required value="${escapeHtml(currentUser.Email || "")}" /></div>
+            <div class="field"><label>Your phone number (11 digits) *</label><input class="input" id="m-phone" inputmode="numeric" maxlength="11" pattern="01[0125][0-9]{8}" required oninput="this.value=this.value.replace(/\\D/g,'')" placeholder="01xxxxxxxxx" value="${escapeHtml(currentUser.Phone || "")}" /></div>
+            <div class="field"><label>Second emergency phone (11 digits) *</label><input class="input" id="m-emerg-phone" inputmode="numeric" maxlength="11" pattern="01[0125][0-9]{8}" required oninput="this.value=this.value.replace(/\\D/g,'')" placeholder="01xxxxxxxxx" /></div>
+            <div class="field"><label>Name of (Emergency Contact) in Arabic *</label><input class="input" id="m-emerg-name" required oninput="this.value=this.value.replace(/[^\\u0600-\\u06FF\\s]/g,'')" /></div>
+            <div class="field"><label>Your national number (14 digits) *</label><input class="input" id="m-nid" inputmode="numeric" maxlength="14" pattern="[23][0-9]{13}" required oninput="this.value=this.value.replace(/\\D/g,'')" placeholder="30xxxxxxxxxxxx" value="${escapeHtml(currentUser.NationalID || "")}" /></div>
+            <div class="field"><label>Your university code (numbers only) *</label><input class="input" id="m-ucode" inputmode="numeric" required oninput="this.value=this.value.replace(/\\D/g,'')" value="${escapeHtml(currentUser.UniCode || "")}" /></div>
+            <div class="field"><label>National ID expiry date (e.g. 5/2029) *</label><input class="input" id="m-id-expiry" required pattern="(0?[1-9]|1[0-2])/20[0-9]{2}" placeholder="5/2029" /></div>
+            <div class="field"><label>Front view of the card *</label><input class="input" id="m-id-front" type="file" accept="image/*" required /></div>
+            <div class="field"><label>Back view of the card *</label><input class="input" id="m-id-back" type="file" accept="image/*" required /></div>
+            <div class="field" style="grid-column:1 / -1;"><label>Formal Image *</label><input class="input" id="m-formal" type="file" accept="image/*" required /></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">Submit &amp; Unlock Account</button>
+        </form>`;
+    }
+
     function handleExtraInfoSubmit(e) {
       e.preventDefault(); if (!currentUser) return;
-      const payload = {
-        NameEN: currentUser.NameEN,
-        Email: currentUser.Email,
-        Score: "",
-        NameAR: document.getElementById("ex-name-ar").value.trim(),
-        Age: calcAgeFromNationalID(document.getElementById("ex-nid").value.trim()) || document.getElementById("ex-age").value.trim(),
-        ActiveEmailConfirm: document.getElementById("ex-active-email").value.trim(),
-        Phone: document.getElementById("ex-phone").value.trim(),
-        NationalID: document.getElementById("ex-nid").value.trim(),
-        UniCode: document.getElementById("ex-ucode").value.trim(),
-        IDExpiry: document.getElementById("ex-id-expiry").value.trim(),
-        IDFront: document.getElementById("ex-id-front").value.trim(),
-        IDBack: document.getElementById("ex-id-back").value.trim(),
-        SuggestNames: document.getElementById("ex-suggest").value.trim(),
-        FormalImage: document.getElementById("ex-formal").value.trim(),
-        EmergencyPhone: document.getElementById("ex-emerg-phone").value.trim(),
-        EmergencyNameAR: document.getElementById("ex-emerg-name").value.trim(),
-        Code: currentUser.Code || ""
+      const g = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+      const fields = {
+        NameAR: currentUser.NameAR || g("ex-name-ar"),
+        NationalID: currentUser.NationalID || g("ex-nid"),
+        UniCode: currentUser.UniCode || g("ex-ucode"),
+        IDExpiry: currentUser.IDExpiry || g("ex-id-expiry"),
+        IDFront: currentUser.IDFront || g("ex-id-front"),
+        IDBack: currentUser.IDBack || g("ex-id-back"),
+        FormalImage: currentUser.FormalImage || g("ex-formal"),
+        EmergencyPhone: currentUser.EmergencyPhone || g("ex-emerg-phone"),
+        EmergencyNameAR: currentUser.EmergencyNameAR || g("ex-emerg-name")
       };
-      currentUser.NationalID = payload.NationalID;
-      currentUser.UniCode = payload.UniCode;
-      currentUser.NameAR = payload.NameAR || currentUser.NameAR;
+      const payload = {
+        NameEN: currentUser.NameEN, Email: currentUser.Email, Score: "",
+        NameAR: fields.NameAR,
+        Age: calcAgeFromNationalID(fields.NationalID) || g("ex-age"),
+        ActiveEmailConfirm: currentUser.Email,
+        Phone: currentUser.Phone || g("ex-phone"),
+        NationalID: fields.NationalID, UniCode: fields.UniCode,
+        IDExpiry: fields.IDExpiry, IDFront: fields.IDFront, IDBack: fields.IDBack,
+        FormalImage: fields.FormalImage, EmergencyPhone: fields.EmergencyPhone,
+        EmergencyNameAR: fields.EmergencyNameAR, Code: currentUser.Code || ""
+      };
+      const applyToObj = obj => {
+        Object.keys(fields).forEach(k => { if (!obj[k] && fields[k]) obj[k] = fields[k]; });
+        if (!obj.Phone && payload.Phone) obj.Phone = payload.Phone;
+      };
+      applyToObj(currentUser);
       const m = state.members.find(x => x.Email.toLowerCase() === currentUser.Email.toLowerCase());
-      if (m) { m.NationalID = payload.NationalID; m.UniCode = payload.UniCode; m.NameAR = currentUser.NameAR; }
+      if (m) applyToObj(m);
+      const app = (state.applicants || []).find(a => (a.Email || "").toLowerCase() === currentUser.Email.toLowerCase());
+      if (app) applyToObj(app);
       saveState();
       syncToSheet("EXTRA_INFO", payload);
       renderProfile();
-      toast("Extra info saved & sent to Google Sheet!");
+      toast("Saved! Filled fields are now locked (only Admin can edit them).");
     }
 
     function renderProfile() {
       if (!currentUser) return;
+      if (needsExtraInfoGate()) { renderMandatoryExtraInfoForm(); return; }
       const av = getMemberAvatar(currentUser.Email);
       const initials = (currentUser.NameEN || "M").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
       const autoAge = calcAgeFromNationalID(currentUser.NationalID);
+      const isAdmin = currentUser.Role === "ADMIN";
+      const lockAttr = val => (!isAdmin && val) ? "disabled" : "";
       document.getElementById("profile-card").innerHTML = `
         <div class="profile-head">
           <div class="avatar-circle">${av ? `<img src="${av}" alt="${escapeHtml(currentUser.NameEN)}" />` : escapeHtml(initials)}</div>
@@ -1577,42 +1819,48 @@
           <div><span class="text-muted">Track:</span> <strong>${escapeHtml(currentUser.Track || "—")}</strong></div>
           <div><span class="text-muted">University Code:</span> <strong>${escapeHtml(currentUser.UniCode || "—")}</strong></div>
           ${autoAge !== null ? `<div><span class="text-muted">Age (Auto):</span> <strong style="color:var(--emerald);">${autoAge} years</strong></div>` : ""}
-          ${currentUser.University ? `<div><span class="text-muted">University:</span> <strong>${escapeHtml(currentUser.University)}</strong></div>` : ""}
+          ${currentUser.University ? `<div><span class="text-muted">College:</span> <strong>${escapeHtml(currentUser.University)}</strong></div>` : ""}
           ${currentUser.AcademicYear ? `<div><span class="text-muted">Level:</span> <strong>${escapeHtml(currentUser.AcademicYear)}</strong></div>` : ""}
-          ${currentUser.Major ? `<div><span class="text-muted">Major:</span> <strong>${escapeHtml(currentUser.Major)}</strong></div>` : ""}
           ${currentUser.Status ? `<div><span class="text-muted">Status:</span> <span class="badge ${currentUser.Suspended || currentUser.Status === "Cancelled" || currentUser.Status === "Rejected" ? "badge-danger" : ""}">${currentUser.Suspended ? "Paused" : escapeHtml(currentUser.Status || "Active")}</span></div>` : ""}
           ${currentUser.InterviewDate ? `<div><span class="text-muted">Interview:</span> <strong style="color:var(--emerald);">${escapeHtml(currentUser.InterviewDate)} · ${escapeHtml(currentUser.InterviewTime || "")}</strong></div>` : ""}
           ${currentUser.ZoomLink ? `<div style="grid-column:1 / -1;"><a href="${escapeHtml(currentUser.ZoomLink)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="width:100%;">Join Zoom Meeting</a></div>` : ""}
-          ${currentUser.Experience ? `<div style="grid-column:1 / -1;"><span class="text-muted">Experience:</span> <strong>${escapeHtml(currentUser.Experience)}</strong></div>` : ""}
-          ${currentUser.Motivation ? `<div style="grid-column:1 / -1;"><span class="text-muted">Why join:</span> <strong>${escapeHtml(currentUser.Motivation)}</strong></div>` : ""}
         </div>
 
-        <div style="margin-top:24px; border-top:1px solid var(--border); padding-top:18px;">
-          <h3 style="color:var(--emerald); margin-bottom:10px;">Additional / Extra Info (Optional)</h3>
+        ${(isAdmin || currentUser.ExtraInfoRequired) ? `<div style="margin-top:24px; border-top:1px solid var(--border); padding-top:18px;">
+          <h3 style="color:var(--emerald); margin-bottom:6px;">Additional / Extra Info</h3>
+          <p class="text-muted" style="font-size:0.8rem; margin-bottom:12px;">Once you save a field, it becomes locked. Only the Admin can edit saved fields.</p>
           <form onsubmit="handleExtraInfoSubmit(event)">
             <div class="grid-2">
-              <div class="field"><label>Name (up to fourth) in Arabic</label><input class="input" id="ex-name-ar" value="${escapeHtml(currentUser.NameAR || "")}" /></div>
-              <div class="field"><label>Age</label><input class="input" id="ex-age" value="${autoAge !== null ? autoAge : ""}" placeholder="Auto-calculated from National ID" /></div>
-              <div class="field"><label>Active Email Confirmation</label><input class="input" id="ex-active-email" value="${escapeHtml(currentUser.Email || "")}" /></div>
-              <div class="field"><label>Phone Number</label><input class="input" id="ex-phone" value="${escapeHtml(currentUser.Phone || "")}" /></div>
-              <div class="field"><label>National ID Number</label><input class="input" id="ex-nid" value="${escapeHtml(currentUser.NationalID || "")}" /></div>
-              <div class="field"><label>University Code</label><input class="input" id="ex-ucode" value="${escapeHtml(currentUser.UniCode || "")}" /></div>
-              <div class="field"><label>ID Expiry Date (e.g. 5/2025)</label><input class="input" id="ex-id-expiry" placeholder="5/2025" /></div>
-              <div class="field"><label>Front view of ID card (Link)</label><input class="input" id="ex-id-front" placeholder="https://..." /></div>
-              <div class="field"><label>Back view of ID card (Link)</label><input class="input" id="ex-id-back" placeholder="https://..." /></div>
-              <div class="field"><label>Formal Image (Link)</label><input class="input" id="ex-formal" placeholder="https://..." /></div>
-              <div class="field"><label>Second Emergency Phone</label><input class="input" id="ex-emerg-phone" /></div>
-              <div class="field"><label>Emergency Contact Name (Arabic)</label><input class="input" id="ex-emerg-name" /></div>
-              <div class="field" style="grid-column:1 / -1;"><label>Suggest names for the team</label><input class="input" id="ex-suggest" /></div>
+              <div class="field"><label>Name (up to fourth) in Arabic</label><input class="input" id="ex-name-ar" value="${escapeHtml(currentUser.NameAR || "")}" ${lockAttr(currentUser.NameAR)} /></div>
+              <div class="field"><label>Age (Auto from National ID)</label><input class="input" id="ex-age" value="${autoAge !== null ? autoAge : ""}" ${autoAge !== null ? "disabled" : ""} /></div>
+              <div class="field"><label>Phone Number</label><input class="input" id="ex-phone" value="${escapeHtml(currentUser.Phone || "")}" ${lockAttr(currentUser.Phone)} /></div>
+              <div class="field"><label>National ID Number</label><input class="input" id="ex-nid" value="${escapeHtml(currentUser.NationalID || "")}" ${lockAttr(currentUser.NationalID)} /></div>
+              <div class="field"><label>University Code</label><input class="input" id="ex-ucode" value="${escapeHtml(currentUser.UniCode || "")}" ${lockAttr(currentUser.UniCode)} /></div>
+              <div class="field"><label>ID Expiry Date (e.g. 5/2025)</label><input class="input" id="ex-id-expiry" value="${escapeHtml(currentUser.IDExpiry || "")}" placeholder="5/2025" ${lockAttr(currentUser.IDExpiry)} /></div>
+              <div class="field"><label>Front view of ID card (Link)</label><input class="input" id="ex-id-front" value="${escapeHtml(currentUser.IDFront || "")}" placeholder="https://..." ${lockAttr(currentUser.IDFront)} /></div>
+              <div class="field"><label>Back view of ID card (Link)</label><input class="input" id="ex-id-back" value="${escapeHtml(currentUser.IDBack || "")}" placeholder="https://..." ${lockAttr(currentUser.IDBack)} /></div>
+              <div class="field"><label>Formal Image (Link)</label><input class="input" id="ex-formal" value="${escapeHtml(currentUser.FormalImage || "")}" placeholder="https://..." ${lockAttr(currentUser.FormalImage)} /></div>
+              <div class="field"><label>Second Emergency Phone</label><input class="input" id="ex-emerg-phone" value="${escapeHtml(currentUser.EmergencyPhone || "")}" ${lockAttr(currentUser.EmergencyPhone)} /></div>
+              <div class="field" style="grid-column:1 / -1;"><label>Emergency Contact Name (Arabic)</label><input class="input" id="ex-emerg-name" value="${escapeHtml(currentUser.EmergencyNameAR || "")}" ${lockAttr(currentUser.EmergencyNameAR)} /></div>
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Save Extra Info</button>
           </form>
-        </div>`;
+        </div>` : ""}`;
     }
 
     // =========================================================================
     // [9] التقديم وحفظ المسودة وإدارة المتقدمين (APPLY FORM & APPLICANTS)
     // =========================================================================
+    function toggleApplyRoleSections() {
+      const sel = document.getElementById("inp-role-type");
+      if (!sel) return;
+      const val = sel.value;
+      const tech = document.getElementById("section-apply-technical");
+      const nontech = document.getElementById("section-apply-nontechnical");
+      if (tech) tech.classList.toggle("hidden", val === "Non-Technical");
+      if (nontech) nontech.classList.toggle("hidden", val === "Technical");
+    }
+
     async function syncPublicSlots() {
       if (!FIREBASE_DB_URL) return;
       try {
@@ -1630,9 +1878,14 @@
 
     function saveApplyDraft() {
       try {
-        const checkedTracks = Array.from(document.querySelectorAll('input[name="inp-track-cb"]:checked')).map(cb => cb.value);
-        const ids = ["fullname", "arabicname", "email", "phone", "university", "major", "year", "robokings", "paid-courses", "buy-materials", "role-type", "cv", "portfolio", "motivation", "experience", "tech-tools", "tech-project", "proud-of", "nontech-fields", "nontech-tools", "nontech-project", "interview-slot"];
-        const draft = { tracks: checkedTracks };
+        const getChecked = name => Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value);
+        const ids = ["fullname", "phone", "email", "university", "year", "paid-courses", "buy-materials", "cv", "motivation", "experience", "role-type", "tech-tools-other", "tech-project", "proud-of", "nontech-tools-other", "nontech-project", "portfolio", "interview-slot"];
+        const draft = {
+          techTeams: getChecked("inp-tech-team"),
+          techTools: getChecked("inp-tech-tools-cb"),
+          nontechFields: getChecked("inp-nontech-fields-cb"),
+          nontechTools: getChecked("inp-nontech-tools-cb")
+        };
         ids.forEach(id => { const el = document.getElementById("inp-" + id); if (el) draft[id] = el.value || ""; });
         localStorage.setItem(APPLY_DRAFT_KEY, JSON.stringify(draft));
       } catch (e) {}
@@ -1643,16 +1896,21 @@
         const raw = localStorage.getItem(APPLY_DRAFT_KEY); if (!raw) return;
         const d = JSON.parse(raw);
         Object.keys(d).forEach(k => {
-          if (k === "tracks") return;
+          if (["techTeams", "techTools", "nontechFields", "nontechTools"].includes(k)) return;
           const el = document.getElementById("inp-" + k);
           if (!el || !d[k]) return;
           if (k === "interview-slot") {
             if (Array.from(el.options).some(o => o.value === d[k])) el.value = d[k];
           } else { el.value = d[k]; }
         });
-        if (Array.isArray(d.tracks)) {
-          document.querySelectorAll('input[name="inp-track-cb"]').forEach(cb => { cb.checked = d.tracks.includes(cb.value); });
-        }
+        const setChecked = (name, arr) => {
+          if (Array.isArray(arr)) document.querySelectorAll(`input[name="${name}"]`).forEach(cb => { cb.checked = arr.includes(cb.value); });
+        };
+        setChecked("inp-tech-team", d.techTeams);
+        setChecked("inp-tech-tools-cb", d.techTools);
+        setChecked("inp-nontech-fields-cb", d.nontechFields);
+        setChecked("inp-nontech-tools-cb", d.nontechTools);
+        toggleApplyRoleSections();
       } catch (e) {}
     }
 
@@ -1660,9 +1918,20 @@
       e.preventDefault();
       const email = document.getElementById("inp-email").value.trim().toLowerCase();
       if (state.members.some(x => x.Email.toLowerCase() === email)) { toast("هذا الإيميل مسجل بالفعل."); return; }
-      const checkedTracks = Array.from(document.querySelectorAll('input[name="inp-track-cb"]:checked')).map(cb => cb.value);
-      if (!checkedTracks.length) { toast("من فضلك اختر تراك واحد على الأقل."); return; }
-      const trackStr = checkedTracks.join(", ");
+      const roleType = document.getElementById("inp-role-type").value;
+      const getChecked = name => Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value);
+      const techTeams = roleType !== "Non-Technical" ? getChecked("inp-tech-team") : [];
+      const nontechFields = roleType !== "Technical" ? getChecked("inp-nontech-fields-cb") : [];
+      if (roleType !== "Non-Technical" && !techTeams.length) { toast("من فضلك اختر تيم Technical واحد على الأقل."); return; }
+      if (roleType !== "Technical" && !nontechFields.length) { toast("من فضلك اختر مجال Non-Technical واحد على الأقل."); return; }
+      const techTools = getChecked("inp-tech-tools-cb");
+      const techOther = (document.getElementById("inp-tech-tools-other") || {}).value.trim();
+      if (techOther) techTools.push(techOther);
+      const nontechTools = getChecked("inp-nontech-tools-cb");
+      const nontechOther = (document.getElementById("inp-nontech-tools-other") || {}).value.trim();
+      if (nontechOther) nontechTools.push(nontechOther);
+
+      const trackStr = [...techTeams, ...nontechFields].join(", ");
       const slotVal = (document.getElementById("inp-interview-slot") || {}).value || "";
       const [ivDate, ivTime] = slotVal ? slotVal.split("|") : ["", ""];
       if (ivDate && ivTime) {
@@ -1680,15 +1949,16 @@
       const g = id => ((document.getElementById("inp-" + id) || {}).value || "").trim();
       const m = {
         Code: "APP-" + Math.floor(1000 + Math.random() * 9000),
-        NameEN: g("fullname"), NameAR: g("arabicname"), Email: email, Phone: g("phone"),
-        University: g("university"), Major: g("major"), AcademicYear: g("year"),
-        RoboKings: g("robokings"), PaidCourses: g("paid-courses"), BuyMaterials: g("buy-materials"),
-        RoleType: g("role-type"), CV: g("cv"), Portfolio: g("portfolio"),
+        NameEN: g("fullname"), NameAR: "", Email: email, Phone: g("phone"),
+        University: g("university"), AcademicYear: g("year"),
+        PaidCourses: g("paid-courses"), BuyMaterials: g("buy-materials"),
+        RoleType: roleType, CV: g("cv"), Portfolio: g("portfolio"),
         Experience: g("experience"), Motivation: g("motivation"),
-        TechTools: g("tech-tools"), TechProject: g("tech-project"), ProudOf: g("proud-of"),
-        NonTechFields: g("nontech-fields"), NonTechTools: g("nontech-tools"), NonTechProject: g("nontech-project"),
+        TechTools: techTools.join(", "), TechProject: g("tech-project"), ProudOf: g("proud-of"),
+        NonTechFields: nontechFields.join(", "), NonTechTools: nontechTools.join(", "), NonTechProject: g("nontech-project"),
         Track: trackStr, Role: "MEMBER", Permissions: { ...DEFAULT_PERMS },
         NationalID: "", UniCode: "", Status: ivDate ? "Interview Scheduled" : "Pending", Suspended: false,
+        ExtraInfoRequired: false, ExtraInfoCompleted: false,
         InterviewDate: ivDate || "", InterviewTime: ivTime || "",
         Password: document.getElementById("inp-password").value, Avatar: "", ts: Date.now()
       };
@@ -1702,19 +1972,37 @@
       syncToSheet("NEW_APPLICATION", {
         ApplicantID: m.Code, FullName: m.NameEN, AcademicYear: m.AcademicYear, University: m.University,
         Email: m.Email, Phone: m.Phone, Track: m.Track, RoleType: m.RoleType,
-        RoboKings: m.RoboKings, PaidCourses: m.PaidCourses, BuyMaterials: m.BuyMaterials, CV: m.CV,
+        PaidCourses: m.PaidCourses, BuyMaterials: m.BuyMaterials, CV: m.CV,
         TechTools: m.TechTools, TechProject: m.TechProject, ProudOf: m.ProudOf,
         NonTechFields: m.NonTechFields, NonTechTools: m.NonTechTools, NonTechProject: m.NonTechProject,
         Portfolio: m.Portfolio, Experience: m.Experience, Motivation: m.Motivation,
         Status: m.Status, InterviewDate: ivDate || "", InterviewTime: ivTime || ""
       });
       localStorage.removeItem(APPLY_DRAFT_KEY); localStorage.removeItem("mechatech_last_public_view");
-      e.target.reset(); toast("Application submitted! You can now Sign In."); navigate("signin");
+      e.target.reset(); toggleApplyRoleSections(); toast("Application submitted! You can now Sign In."); navigate("signin");
+    }
+
+    function toggleRequireExtraInfo(code) {
+      if (!isStaff()) return;
+      const app = (state.applicants || []).find(a => a.Code === code);
+      const mem = (state.members || []).find(m => m.Code === code);
+      const target = app || mem;
+      if (!target) return;
+      const nextVal = !target.ExtraInfoRequired;
+      if (app) { app.ExtraInfoRequired = nextVal; if (nextVal) app.ExtraInfoCompleted = false; }
+      if (mem) { mem.ExtraInfoRequired = nextVal; if (nextVal) mem.ExtraInfoCompleted = false; }
+      saveState();
+      if (FIREBASE_DB_URL && app) {
+        fetch(fbPath("applicants/" + code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(app) }).catch(() => {});
+      }
+      renderAdminPanel();
+      toast(nextVal ? "Extra info is now REQUIRED for this user." : "Extra info requirement removed.");
     }
 
     function renderApplicantsAdmin() {
       const box = document.getElementById("admin-applicants-list"); if (!box) return;
       const list = state.applicants || [];
+      const isAdmin = currentUser && currentUser.Role === "ADMIN";
       if (!list.length) { box.innerHTML = `<p class="text-muted" style="font-size:0.84rem;">No new applicants yet.</p>`; return; }
       const statuses = ["Pending", "Interview Scheduled", "Accepted", "Rejected", "Postponed", "Cancelled"];
       box.innerHTML = list.map(a => `
@@ -1724,8 +2012,7 @@
               ${renderAvatarSmall(a.NameEN, a.Email)}
               <div>
                 <strong style="font-size:0.95rem;">${escapeHtml(a.NameEN)}</strong>
-                ${a.NameAR ? `<span class="text-muted"> (${escapeHtml(a.NameAR)})</span>` : ""}
-                <span class="badge" style="margin-inline-start:6px;">${escapeHtml(a.Track || "Member")}</span>
+                <span class="badge" style="margin-inline-start:6px;">${escapeHtml(a.Track || a.RoleType || "Applicant")}</span>
               </div>
             </div>
             <select class="select" style="width:auto; padding:5px 10px; font-size:0.8rem;" onchange="updateApplicantStatus('${escapeHtml(a.Code)}', this.value)">
@@ -1741,10 +2028,11 @@
             ${a.InterviewDate ? `<span style="color:var(--emerald);"><strong>Interview:</strong> ${escapeHtml(a.InterviewDate)} · ${escapeHtml(a.InterviewTime || "")}</span>` : ""}
           </div>
           ${a.Motivation ? `<div style="margin-top:6px; font-size:0.82rem; color:#D1D5DB;"><strong>Why join:</strong> ${escapeHtml(a.Motivation)}</div>` : ""}
-          ${a.Experience ? `<div style="margin-top:4px; font-size:0.82rem; color:#D1D5DB;"><strong>Experience:</strong> ${escapeHtml(a.Experience)}</div>` : ""}
           <form onsubmit="saveApplicantZoomLink(event, '${escapeHtml(a.Code)}')" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center;">
             <input class="input" id="zoom-${escapeHtml(a.Code)}" placeholder="Paste Zoom / Google Meet link..." value="${escapeHtml(a.ZoomLink || "")}" style="flex:1; min-width:180px; padding:6px 10px; font-size:0.8rem;" />
             <button type="submit" class="btn btn-info btn-sm">Save Zoom Link</button>
+            ${!a.ExtraInfoCompleted ? `<button type="button" class="btn ${a.ExtraInfoRequired ? "btn-danger" : "btn-warning"} btn-sm" onclick="toggleRequireExtraInfo('${escapeHtml(a.Code)}')">${a.ExtraInfoRequired ? "Cancel Extra Req" : "Require Extra Info"}</button>` : ""}
+            ${isAdmin ? `<button type="button" class="btn btn-ghost btn-sm" onclick="openEditPersonModal('${escapeHtml(a.Code)}')">Edit Info</button>` : ""}
           </form>
         </div>`).join("");
     }
@@ -1837,7 +2125,8 @@
         Code: code, NameEN: document.getElementById("am-name-en").value.trim(), NameAR: document.getElementById("am-name-ar").value.trim(),
         Email: email, Phone: document.getElementById("am-phone").value.trim(), Track: document.getElementById("am-track").value.trim() || "Member",
         Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: document.getElementById("am-nid").value.trim(), UniCode: document.getElementById("am-ucode").value.trim(),
-        Status: "Active", Suspended: false, Password: document.getElementById("am-password").value.trim(), Avatar: ""
+        Status: "Active", Suspended: false, ExtraInfoRequired: false, ExtraInfoCompleted: false,
+        Password: document.getElementById("am-password").value.trim(), Avatar: ""
       };
       state.members.push(m); saveState(); syncToSheet("NEW_MEMBER", m);
       e.target.reset(); toggleAddMemberForm(); renderAdminPanel(); toast("Member added!");
@@ -1894,6 +2183,68 @@
       saveState(); closePermModal(); renderAdminPanel(); toast("Permissions updated!");
     }
 
+    function openEditPersonModal(code) {
+      if (!currentUser || currentUser.Role !== "ADMIN") return;
+      const target = state.members.find(x => x.Code === code) || (state.applicants || []).find(a => a.Code === code);
+      if (!target) return;
+      editingPersonCode = code;
+      document.getElementById("ep-modal-sub").textContent = target.NameEN + " (" + target.Code + ")";
+      document.getElementById("ep-name-en").value = target.NameEN || "";
+      document.getElementById("ep-name-ar").value = target.NameAR || "";
+      document.getElementById("ep-email").value = target.Email || "";
+      document.getElementById("ep-phone").value = target.Phone || "";
+      document.getElementById("ep-track").value = target.Track || "";
+      document.getElementById("ep-nid").value = target.NationalID || "";
+      document.getElementById("ep-ucode").value = target.UniCode || "";
+      document.getElementById("ep-id-expiry").value = target.IDExpiry || "";
+      document.getElementById("ep-emerg-phone").value = target.EmergencyPhone || "";
+      document.getElementById("ep-emerg-name").value = target.EmergencyNameAR || "";
+      document.getElementById("ep-id-front").value = target.IDFront || "";
+      document.getElementById("ep-id-back").value = target.IDBack || "";
+      document.getElementById("ep-formal").value = target.FormalImage || "";
+      document.getElementById("ep-extra-done").checked = !!target.ExtraInfoCompleted;
+      document.getElementById("edit-person-modal").classList.remove("hidden");
+    }
+
+    function closeEditPersonModal() {
+      editingPersonCode = null;
+      document.getElementById("edit-person-modal").classList.add("hidden");
+    }
+
+    function saveAdminEditPerson(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.Role !== "ADMIN" || !editingPersonCode) return;
+      const apply = obj => {
+        obj.NameEN = document.getElementById("ep-name-en").value.trim();
+        obj.NameAR = document.getElementById("ep-name-ar").value.trim();
+        obj.Email = document.getElementById("ep-email").value.trim();
+        obj.Phone = document.getElementById("ep-phone").value.trim();
+        obj.Track = document.getElementById("ep-track").value.trim();
+        obj.NationalID = document.getElementById("ep-nid").value.trim();
+        obj.UniCode = document.getElementById("ep-ucode").value.trim();
+        obj.IDExpiry = document.getElementById("ep-id-expiry").value.trim();
+        obj.EmergencyPhone = document.getElementById("ep-emerg-phone").value.trim();
+        obj.EmergencyNameAR = document.getElementById("ep-emerg-name").value.trim();
+        obj.IDFront = document.getElementById("ep-id-front").value.trim();
+        obj.IDBack = document.getElementById("ep-id-back").value.trim();
+        obj.FormalImage = document.getElementById("ep-formal").value.trim();
+        obj.ExtraInfoCompleted = document.getElementById("ep-extra-done").checked;
+        if (obj.ExtraInfoCompleted) obj.ExtraInfoRequired = false;
+      };
+      const mem = state.members.find(x => x.Code === editingPersonCode);
+      const app = (state.applicants || []).find(a => a.Code === editingPersonCode);
+      if (mem) apply(mem);
+      if (app) apply(app);
+      saveState();
+      if (FIREBASE_DB_URL) {
+        if (mem) fetch(fbPath("members/" + editingPersonCode), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(mem) }).catch(() => {});
+        if (app) fetch(fbPath("applicants/" + editingPersonCode), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(app) }).catch(() => {});
+      }
+      closeEditPersonModal();
+      renderAdminPanel();
+      toast("Information updated & synced to everyone!");
+    }
+
     function renderAdminPanel() {
       const isAdmin = currentUser && currentUser.Role === "ADMIN";
       document.getElementById("panel-title").textContent = isAdmin ? "Admin Panel — Team & Permissions" : "Co-Leader Control Panel";
@@ -1905,7 +2256,9 @@
         const rb = isTA ? `<span class="badge">ADMIN</span>` : m.Role === "CO_LEADER" ? `<span class="badge badge-info">Co-Leader</span>` : `<span class="text-muted">Member</span>`;
         const autoAge = calcAgeFromNationalID(m.NationalID);
         const btns = [];
+        if (isAdmin) btns.push(`<button class="btn btn-ghost btn-sm" onclick="openEditPersonModal('${m.Code}')">Edit</button>`);
         if (isAdmin && !isTA) btns.push(`<button class="btn btn-info btn-sm" onclick="openPermModal('${m.Code}')">Permissions</button>`);
+        if (!isTA && !m.ExtraInfoCompleted) btns.push(`<button class="btn ${m.ExtraInfoRequired ? "btn-danger" : "btn-warning"} btn-sm" onclick="toggleRequireExtraInfo('${m.Code}')">${m.ExtraInfoRequired ? "Cancel Extra" : "Require Extra"}</button>`);
         if (hasPerm("canPassword") && (!isTA || isAdmin)) btns.push(`<button class="btn btn-ghost btn-sm" onclick="adminChangePassword('${m.Code}')">Password</button>`);
         if (hasPerm("canSuspend") && !isTA) btns.push(`<button class="btn btn-warning btn-sm" onclick="adminToggleSuspend('${m.Code}')">${m.Suspended ? "Unpause" : "Pause"}</button>`);
         if (hasPerm("canDelete") && !isTA) btns.push(`<button class="btn btn-danger btn-sm" onclick="adminDeleteAccount('${m.Code}')">Delete</button>`);
