@@ -780,7 +780,8 @@
           <div class="field" style="grid-column:1 / -1;"><label>Back ID Link</label><input class="input" id="ep-id-back" placeholder="https://..." /></div>
           <div class="field" style="grid-column:1 / -1;"><label>Formal Image Link</label><input class="input" id="ep-formal" placeholder="https://..." /></div>
         </div>
-        <div class="perm-row" style="margin-top:6px;">
+        <div id="ep-docs-preview" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:8px;"></div>
+        <div class="perm-row" style="margin-top:10px;">
           <label for="ep-extra-done">Extra Info Completed (hide Require Extra button)</label>
           <input type="checkbox" id="ep-extra-done" />
         </div>
@@ -1057,7 +1058,16 @@
           const mergedReads = {};
           Object.keys(rawReads).forEach(ek => {
             const realEmail = ek.replace(/_dot_/g, ".").replace(/_at_/g, "@");
-            mergedReads[realEmail] = rawReads[ek] || {};
+            const localMap = (state.readReceipts || {})[realEmail] || {};
+            const remoteMap = rawReads[ek] || {};
+            mergedReads[realEmail] = { ...localMap };
+            Object.keys(remoteMap).forEach(rk => {
+              mergedReads[realEmail][rk] = Math.max(mergedReads[realEmail][rk] || 0, remoteMap[rk] || 0);
+            });
+          });
+          // حافظ على أي readReceipts محلية لسه ما اتسحبتش من Firebase
+          Object.keys(state.readReceipts || {}).forEach(em => {
+            if (!mergedReads[em]) mergedReads[em] = { ...state.readReceipts[em] };
           });
           state.readReceipts = mergedReads;
         }
@@ -1487,7 +1497,8 @@
       if (!currentUser) return 0;
       const msgs = state.chats[key] || [];
       const myEmail = currentUser.Email.toLowerCase();
-      const lastRead = ((state.readReceipts || {})[myEmail] || {})[key] || 0;
+      const myReads = (state.readReceipts || {})[myEmail] || {};
+      const lastRead = Math.max(myReads[key] || 0, myReads[fbChatKey(key)] || 0);
       return msgs.filter(m => (m.email || "").toLowerCase() !== myEmail && (m.ts || 0) > lastRead).length;
     }
 
@@ -1513,7 +1524,9 @@
       const myEmail = currentUser.Email.toLowerCase(); const now = Date.now();
       if (!state.readReceipts) state.readReceipts = {};
       if (!state.readReceipts[myEmail]) state.readReceipts[myEmail] = {};
-      state.readReceipts[myEmail][key] = now; saveState();
+      state.readReceipts[myEmail][key] = now;
+      state.readReceipts[myEmail][fbChatKey(key)] = now;
+      saveState();
       if (currentUser.Role !== "ADMIN" && FIREBASE_DB_URL) {
         fetch(fbPath("readReceipts/" + fbEmailKey(myEmail) + "/" + fbChatKey(key)), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(now) }).catch(() => {});
       }
@@ -1550,7 +1563,8 @@
       if (key.startsWith("dm:")) {
         const [a, b] = key.replace("dm:", "").split("|");
         const other = currentUser.Email.toLowerCase() === a ? b : a;
-        const otherLastRead = ((state.readReceipts || {})[other] || {})[key] || 0;
+        const otherReads = (state.readReceipts || {})[other] || {};
+        const otherLastRead = Math.max(otherReads[key] || 0, otherReads[fbChatKey(key)] || 0);
         const isSeen = (msg.ts || 0) <= otherLastRead && otherLastRead > 0;
         return `<span class="msg-ticks ${isSeen ? "seen" : ""}" title="${isSeen ? "Seen" : "Delivered"}">✓✓</span>`;
       }
@@ -1558,7 +1572,10 @@
         const roomName = key.replace("room:", ""); const senderEmail = (msg.email || "").toLowerCase();
         const membersInRoom = state.members.filter(m => m.Role !== "ADMIN" && !m.Suspended && m.Email.toLowerCase() !== senderEmail && (roomName === "General" || (m.Track || "").toLowerCase().includes(roomName.toLowerCase())));
         if (!membersInRoom.length) return `<span class="msg-ticks" title="Sent">✓</span>`;
-        const allSeen = membersInRoom.every(m => (((state.readReceipts || {})[m.Email.toLowerCase()] || {})[key] || 0) >= (msg.ts || 0));
+        const allSeen = membersInRoom.every(m => {
+          const mr = (state.readReceipts || {})[m.Email.toLowerCase()] || {};
+          return Math.max(mr[key] || 0, mr[fbChatKey(key)] || 0) >= (msg.ts || 0);
+        });
         return allSeen ? `<span class="msg-ticks seen" title="Seen by everyone">✓✓</span>` : `<span class="msg-ticks" title="Sent">✓</span>`;
       }
       return `<span class="msg-ticks" title="Sent">✓</span>`;
@@ -1690,6 +1707,8 @@
       const readPromise = f => new Promise(res => compressImageFile(f, 520, res));
       Promise.all([readPromise(frontFile), readPromise(backFile), readPromise(formalFile)]).then(([frontUrl, backUrl, formalUrl]) => {
         const ageVal = calcAgeFromNationalID(nid) || ageInput;
+        const docKey = fbEmailKey(currentUser.Email);
+        const docsPayload = { front: frontUrl, back: backUrl, formal: formalUrl, updatedAt: Date.now() };
         const payload = {
           NameEN: document.getElementById("m-name-en").value.trim(),
           Email: currentUser.Email,
@@ -1713,6 +1732,7 @@
           obj.NationalID = payload.NationalID; obj.UniCode = payload.UniCode;
           obj.IDExpiry = payload.IDExpiry; obj.EmergencyPhone = payload.EmergencyPhone;
           obj.EmergencyNameAR = payload.EmergencyNameAR; obj.Avatar = formalUrl;
+          obj.IDFrontDoc = frontUrl; obj.IDBackDoc = backUrl; obj.FormalImageDoc = formalUrl;
           obj.ExtraInfoCompleted = true; obj.ExtraInfoRequired = false;
         };
         applyUpdate(currentUser);
@@ -1724,6 +1744,7 @@
         saveState();
         if (FIREBASE_DB_URL) {
           fetch(fbPath("avatars/" + fbEmailKey(currentUser.Email)), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(formalUrl) }).catch(() => {});
+          fetch(fbPath("extraDocs/" + docKey), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(docsPayload) }).catch(() => {});
           if (app) fetch(fbPath("applicants/" + app.Code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(app) }).catch(() => {});
         }
         syncToSheet("EXTRA_INFO", payload);
@@ -2137,53 +2158,30 @@
       const m = state.members.find(x => x.Code === code); if (!m) return;
       const np = prompt("اكتب الباسورد الجديد لحساب " + m.NameEN + ":", m.Password);
       if (!np || np.trim().length < 6) return;
-      m.Password = np.trim(); saveState(); toast("تم تعديل الباسورد بنجاح");
+      m.Password = np.trim();
+      saveState();
+      if (FIREBASE_DB_URL) {
+        fetch(fbPath("members/" + code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(m) }).catch(() => {});
+      }
+      toast("Password updated!");
     }
 
-    function adminToggleSuspend(code) {
-      if (!hasPerm("canSuspend")) return toast("ليس لديك صلاحية إيقاف الحسابات.");
-      const m = state.members.find(x => x.Code === code); if (!m || m.Role === "ADMIN") return;
-      m.Suspended = !m.Suspended; saveState(); renderAdminPanel();
-      toast(m.Suspended ? "تم إيقاف الحساب مؤقتاً" : "تم إعادة تفعيل الحساب");
+    function renderDocCard(label, imgSrc, linkVal) {
+      const safeLink = /^https?:\/\//i.test(String(linkVal || "")) ? String(linkVal) : "";
+      return `<div style="padding:8px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); font-size:0.76rem;">
+        <div style="font-weight:700; color:var(--emerald); margin-bottom:6px;">${escapeHtml(label)}</div>
+        ${imgSrc
+          ? `<a href="${imgSrc}" target="_blank" rel="noopener"><img src="${imgSrc}" alt="${escapeHtml(label)}" style="width:100%; height:92px; object-fit:cover; border-radius:8px; display:block; margin-bottom:6px;" /></a>`
+          : `<div style="height:92px; display:grid; place-items:center; border-radius:8px; background:#0A0D0C; color:var(--text-dim); margin-bottom:6px;">No image</div>`
+        }
+        ${safeLink
+          ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener" style="color:#93C5FD; text-decoration:underline; word-break:break-all;">Open Link</a>`
+          : `<span class="text-muted">${escapeHtml(linkVal || "No link")}</span>`
+        }
+      </div>`;
     }
 
-    function adminDeleteAccount(code) {
-      if (!hasPerm("canDelete")) return toast("ليس لديك صلاحية مسح الحسابات.");
-      const m = state.members.find(x => x.Code === code); if (!m || m.Role === "ADMIN") return;
-      state.members = state.members.filter(x => x.Code !== code); saveState(); renderAdminPanel(); toast("تم مسح الحساب");
-    }
-
-    function openPermModal(code) {
-      if (!currentUser || currentUser.Role !== "ADMIN") return;
-      const m = state.members.find(x => x.Code === code); if (!m || m.Role === "ADMIN") return;
-      editingPermCode = code;
-      document.getElementById("perm-modal-name").textContent = m.NameEN + " (" + m.Code + ")";
-      const isCo = m.Role === "CO_LEADER"; const p = m.Permissions || DEFAULT_PERMS;
-      document.getElementById("perm-is-coleader").checked = isCo;
-      document.getElementById("perm-add").checked = !!p.canAdd;
-      document.getElementById("perm-password").checked = !!p.canPassword;
-      document.getElementById("perm-suspend").checked = !!p.canSuspend;
-      document.getElementById("perm-delete").checked = !!p.canDelete;
-      togglePermChecks(); document.getElementById("perm-modal").classList.remove("hidden");
-    }
-
-    function togglePermChecks() {
-      const en = document.getElementById("perm-is-coleader").checked;
-      document.getElementById("perm-details-wrap").style.opacity = en ? "1" : "0.4";
-      ["perm-add", "perm-password", "perm-suspend", "perm-delete"].forEach(id => document.getElementById(id).disabled = !en);
-    }
-
-    function closePermModal() { editingPermCode = null; document.getElementById("perm-modal").classList.add("hidden"); }
-
-    function savePermissions() {
-      const m = state.members.find(x => x.Code === editingPermCode); if (!m) return;
-      const isCo = document.getElementById("perm-is-coleader").checked;
-      m.Role = isCo ? "CO_LEADER" : "MEMBER";
-      m.Permissions = isCo ? { canAdd: document.getElementById("perm-add").checked, canPassword: document.getElementById("perm-password").checked, canSuspend: document.getElementById("perm-suspend").checked, canDelete: document.getElementById("perm-delete").checked } : { ...DEFAULT_PERMS };
-      saveState(); closePermModal(); renderAdminPanel(); toast("Permissions updated!");
-    }
-
-    function openEditPersonModal(code) {
+    async function openEditPersonModal(code) {
       if (!currentUser || currentUser.Role !== "ADMIN") return;
       const target = state.members.find(x => x.Code === code) || (state.applicants || []).find(a => a.Code === code);
       if (!target) return;
@@ -2203,6 +2201,37 @@
       document.getElementById("ep-id-back").value = target.IDBack || "";
       document.getElementById("ep-formal").value = target.FormalImage || "";
       document.getElementById("ep-extra-done").checked = !!target.ExtraInfoCompleted;
+
+      let docs = {
+        front: target.IDFrontDoc || (/^data:image\//.test(target.IDFront || "") ? target.IDFront : ""),
+        back: target.IDBackDoc || (/^data:image\//.test(target.IDBack || "") ? target.IDBack : ""),
+        formal: target.FormalImageDoc || target.Avatar || (/^data:image\//.test(target.FormalImage || "") ? target.FormalImage : "")
+      };
+
+      if (FIREBASE_DB_URL && target.Email) {
+        try {
+          const res = await fetch(fbPath("extraDocs/" + fbEmailKey(target.Email)));
+          if (res.ok) {
+            const remoteDocs = await res.json();
+            if (remoteDocs) {
+              docs.front = remoteDocs.front || docs.front;
+              docs.back = remoteDocs.back || docs.back;
+              docs.formal = remoteDocs.formal || docs.formal;
+              target.IDFrontDoc = docs.front;
+              target.IDBackDoc = docs.back;
+              target.FormalImageDoc = docs.formal;
+            }
+          }
+        } catch (e) {}
+      }
+
+      const prev = document.getElementById("ep-docs-preview");
+      if (prev) {
+        prev.innerHTML =
+          renderDocCard("Front ID", docs.front, target.IDFront) +
+          renderDocCard("Back ID", docs.back, target.IDBack) +
+          renderDocCard("Formal Image", docs.formal, target.FormalImage);
+      }
       document.getElementById("edit-person-modal").classList.remove("hidden");
     }
 
