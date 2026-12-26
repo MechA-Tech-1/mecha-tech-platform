@@ -1589,11 +1589,19 @@
         : "Private Access: You can only view #General, your own team channel, and your direct messages.";
 
       document.getElementById("chat-rooms-list").innerHTML = getAllowedRooms().map(r => {
-        const key = "room:" + r; const unread = getUnreadCountForKey(key);
-        return `<button class="room-btn ${activeChatKey === key ? "active" : ""}" onclick="selectChat('${key}')"><span># ${r}</span>${unread ? `<span class="unread-badge">${unread}</span>` : ""}</button>`;
+        const key = "room:" + r;
+        const unread = getUnreadCountForKey(key);
+        return `<button class="room-btn ${activeChatKey === key ? "active" : ""}" onclick="selectChat('${key}')">
+          <span># ${escapeHtml(r)}</span>
+          ${unread ? `<span class="unread-badge">${unread}</span>` : ""}
+        </button>`;
       }).join("");
 
-      const others = state.members.filter(m => m.Email.toLowerCase() !== currentUser.Email.toLowerCase());
+      const others = state.members.filter(m =>
+        m.Email.toLowerCase() !== currentUser.Email.toLowerCase()
+        && !m.Suspended
+        && (m.Role === "ADMIN" || m.Role === "CO_LEADER" || !m.Status || m.Status === "Active" || m.Status === "Accepted")
+      );
       document.getElementById("chat-dm-list").innerHTML = others.map(m => {
         const key = dmKey(currentUser.Email, m.Email); const unread = getUnreadCountForKey(key); const p = getPresenceInfo(m.Email);
         return `<button class="room-btn ${activeChatKey === key ? "active" : ""}" onclick="selectChat('${key}')">
@@ -1983,7 +1991,6 @@
         InterviewDate: ivDate || "", InterviewTime: ivTime || "",
         Password: document.getElementById("inp-password").value, Avatar: "", ts: Date.now()
       };
-      state.members.push(m);
       if (!state.applicants) state.applicants = [];
       state.applicants.unshift(m);
       saveState();
