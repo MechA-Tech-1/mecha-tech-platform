@@ -185,6 +185,14 @@
     th, td { padding: 10px; text-align: start; border-bottom: 1px solid var(--border); font-size: 0.83rem; vertical-align: middle; }
     th { color: var(--text-muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
 
+    /* Small Avatar (for Chat, DMs, Admin Panel, Applicants) */
+    .avatar-sm {
+      width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+      display: inline-grid; place-items: center; font-size: 0.72rem; font-weight: 800; color: var(--emerald);
+    }
+    .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+
     /* Chat */
     .chat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 16px; min-height: 460px; }
     @media (max-width: 768px) { .chat-layout { grid-template-columns: 1fr; } }
@@ -295,8 +303,8 @@
       <button class="nav-link" onclick="scrollToSection('zeromine'); toggleMobileMenu();">ZeroMine</button>
       <button class="nav-link" onclick="scrollToSection('teams'); toggleMobileMenu();">Teams</button>
       <button class="nav-link" onclick="scrollToSection('gallery'); toggleMobileMenu();">Gallery</button>
-      <button class="nav-link" onclick="navigate('apply'); toggleMobileMenu();">Apply</button>
-      <button class="nav-link" onclick="navigate('signin'); toggleMobileMenu();">Sign In</button>
+      <button class="nav-link" id="mob-apply" onclick="navigate('apply'); toggleMobileMenu();">Apply</button>
+      <button class="nav-link" id="mob-signin" onclick="navigate('signin'); toggleMobileMenu();">Sign In</button>
       <button class="nav-link hidden" id="mob-tasks" onclick="navigate('tasks'); toggleMobileMenu();">Tasks</button>
       <button class="nav-link hidden" id="mob-chat" onclick="navigate('chat'); toggleMobileMenu();">Chat <span class="unread-badge hidden" id="mob-chat-badge">0</span></button>
       <button class="nav-link hidden" id="mob-admin" onclick="navigate('admin'); toggleMobileMenu();">Control Panel</button>
@@ -381,25 +389,92 @@
 
     <!-- APPLY VIEW -->
     <div id="view-apply" class="hidden section">
-      <div class="container" style="max-width:760px;">
+      <div class="container" style="max-width:780px;">
         <div class="card">
           <h2 style="margin-bottom:6px;">MECHA-TECH Application Form</h2>
-          <p class="text-muted" style="font-size:0.9rem; margin-bottom:20px;">Fill out your details carefully to apply.</p>
+          <p class="text-muted" style="font-size:0.9rem; margin-bottom:20px;">Fill out your details carefully. Your draft is saved automatically if you refresh.</p>
           <form onsubmit="handleApplySubmit(event)">
             <div class="grid-2">
-              <div class="field"><label>Full Name (English) *</label><input class="input" id="inp-fullname" required /></div>
-              <div class="field"><label>Full Name (Arabic)</label><input class="input" id="inp-arabicname" /></div>
-              <div class="field"><label>Email Address *</label><input class="input" id="inp-email" type="email" required /></div>
-              <div class="field"><label>Phone / WhatsApp *</label><input class="input" id="inp-phone" required /></div>
-              <div class="field"><label>Track / Team *</label>
-                <select class="select" id="inp-track" required>
-                  <option>Mechanical</option><option>Hardware</option><option>Software</option><option>Non-Technical</option>
+              <div class="field"><label>Name (up to fourth name) — English *</label><input class="input" id="inp-fullname" required oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>Full Name (Arabic)</label><input class="input" id="inp-arabicname" oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>Email Address *</label><input class="input" id="inp-email" type="email" required oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>Phone Number / WhatsApp *</label><input class="input" id="inp-phone" required oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>College / University *</label><input class="input" id="inp-university" required placeholder="e.g. Helwan National University" oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>Faculty / Major</label><input class="input" id="inp-major" placeholder="e.g. Mechatronics Engineering" oninput="saveApplyDraft()" /></div>
+              <div class="field">
+                <label>The Level (2025/2026) *</label>
+                <select class="select" id="inp-year" required onchange="saveApplyDraft()">
+                  <option value="">— Select Level —</option>
+                  <option>Prep / High School</option>
+                  <option>Level 1 / Freshman</option>
+                  <option>Level 2 / Sophomore</option>
+                  <option>Level 3 / Junior</option>
+                  <option>Level 4 / Senior</option>
+                  <option>Graduate</option>
                 </select>
               </div>
+              <div class="field">
+                <label>تحب تدخل تيم Robo Kings؟</label>
+                <select class="select" id="inp-robokings" onchange="saveApplyDraft()">
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                  <option value="Maybe">Maybe</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>If there are paid courses, will you pay for them?</label>
+                <select class="select" id="inp-paid-courses" onchange="saveApplyDraft()">
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                  <option value="Depends on cost">Depends on cost</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>If we need to buy materials for the team, will you help us?</label>
+                <select class="select" id="inp-buy-materials" onchange="saveApplyDraft()">
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                  <option value="If possible">If possible</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Which type of role are you interested in?</label>
+                <select class="select" id="inp-role-type" onchange="saveApplyDraft()">
+                  <option value="Technical">Technical</option>
+                  <option value="Non-Technical">Non-Technical</option>
+                  <option value="Both">Both</option>
+                </select>
+              </div>
+              <div class="field"><label>C.V. Link (if available)</label><input class="input" id="inp-cv" placeholder="Google Drive / PDF link..." oninput="saveApplyDraft()" /></div>
+              <div class="field" style="grid-column:1 / -1;">
+                <label>Which team would you like to join? * (You can select more than one)</label>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; padding:10px 12px; border-radius:10px; background:#0A0D0C; border:1px solid var(--border);" id="inp-tracks-group">
+                  <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-weight:500;"><input type="checkbox" name="inp-track-cb" value="Mechanical" style="accent-color:var(--emerald); width:16px; height:16px;" onchange="saveApplyDraft()" /> Mechanical</label>
+                  <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-weight:500;"><input type="checkbox" name="inp-track-cb" value="Hardware" style="accent-color:var(--emerald); width:16px; height:16px;" onchange="saveApplyDraft()" /> Hardware</label>
+                  <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-weight:500;"><input type="checkbox" name="inp-track-cb" value="Software" style="accent-color:var(--emerald); width:16px; height:16px;" onchange="saveApplyDraft()" /> Software</label>
+                  <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-weight:500;"><input type="checkbox" name="inp-track-cb" value="Non-Technical" style="accent-color:var(--emerald); width:16px; height:16px;" onchange="saveApplyDraft()" /> Non-Technical</label>
+                </div>
+              </div>
               <div class="field"><label>Account Password *</label><input class="input" id="inp-password" type="password" required minlength="6" /></div>
+              <div class="field">
+                <label>Preferred Interview Slot *</label>
+                <select class="select" id="inp-interview-slot" onchange="saveApplyDraft()">
+                  <option value="">Loading available slots...</option>
+                </select>
+              </div>
+              <div class="field" style="grid-column:1 / -1;"><label>Portfolio / GitHub / LinkedIn / Work Link</label><input class="input" id="inp-portfolio" placeholder="https://..." oninput="saveApplyDraft()" /></div>
             </div>
-            <div class="field"><label>Why do you want to join MECHA-TECH?</label><textarea class="textarea" id="inp-motivation"></textarea></div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Submit Application</button>
+            <div class="field"><label>Why do you want to join?</label><textarea class="textarea" id="inp-motivation" oninput="saveApplyDraft()"></textarea></div>
+            <div class="field"><label>Your Experiences (if there's)</label><textarea class="textarea" id="inp-experience" oninput="saveApplyDraft()"></textarea></div>
+            <div class="grid-2">
+              <div class="field"><label>Tools, technologies, or programming languages</label><input class="input" id="inp-tech-tools" placeholder="SolidWorks, Arduino, C++, ROS 2..." oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>One technical project</label><input class="input" id="inp-tech-project" placeholder="Project name & brief description" oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>Anything you built/worked on that you are proud of?</label><input class="input" id="inp-proud-of" oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>Non-technical field(s)</label><input class="input" id="inp-nontech-fields" placeholder="Media, Design, PR, Operations..." oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>Non-technical tools or platforms</label><input class="input" id="inp-nontech-tools" placeholder="Photoshop, Premiere, Canva..." oninput="saveApplyDraft()" /></div>
+              <div class="field"><label>Project, event, campaign, design, or activity</label><input class="input" id="inp-nontech-project" oninput="saveApplyDraft()" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Submit Application</button>
           </form>
         </div>
       </div>
@@ -450,6 +525,14 @@
               </div>
               <div class="field"><label>Deadline *</label><input class="input" id="tk-deadline" type="date" required /></div>
               <div class="field"><label>Max Score (pts) *</label><input class="input" id="tk-score" type="number" value="10" required /></div>
+              <div class="field"><label>Submission Type *</label>
+                <select class="select" id="tk-type" onchange="toggleTaskOptionsField()">
+                  <option value="text">Text Answer / Link (Both)</option>
+                  <option value="link">Link Only (GitHub / Drive)</option>
+                  <option value="mcq">Multiple Choice (MCQ)</option>
+                </select>
+              </div>
+              <div class="field hidden" id="tk-options-wrap"><label>Choices (comma-separated)</label><input class="input" id="tk-options" placeholder="e.g. 1, 2, 3, 4" /></div>
             </div>
             <div class="field"><label>Description</label><textarea class="textarea" id="tk-desc" placeholder="Requirements and submission instructions..."></textarea></div>
             <div style="display:flex; gap:10px; justify-content:flex-end;">
@@ -457,6 +540,11 @@
               <button type="submit" class="btn btn-primary btn-sm">Publish Task</button>
             </div>
           </form>
+        </div>
+
+        <div class="card" id="leaderboard-card" style="margin-bottom:20px;">
+          <h3 style="color:var(--emerald); margin-bottom:10px;">Team Leaderboard</h3>
+          <div id="leaderboard-list"></div>
         </div>
 
         <div class="grid-2" id="tasks-list"></div>
@@ -539,7 +627,7 @@
                   <th>Name (EN / AR)</th>
                   <th>Email &amp; Phone</th>
                   <th>Role &amp; Track</th>
-                  <th>ID / Uni Code</th>
+                  <th>ID / Age / Uni Code</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -548,12 +636,56 @@
             </table>
           </div>
         </div>
+
+        <div class="card" id="interview-manager-card" style="margin-top:20px; border-color:var(--emerald-border);">
+          <h3 style="color:var(--emerald); margin-bottom:6px;">Interview Slots Manager</h3>
+          <p class="text-muted" style="font-size:0.84rem; margin-bottom:14px;">Add or remove available interview dates &amp; times (12:00 PM – 11:30 PM) shown on the Apply form.</p>
+          <form onsubmit="handleAddInterviewSlot(event)" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <input class="input" type="date" id="iv-date" required style="flex:1; min-width:150px;" />
+            <select class="select" id="iv-time" required style="flex:1; min-width:140px;">
+              <option value="12:00 PM">12:00 PM</option>
+              <option value="12:30 PM">12:30 PM</option>
+              <option value="1:00 PM">1:00 PM</option>
+              <option value="1:30 PM">1:30 PM</option>
+              <option value="2:00 PM">2:00 PM</option>
+              <option value="2:30 PM">2:30 PM</option>
+              <option value="3:00 PM">3:00 PM</option>
+              <option value="3:30 PM">3:30 PM</option>
+              <option value="4:00 PM">4:00 PM</option>
+              <option value="4:30 PM">4:30 PM</option>
+              <option value="5:00 PM">5:00 PM</option>
+              <option value="5:30 PM">5:30 PM</option>
+              <option value="6:00 PM">6:00 PM</option>
+              <option value="6:30 PM">6:30 PM</option>
+              <option value="7:00 PM">7:00 PM</option>
+              <option value="7:30 PM">7:30 PM</option>
+              <option value="8:00 PM">8:00 PM</option>
+              <option value="8:30 PM">8:30 PM</option>
+              <option value="9:00 PM">9:00 PM</option>
+              <option value="9:30 PM">9:30 PM</option>
+              <option value="10:00 PM">10:00 PM</option>
+              <option value="10:30 PM">10:30 PM</option>
+              <option value="11:00 PM">11:00 PM</option>
+              <option value="11:30 PM">11:30 PM</option>
+            </select>
+            <input class="input" type="text" id="iv-note" placeholder="Location / Note (optional)" style="flex:2; min-width:180px;" />
+            <input class="input" type="number" id="iv-cap" min="1" value="1" title="Max people for this slot" placeholder="Max" style="width:90px;" />
+            <button type="submit" class="btn btn-primary btn-sm">+ Add Slot</button>
+          </form>
+          <div id="admin-interview-slots-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div class="card" id="applicants-manager-card" style="margin-top:20px; border-color:var(--emerald-border);">
+          <h3 style="color:var(--emerald); margin-bottom:6px;">New Applicants</h3>
+          <p class="text-muted" style="font-size:0.84rem; margin-bottom:14px;">Review everyone who submitted the Apply form and update their status.</p>
+          <div id="admin-applicants-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
       </div>
     </div>
 
     <!-- MEMBER PROFILE VIEW -->
     <div id="view-profile" class="hidden section">
-      <div class="container" style="max-width:720px;">
+      <div class="container" style="max-width:740px;">
         <div class="card" id="profile-card"></div>
       </div>
     </div>
@@ -595,10 +727,14 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // =========================================================================
+    // [1] الإعدادات الأساسية وبيانات الفريق (CONFIG & SEED DATA)
+    // =========================================================================
     const ADMIN_EMAIL = "a.s.mechatronics.a.s@gmail.com";
-    const ADMIN_PASSWORD = "07072007"; // <-- غيّر الباسورد بتاعك هنا!
+    const ADMIN_PASSWORD = "CHANGE_THIS_PASSWORD"; // <-- غيّر الباسورد بتاعك هنا!
 
     const GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzRm3ebj03WNDDw5vwzOHj08gEQBrQ9lJ4nISuURCMISgr0fXvZhFoCIwk-klcHy1I5Xg/exec";
+    const FIREBASE_DB_URL = "https://mechatech-chat-default-rtdb.firebaseio.com";
 
     const GALLERY_ITEMS = [
       { src: "assets/team-field.jpg", title: "Teamwork & collaboration" },
@@ -634,11 +770,106 @@
     const STORAGE_KEY = "mechatech_platform_v7";
     const SESSION_KEY = "mechatech_session_v1";
     const PRESENCE_KEY = "mechatech_presence_v1";
+    const APPLY_DRAFT_KEY = "mechatech_apply_draft_v1";
     let state = loadState();
     let currentUser = null;
     let activeView = "home";
     let activeChatKey = "room:General";
     let editingPermCode = null;
+    let remoteAvatars = {};
+    let remotePresence = {};
+
+    // =========================================================================
+    // [2] دوال الحماية والصلاحيات وحساب السن التلقائي (HELPERS & PERMISSIONS)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function calcAgeFromNationalID(nid) {
+      const s = String(nid || "").trim();
+      if (!/^[23]\d{13}$/.test(s)) return null;
+      const century = s[0] === "2" ? 1900 : 2000;
+      const yy = parseInt(s.slice(1, 3), 10);
+      const mm = parseInt(s.slice(3, 5), 10);
+      const dd = parseInt(s.slice(5, 7), 10);
+      const dob = new Date(century + yy, mm - 1, dd);
+      if (isNaN(dob.getTime())) return null;
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const mDiff = today.getMonth() - dob.getMonth();
+      if (mDiff < 0 || (mDiff === 0 && today.getDate() < dob.getDate())) age--;
+      return age;
+    }
+
+    function isStaff() {
+      return !!currentUser && (currentUser.Role === "ADMIN" || currentUser.Role === "CO_LEADER");
+    }
+
+    function isAcceptedMember() {
+      if (!currentUser) return false;
+      if (isStaff()) return true;
+      const st = String(currentUser.Status || "Active");
+      return st === "Active" || st === "Accepted";
+    }
+
+    function hasPerm(permKey) {
+      if (!currentUser) return false;
+      if (currentUser.Role === "ADMIN") return true;
+      if (currentUser.Role !== "CO_LEADER") return false;
+      return !!(currentUser.Permissions && currentUser.Permissions[permKey]);
+    }
+
+    function dmKey(emailA, emailB) {
+      const pair = [String(emailA || "").toLowerCase(), String(emailB || "").toLowerCase()].sort();
+      return "dm:" + pair[0] + "|" + pair[1];
+    }
+
+    function getAllowedRooms() {
+      if (!currentUser) return ["General"];
+      if (currentUser.Role === "ADMIN") return ALL_TEAM_ROOMS;
+      const rooms = ["General"];
+      const track = String(currentUser.Track || "").toLowerCase();
+      ALL_TEAM_ROOMS.forEach(room => {
+        if (room !== "General" && track.includes(room.toLowerCase())) rooms.push(room);
+      });
+      return rooms;
+    }
+
+    function getMemberAvatar(email) {
+      const lower = String(email || "").toLowerCase();
+      if (remoteAvatars[fbEmailKey(lower)]) return remoteAvatars[fbEmailKey(lower)];
+      const m = state.members.find(x => x.Email.toLowerCase() === lower)
+        || (state.applicants || []).find(a => (a.Email || "").toLowerCase() === lower);
+      return (m && m.Avatar) ? m.Avatar : "";
+    }
+
+    function renderAvatarSmall(name, email) {
+      const src = getMemberAvatar(email);
+      const initials = String(name || "M").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+      if (src) return `<span class="avatar-sm"><img src="${src}" alt="${escapeHtml(name)}" /></span>`;
+      return `<span class="avatar-sm">${escapeHtml(initials)}</span>`;
+    }
+
+    // =========================================================================
+    // [3] التخزين المحلي ومزامنة Firebase و Google Sheets (STORAGE & CLOUD)
+    // =========================================================================
+    function syncToSheet(action, payload) {
+      if (!GAS_WEBHOOK_URL) return;
+      try {
+        fetch(GAS_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, payload })
+        }).catch(() => {});
+      } catch (e) {}
+    }
 
     function loadState() {
       try {
@@ -649,14 +880,132 @@
           if (!parsed.submissions) parsed.submissions = [];
           if (!parsed.chats) parsed.chats = {};
           if (!parsed.readReceipts) parsed.readReceipts = {};
+          if (!parsed.interviewSlots) parsed.interviewSlots = [];
+          if (!parsed.applicants) parsed.applicants = [];
           return parsed;
         }
       } catch (e) {}
-      return { members: SEED_MEMBERS, tasks: [], submissions: [], chats: {}, readReceipts: {} };
+      return { members: SEED_MEMBERS, tasks: [], submissions: [], chats: {}, readReceipts: {}, interviewSlots: [], applicants: [] };
     }
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
-    // Presence (Online / Last Seen)
+    function fbPath(p) { return (FIREBASE_DB_URL || "").replace(/\/$/, "") + "/" + p + ".json"; }
+    function fbEmailKey(email) { return (email || "").toLowerCase().replace(/\./g, "_dot_").replace(/@/g, "_at_"); }
+    function fbChatKey(key) { return String(key || "").replace(/[.#$\[\]\/]/g, "_"); }
+
+    async function syncPresenceToCloud() {
+      if (!FIREBASE_DB_URL || !currentUser) return;
+      try {
+        await fetch(fbPath("presence/" + fbEmailKey(currentUser.Email)), {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Date.now())
+        });
+        const res = await fetch(fbPath("presence"));
+        if (res.ok) remotePresence = (await res.json()) || {};
+      } catch (e) {}
+    }
+
+    async function syncChatsFromCloud() {
+      if (!FIREBASE_DB_URL || !currentUser) return;
+      try {
+        const [chatsRes, readsRes, tasksRes, subsRes, slotsRes, appsRes, avatarsRes] = await Promise.all([
+          fetch(fbPath("chats")),
+          fetch(fbPath("readReceipts")),
+          fetch(fbPath("tasks")),
+          fetch(fbPath("submissions")),
+          fetch(fbPath("interviewSlots")),
+          fetch(fbPath("applicants")),
+          fetch(fbPath("avatars"))
+        ]);
+        if (avatarsRes && avatarsRes.ok) {
+          remoteAvatars = (await avatarsRes.json()) || {};
+          const myAv = remoteAvatars[fbEmailKey(currentUser.Email)];
+          if (myAv && !currentUser.Avatar) currentUser.Avatar = myAv;
+        }
+        if (chatsRes.ok) {
+          const rawChats = (await chatsRes.json()) || {};
+          const merged = {};
+          Object.keys(rawChats).forEach(safeK => {
+            const val = rawChats[safeK];
+            if (!val) return;
+            const list = Array.isArray(val) ? val : Object.values(val);
+            const origKey = list[0] && list[0]._key ? list[0]._key : safeK;
+            merged[origKey] = list;
+          });
+          state.chats = merged;
+        }
+        if (readsRes.ok) {
+          const rawReads = (await readsRes.json()) || {};
+          const mergedReads = {};
+          Object.keys(rawReads).forEach(ek => {
+            const realEmail = ek.replace(/_dot_/g, ".").replace(/_at_/g, "@");
+            mergedReads[realEmail] = rawReads[ek] || {};
+          });
+          state.readReceipts = mergedReads;
+        }
+        if (tasksRes.ok) {
+          const rawTasks = (await tasksRes.json()) || {};
+          const taskList = Array.isArray(rawTasks) ? rawTasks : Object.values(rawTasks);
+          state.tasks = taskList.filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        }
+        if (subsRes.ok) {
+          const rawSubs = (await subsRes.json()) || {};
+          state.submissions = Object.entries(rawSubs)
+            .filter(([, v]) => Boolean(v))
+            .map(([k, v]) => ({ ...v, _fbId: v._fbId || k }));
+        }
+        if (slotsRes.ok) {
+          const rawSlots = (await slotsRes.json()) || {};
+          state.interviewSlots = Object.entries(rawSlots)
+            .filter(([, v]) => Boolean(v))
+            .map(([k, v]) => ({ ...v, id: v.id || k }))
+            .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+        }
+        if (appsRes.ok) {
+          const rawApps = (await appsRes.json()) || {};
+          state.applicants = Object.entries(rawApps)
+            .filter(([, v]) => Boolean(v))
+            .map(([k, v]) => ({ ...v, Code: v.Code || k }))
+            .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          if (currentUser && !isStaff()) {
+            const myApp = state.applicants.find(a => (a.Email || "").toLowerCase() === currentUser.Email.toLowerCase());
+            if (myApp) {
+              if (myApp.Status === "Cancelled" || myApp.Suspended) {
+                currentUser = null;
+                localStorage.removeItem(SESSION_KEY);
+                updateNavAuth();
+                navigate("signin");
+                toast("This application has been cancelled and the account is locked.");
+                return;
+              }
+              currentUser.Status = myApp.Status;
+              currentUser.InterviewDate = myApp.InterviewDate || "";
+              currentUser.InterviewTime = myApp.InterviewTime || "";
+              currentUser.ZoomLink = myApp.ZoomLink || "";
+              updateNavAuth();
+              if (activeView === "profile") renderProfile();
+            }
+          }
+        }
+        saveState();
+        updateChatBadges();
+        if (activeView === "chat") renderChat();
+        if (activeView === "apply") renderApplyInterviewOptions();
+        if (activeView === "admin") {
+          const activeTag = document.activeElement ? document.activeElement.tagName : "";
+          const isEditingAdmin = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
+          if (!isEditingAdmin) {
+            renderInterviewSlotsAdmin();
+            renderApplicantsAdmin();
+          }
+        }
+        if (activeView === "tasks") {
+          const activeTag = document.activeElement ? document.activeElement.tagName : "";
+          const isTypingInTask = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
+          if (!isTypingInTask) renderTasks();
+        }
+      } catch (e) {}
+    }
+
     function updatePresence() {
       if (!currentUser) return;
       try {
@@ -665,91 +1014,33 @@
         map[currentUser.Email.toLowerCase()] = Date.now();
         localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
       } catch (e) {}
+      if (FIREBASE_DB_URL) syncPresenceToCloud();
     }
+
     function getPresenceInfo(email) {
       try {
+        const lower = (email || "").toLowerCase();
+        const cloudTs = remotePresence[fbEmailKey(lower)] || 0;
         const raw = localStorage.getItem(PRESENCE_KEY);
         const map = raw ? JSON.parse(raw) : {};
-        const ts = map[(email || "").toLowerCase()];
+        const localTs = map[lower] || 0;
+        const ts = Math.max(cloudTs, localTs);
         if (!ts) return { online: false, label: "Offline" };
-        const diff = Date.now() - ts;
-        if (diff < 60000) return { online: true, label: "Online" };
-        const d = new Date(ts);
-        return { online: false, label: "Last seen " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+        if (Date.now() - ts < 60000) return { online: true, label: "Online" };
+        return { online: false, label: "Last seen " + new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
       } catch (e) {
         return { online: false, label: "Offline" };
       }
     }
+
     setInterval(() => {
       if (currentUser) {
         updatePresence();
+        if (FIREBASE_DB_URL) syncChatsFromCloud();
         updateChatBadges();
         if (activeView === "chat") renderChatHeaderAndSidebarPresence();
       }
-    }, 15000);
-
-    // Auto-sync across open tabs without needing Refresh
-    window.addEventListener("storage", function(e) {
-      if (e.key === STORAGE_KEY || e.key === PRESENCE_KEY) {
-        state = loadState();
-        if (currentUser && currentUser.Role !== "ADMIN") {
-          const fresh = state.members.find(m => m.Email.toLowerCase() === currentUser.Email.toLowerCase());
-          if (!fresh || fresh.Suspended) {
-            logout();
-            toast("تم إيقاف هذا الحساب مؤقتاً.");
-            return;
-          }
-          currentUser = { ...fresh, Role: fresh.Role || "MEMBER", Permissions: fresh.Permissions || { ...DEFAULT_PERMS } };
-          updateNavAuth();
-        }
-        updateChatBadges();
-        if (currentUser && activeView === "chat") renderChat();
-        if (currentUser && activeView === "tasks") renderTasks();
-        if (currentUser && activeView === "admin") renderAdminPanel();
-        if (currentUser && activeView === "profile") renderProfile();
-      }
-    });
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function hasPerm(perm) {
-      if (!currentUser) return false;
-      if (currentUser.Role === "ADMIN") return true;
-      if (currentUser.Role === "CO_LEADER" && currentUser.Permissions) return !!currentUser.Permissions[perm];
-      return false;
-    }
-    function isStaff() {
-      return currentUser && (currentUser.Role === "ADMIN" || currentUser.Role === "CO_LEADER");
-    }
-    function getAllowedRooms() {
-      if (!currentUser) return [];
-      if (currentUser.Role === "ADMIN") return ALL_TEAM_ROOMS;
-      const track = (currentUser.Track || "").toLowerCase();
-      const allowed = ["General"];
-      ["Mechanical", "Hardware", "Software", "Non-Technical"].forEach(r => {
-        if (track.includes(r.toLowerCase())) allowed.push(r);
-      });
-      return allowed;
-    }
-    function dmKey(emailA, emailB) {
-      return "dm:" + [emailA.toLowerCase(), emailB.toLowerCase()].sort().join("|");
-    }
-
-    function syncToSheet(action, payload) {
-      if (!GAS_WEBHOOK_URL || GAS_WEBHOOK_URL.indexOf("http") !== 0) return;
-      fetch(GAS_WEBHOOK_URL, {
-        method: "POST", mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, payload })
-      }).catch(() => {});
-    }
+    }, 3000);
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -758,12 +1049,21 @@
       setTimeout(() => el.classList.remove("show"), 2600);
     }
 
+    // =========================================================================
+    // [4] التنقل بين الصفحات والمعرض والفيديو (NAVIGATION & MEDIA)
+    // =========================================================================
     function navigate(view) {
+      if ((view === "tasks" || view === "chat") && !isAcceptedMember()) {
+        toast("Tasks & Chat are unlocked only after your application is accepted.");
+        view = "profile";
+      }
       activeView = view;
       ["home", "apply", "signin", "tasks", "chat", "admin", "profile"].forEach(v => {
         document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
       });
       if (currentUser) saveSession();
+      else localStorage.setItem("mechatech_last_public_view", view);
+      if (view === "apply") { renderApplyInterviewOptions(); syncPublicSlots(); loadApplyDraft(); }
       if (view === "tasks") renderTasks();
       if (view === "chat") { if (!activeChatKey) activeChatKey = "room:General"; renderChat(); }
       if (view === "admin") renderAdminPanel();
@@ -793,7 +1093,9 @@
         </div>`).join("");
     }
 
-    // AUTH
+    // =========================================================================
+    // [5] تسجيل الدخول والجلسات (AUTHENTICATION & SESSIONS)
+    // =========================================================================
     function handleSignIn(e) {
       e.preventDefault();
       const email = document.getElementById("login-email").value.trim().toLowerCase();
@@ -804,161 +1106,246 @@
       if (email === ADMIN_EMAIL.toLowerCase() && password === ADMIN_PASSWORD) {
         const adminMember = state.members.find(m => m.Email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) || { Code: "1000", NameEN: "A.S (Admin)", NameAR: "أدمن الفريق", Email: ADMIN_EMAIL, Track: "Leadership", Avatar: "" };
         currentUser = { ...adminMember, Role: "ADMIN", Permissions: { canAdd: true, canPassword: true, canSuspend: true, canDelete: true } };
-        updateNavAuth();
-        navigate("admin");
-        toast("Welcome Admin!");
+        updateNavAuth(); navigate("admin"); toast("Welcome Admin!");
         return;
       }
-
-      const member = state.members.find(m => m.Email.toLowerCase() === email && m.Password === password);
+      const member = state.members.find(m => m.Email.toLowerCase() === email && m.Password === password)
+        || (state.applicants || []).find(a => (a.Email || "").toLowerCase() === email && a.Password === password);
       if (!member) { err.textContent = "Invalid email or password."; err.classList.remove("hidden"); return; }
-      if (member.Suspended) { err.textContent = "هذا الحساب موقوف مؤقتاً. تواصل مع إدارة MECHA-TECH."; err.classList.remove("hidden"); return; }
+      if (member.Suspended || member.Status === "Cancelled") { err.textContent = "هذا الحساب موقوف أو تم إلغاء التقديم. تواصل مع إدارة MECHA-TECH."; err.classList.remove("hidden"); return; }
 
       currentUser = { ...member, Role: member.Role || "MEMBER", Permissions: member.Permissions || { ...DEFAULT_PERMS } };
       updateNavAuth();
-      navigate(currentUser.Role === "CO_LEADER" ? "admin" : "chat");
-      updatePresence();
-      updateChatBadges();
-      toast("Welcome " + member.NameEN + "!");
+      const targetView = currentUser.Role === "CO_LEADER" ? "admin" : (isAcceptedMember() ? "chat" : "profile");
+      navigate(targetView); updatePresence(); updateChatBadges(); toast("Welcome " + member.NameEN + "!");
     }
 
     function saveSession() {
       if (!currentUser) return;
-      try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify({
-          email: currentUser.Email,
-          view: activeView
-        }));
-      } catch (e) {}
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ email: currentUser.Email, view: activeView })); } catch (e) {}
     }
 
     function restoreSession() {
       try {
         const raw = localStorage.getItem(SESSION_KEY);
-        if (!raw) {
-          updateNavAuth();
-          return;
-        }
+        if (!raw) { updateNavAuth(); return; }
         const sess = JSON.parse(raw);
-        if (!sess || !sess.email) {
-          updateNavAuth();
-          return;
-        }
+        if (!sess || !sess.email) { updateNavAuth(); return; }
         const email = sess.email.toLowerCase();
         if (email === ADMIN_EMAIL.toLowerCase()) {
-          const adminMember = state.members.find(m => m.Email.toLowerCase() === email) || {
-            Code: "1000", NameEN: "A.S (Admin)", NameAR: "أدمن الفريق", Email: ADMIN_EMAIL, Track: "Leadership", Avatar: ""
-          };
+          const adminMember = state.members.find(m => m.Email.toLowerCase() === email) || { Code: "1000", NameEN: "A.S (Admin)", NameAR: "أدمن الفريق", Email: ADMIN_EMAIL, Track: "Leadership", Avatar: "" };
           currentUser = { ...adminMember, Role: "ADMIN", Permissions: { canAdd: true, canPassword: true, canSuspend: true, canDelete: true } };
         } else {
-          const member = state.members.find(m => m.Email.toLowerCase() === email);
-          if (!member || member.Suspended) {
-            localStorage.removeItem(SESSION_KEY);
-            updateNavAuth();
-            return;
-          }
+          const member = state.members.find(m => m.Email.toLowerCase() === email)
+            || (state.applicants || []).find(a => (a.Email || "").toLowerCase() === email);
+          if (!member || member.Suspended) { localStorage.removeItem(SESSION_KEY); updateNavAuth(); return; }
           currentUser = { ...member, Role: member.Role || "MEMBER", Permissions: member.Permissions || { ...DEFAULT_PERMS } };
         }
         updateNavAuth();
-        if (sess.view && ["tasks", "chat", "admin", "profile", "home"].includes(sess.view)) {
-          navigate(sess.view);
-        } else {
-          navigate(currentUser.Role === "CO_LEADER" || currentUser.Role === "ADMIN" ? "admin" : "chat");
-        }
-      } catch (e) {
-        updateNavAuth();
-      }
+        if (sess.view && ["tasks", "chat", "admin", "profile", "home"].includes(sess.view)) navigate(sess.view);
+        else navigate(currentUser.Role === "CO_LEADER" || currentUser.Role === "ADMIN" ? "admin" : "chat");
+        updatePresence();
+        if (FIREBASE_DB_URL) syncChatsFromCloud();
+      } catch (e) { updateNavAuth(); }
     }
 
     function updateNavAuth() {
       const loggedIn = !!currentUser;
       const staff = isStaff();
+      const memberAccess = isAcceptedMember();
       document.getElementById("nav-apply").classList.toggle("hidden", loggedIn);
       document.getElementById("nav-signin").classList.toggle("hidden", loggedIn);
-      document.getElementById("nav-tasks").classList.toggle("hidden", !loggedIn);
-      document.getElementById("nav-chat").classList.toggle("hidden", !loggedIn);
+      document.getElementById("nav-tasks").classList.toggle("hidden", !memberAccess);
+      document.getElementById("nav-chat").classList.toggle("hidden", !memberAccess);
       document.getElementById("nav-admin").classList.toggle("hidden", !staff);
       document.getElementById("nav-profile").classList.toggle("hidden", !loggedIn);
       document.getElementById("nav-logout-btn").classList.toggle("hidden", !loggedIn);
 
-      document.getElementById("mob-tasks").classList.toggle("hidden", !loggedIn);
-      document.getElementById("mob-chat").classList.toggle("hidden", !loggedIn);
+      document.getElementById("mob-apply").classList.toggle("hidden", loggedIn);
+      document.getElementById("mob-signin").classList.toggle("hidden", loggedIn);
+      document.getElementById("mob-tasks").classList.toggle("hidden", !memberAccess);
+      document.getElementById("mob-chat").classList.toggle("hidden", !memberAccess);
       document.getElementById("mob-admin").classList.toggle("hidden", !staff);
       document.getElementById("mob-profile").classList.toggle("hidden", !loggedIn);
+
+      const heroActions = document.querySelector(".hero-actions");
+      if (heroActions) heroActions.classList.toggle("hidden", loggedIn);
     }
 
     function logout() {
       currentUser = null;
       activeChatKey = "room:General";
       localStorage.removeItem(SESSION_KEY);
-      updateNavAuth();
-      navigate("home");
-      toast("Logged out successfully.");
+      updateNavAuth(); navigate("home"); toast("Logged out successfully.");
     }
 
-    // TASKS & SUBMISSIONS
-    function toggleTaskForm() {
-      document.getElementById("create-task-card").classList.toggle("hidden");
+    // =========================================================================
+    // [6] التاسكات والتسليمات والتقييم والـ Leaderboard (TASKS & GRADING)
+    // =========================================================================
+    function toggleTaskForm() { document.getElementById("create-task-card").classList.toggle("hidden"); }
+    function toggleTaskOptionsField() {
+      const type = document.getElementById("tk-type").value;
+      document.getElementById("tk-options-wrap").classList.toggle("hidden", type !== "mcq");
     }
 
     function handleCreateTask(e) {
       e.preventDefault();
       if (!isStaff()) return;
+      const type = document.getElementById("tk-type").value;
+      const rawOptions = document.getElementById("tk-options").value.trim();
+      const options = type === "mcq" ? rawOptions.split(",").map(o => o.trim()).filter(Boolean) : [];
       const task = {
-        TaskID: "TK-" + Date.now(),
+        TaskID: "TASK-" + Date.now(),
         Title: document.getElementById("tk-title").value.trim(),
         Team: document.getElementById("tk-team").value,
         Deadline: document.getElementById("tk-deadline").value,
-        MaxScore: document.getElementById("tk-score").value,
-        Description: document.getElementById("tk-desc").value.trim()
+        MaxScore: Number(document.getElementById("tk-score").value) || 10,
+        Type: type, Options: options,
+        Description: document.getElementById("tk-desc").value.trim(), ts: Date.now()
       };
-      state.tasks.unshift(task);
-      saveState();
-      syncToSheet("NEW_TASK", { ...task, TargetEmails: state.members.filter(m => !m.Suspended && (task.Team === "All" || (m.Track || "").toLowerCase().includes(task.Team.toLowerCase()))).map(m => m.Email) });
-      e.target.reset();
-      toggleTaskForm();
-      renderTasks();
-      toast("Task published!");
+      state.tasks.unshift(task); saveState();
+      if (FIREBASE_DB_URL) {
+        fetch(fbPath("tasks/" + task.TaskID), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(task) }).catch(() => {});
+      }
+      const targetEmails = state.members
+        .filter(m => !m.Suspended && (task.Team === "All" || (m.Track || "").toLowerCase().includes(task.Team.toLowerCase())))
+        .map(m => m.Email);
+      syncToSheet("NEW_TASK", { ...task, TargetEmails: targetEmails });
+      e.target.reset(); toggleTaskOptionsField(); toggleTaskForm(); renderTasks(); toast("Task published!");
+    }
+
+    function renderLeaderboard() {
+      const box = document.getElementById("leaderboard-list");
+      if (!box) return;
+      const totals = {};
+      (state.submissions || []).forEach(s => {
+        if (s.Score === undefined || s.Score === null || s.Score === "") return;
+        const pts = Number(s.Score); if (isNaN(pts)) return;
+        const em = (s.Email || "").toLowerCase();
+        if (!totals[em]) totals[em] = { name: s.FullName || em, team: s.Team || "", score: 0, email: em };
+        totals[em].score += pts;
+      });
+      const ranked = Object.values(totals).sort((a, b) => b.score - a.score);
+      if (!ranked.length) { box.innerHTML = `<p class="text-muted" style="font-size:0.84rem;">No graded submissions yet. Scores will appear here automatically.</p>`; return; }
+      box.innerHTML = `<div style="display:flex; flex-direction:column; gap:8px;">
+        ${ranked.map((r, i) => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid ${i === 0 ? "var(--emerald-border)" : "var(--border)"};">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <strong style="color:${i === 0 ? "var(--emerald)" : "var(--text-muted)"}; min-width:28px;">#${i + 1}</strong>
+              ${renderAvatarSmall(r.name, r.email)}
+              <div><strong>${escapeHtml(r.name)}</strong><div class="text-muted" style="font-size:0.76rem;">${escapeHtml(r.team)}</div></div>
+            </div>
+            <span class="badge">${r.score} pts</span>
+          </div>`).join("")}
+      </div>`;
     }
 
     function renderTasks() {
       if (!currentUser) return;
       const staff = isStaff();
       document.getElementById("btn-new-task").classList.toggle("hidden", !staff);
+      renderLeaderboard();
       const list = document.getElementById("tasks-list");
       const visibleTasks = state.tasks.filter(t => staff || t.Team === "All" || (currentUser.Track || "").toLowerCase().includes(t.Team.toLowerCase()));
-      if (!visibleTasks.length) {
-        list.innerHTML = `<div class="card" style="grid-column:1 / -1; text-align:center;"><p class="text-muted">No tasks published yet.</p></div>`;
-        return;
-      }
-      list.innerHTML = visibleTasks.map(t => `
-        <div class="card">
+      if (!visibleTasks.length) { list.innerHTML = `<div class="card" style="grid-column:1 / -1; text-align:center;"><p class="text-muted">No tasks published yet.</p></div>`; return; }
+      list.innerHTML = visibleTasks.map(t => {
+        const taskSubs = (state.submissions || []).filter(s => s.TaskID === t.TaskID);
+        const mySub = !staff ? taskSubs.find(s => (s.Email || "").toLowerCase() === currentUser.Email.toLowerCase()) : null;
+        const subType = t.Type || "text";
+        let actionHtml = "";
+        if (!staff) {
+          if (mySub) {
+            actionHtml = `<div style="margin-top:10px; padding:10px; border-radius:10px; background:var(--emerald-soft); border:1px solid var(--emerald-border); font-size:0.84rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="color:var(--emerald);">Submitted ✓</strong>
+                ${mySub.Score !== undefined && mySub.Score !== "" ? `<span class="badge">${escapeHtml(mySub.Score)} / ${escapeHtml(t.MaxScore)} pts</span>` : `<span class="text-muted" style="font-size:0.76rem;">Pending grade</span>`}
+              </div>
+              <div class="text-muted" style="margin-top:4px; word-break:break-word;">Your answer: ${escapeHtml(mySub.Answer || mySub.Link || "—")}</div>
+              ${mySub.Feedback ? `<div style="margin-top:6px; font-size:0.8rem;"><strong>Feedback:</strong> ${escapeHtml(mySub.Feedback)}</div>` : ""}
+            </div>`;
+          } else if (subType === "mcq" && Array.isArray(t.Options) && t.Options.length) {
+            actionHtml = `<form onsubmit="submitTaskAnswer(event, '${escapeHtml(t.TaskID)}')" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+              ${t.Options.map((opt, idx) => `<label style="display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); cursor:pointer; font-size:0.86rem;"><input type="radio" name="ans-${escapeHtml(t.TaskID)}" value="${escapeHtml(opt)}" ${idx === 0 ? "required" : ""} style="accent-color:var(--emerald);" /><span>${escapeHtml(opt)}</span></label>`).join("")}
+              <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">Submit Choice</button>
+            </form>`;
+          } else {
+            const placeholder = subType === "link" ? "Paste GitHub / Google Drive link..." : "Write your answer or paste a link...";
+            actionHtml = `<form onsubmit="submitTaskAnswer(event, '${escapeHtml(t.TaskID)}')" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              <input class="input" id="ans-${escapeHtml(t.TaskID)}" placeholder="${placeholder}" required style="flex:1; min-width:180px;" />
+              <button type="submit" class="btn btn-primary btn-sm">Submit Answer</button>
+            </form>`;
+          }
+        } else {
+          actionHtml = `<div style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
+            <strong style="font-size:0.84rem; color:var(--emerald);">Submissions (${taskSubs.length})</strong>
+            ${taskSubs.length ? `<div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+              ${taskSubs.map(s => {
+                const val = s.Answer || s.Link || "—";
+                const isUrl = /^https?:\/\//i.test(val);
+                const subId = s.SubID || s._fbId || "";
+                return `<div style="padding:10px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-size:0.82rem;">
+                  <div style="display:flex; justify-content:space-between; gap:8px;"><strong>${escapeHtml(s.FullName)}</strong><span class="text-muted">${escapeHtml(s.Team || "")}</span></div>
+                  <div style="margin-top:4px; word-break:break-word;">${isUrl ? `<a href="${escapeHtml(val)}" target="_blank" rel="noopener" style="color:var(--emerald); text-decoration:underline;">${escapeHtml(val)}</a>` : escapeHtml(val)}</div>
+                  <form onsubmit="gradeSubmission(event, '${escapeHtml(subId)}')" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center;">
+                    <input class="input" type="number" id="gr-score-${escapeHtml(subId)}" placeholder="Score" value="${escapeHtml(s.Score ?? "")}" max="${escapeHtml(t.MaxScore)}" style="width:76px; padding:6px 8px; font-size:0.78rem;" required />
+                    <input class="input" id="gr-fb-${escapeHtml(subId)}" placeholder="Feedback (optional)" value="${escapeHtml(s.Feedback || "")}" style="flex:1; min-width:120px; padding:6px 8px; font-size:0.78rem;" />
+                    <button type="submit" class="btn btn-primary btn-sm">Save Grade</button>
+                  </form>
+                </div>`;
+              }).join("")}
+            </div>` : `<p class="text-muted" style="font-size:0.8rem; margin-top:4px;">No submissions yet.</p>`}
+          </div>`;
+        }
+        return `<div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span class="badge">${t.Team}</span>
-            <span class="text-muted" style="font-size:0.78rem;">Due: ${t.Deadline} · ${t.MaxScore} pts</span>
+            <span class="badge">${escapeHtml(t.Team)}</span>
+            <span class="text-muted" style="font-size:0.78rem;">Due: ${escapeHtml(t.Deadline)} · ${escapeHtml(t.MaxScore)} pts</span>
           </div>
-          <h3>${t.Title}</h3>
-          <p class="text-muted" style="font-size:0.86rem; margin-bottom:12px;">${t.Description || "—"}</p>
-          ${!staff ? `<button class="btn btn-primary btn-sm" onclick="submitTaskLink('${t.TaskID}')">Submit Work Link</button>` : ""}
-        </div>`).join("");
+          <h3>${escapeHtml(t.Title)}</h3>
+          <p class="text-muted" style="font-size:0.86rem; margin-bottom:6px;">${escapeHtml(t.Description || "—")}</p>
+          ${actionHtml}
+        </div>`;
+      }).join("");
     }
 
-    function submitTaskLink(taskId) {
-      const link = prompt("Paste your submission link (GitHub / Google Drive):");
-      if (!link || !link.trim()) return;
-      const task = state.tasks.find(t => t.TaskID === taskId);
-      if (!task) return;
-      state.submissions.push({
-        TaskID: taskId, TaskTitle: task.Title,
-        FullName: currentUser.NameEN, Email: currentUser.Email,
-        Team: currentUser.Track, Link: link.trim(), ts: Date.now()
-      });
-      saveState();
-      syncToSheet("SUBMISSION", { TaskID: taskId, TaskTitle: task.Title, FullName: currentUser.NameEN, Email: currentUser.Email, Team: currentUser.Track, Link: link.trim() });
-      toast("Submission sent!");
+    function gradeSubmission(e, subId) {
+      e.preventDefault(); if (!isStaff()) return;
+      const sub = state.submissions.find(s => (s.SubID || s._fbId) === subId); if (!sub) return;
+      const score = document.getElementById("gr-score-" + subId).value;
+      const feedback = document.getElementById("gr-fb-" + subId).value.trim();
+      sub.Score = Number(score); sub.Feedback = feedback; saveState();
+      if (FIREBASE_DB_URL && sub._fbId) {
+        fetch(fbPath("submissions/" + sub._fbId), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ Score: sub.Score, Feedback: feedback }) }).catch(() => {});
+      }
+      syncToSheet("GRADED", { Email: sub.Email, FullName: sub.FullName, Score: sub.Score, Feedback: feedback });
+      renderTasks(); toast("Grade saved!");
     }
 
-    // CHAT (Unread Badges, WhatsApp Ticks, Admin Stealth Read, Online / Last Seen)
+    function submitTaskAnswer(e, taskId) {
+      e.preventDefault();
+      const task = state.tasks.find(t => t.TaskID === taskId); if (!task) return;
+      let answer = "";
+      if (task.Type === "mcq") {
+        const checked = e.target.querySelector(`input[name="ans-${taskId}"]:checked`);
+        if (checked) answer = checked.value;
+      } else {
+        const input = document.getElementById("ans-" + taskId);
+        if (input) answer = input.value.trim();
+      }
+      if (!answer) return toast("Please enter an answer or select an option.");
+      const subId = "SUB-" + Date.now();
+      const sub = { SubID: subId, _fbId: subId, TaskID: taskId, TaskTitle: task.Title, FullName: currentUser.NameEN, Email: currentUser.Email, Team: currentUser.Track, Answer: answer, Link: answer, ts: Date.now() };
+      state.submissions.push(sub); saveState();
+      if (FIREBASE_DB_URL) {
+        fetch(fbPath("submissions/" + subId), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub) }).catch(() => {});
+      }
+      syncToSheet("SUBMISSION", { TaskID: taskId, TaskTitle: task.Title, FullName: currentUser.NameEN, Email: currentUser.Email, Team: currentUser.Track, Link: answer });
+      renderTasks(); toast("Submission sent!");
+    }
+
+    // =========================================================================
+    // [7] الشات والرسائل الخاصة والـ Seen والـ Online (CHAT & PRESENCE)
+    // =========================================================================
     function getUnreadCountForKey(key) {
       if (!currentUser) return 0;
       const msgs = state.chats[key] || [];
@@ -969,14 +1356,9 @@
 
     function getTotalUnreadCount() {
       if (!currentUser) return 0;
-      let total = 0;
-      const myEmail = currentUser.Email.toLowerCase();
+      let total = 0; const myEmail = currentUser.Email.toLowerCase();
       getAllowedRooms().forEach(r => { total += getUnreadCountForKey("room:" + r); });
-      state.members.forEach(m => {
-        if (m.Email.toLowerCase() !== myEmail) {
-          total += getUnreadCountForKey(dmKey(myEmail, m.Email));
-        }
-      });
+      state.members.forEach(m => { if (m.Email.toLowerCase() !== myEmail) total += getUnreadCountForKey(dmKey(myEmail, m.Email)); });
       return total;
     }
 
@@ -984,48 +1366,40 @@
       if (!currentUser) return;
       const total = getTotalUnreadCount();
       ["nav-chat-badge", "mob-chat-badge"].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = total;
-        el.classList.toggle("hidden", total === 0);
+        const el = document.getElementById(id); if (!el) return;
+        el.textContent = total; el.classList.toggle("hidden", total === 0);
       });
     }
 
     function markChatRead(key) {
       if (!currentUser) return;
-      // Admin stealth mode: NEVER send seen/read receipts to others
-      if (currentUser.Role === "ADMIN") return;
-      const myEmail = currentUser.Email.toLowerCase();
+      const myEmail = currentUser.Email.toLowerCase(); const now = Date.now();
       if (!state.readReceipts) state.readReceipts = {};
       if (!state.readReceipts[myEmail]) state.readReceipts[myEmail] = {};
-      state.readReceipts[myEmail][key] = Date.now();
-      saveState();
+      state.readReceipts[myEmail][key] = now; saveState();
+      if (currentUser.Role !== "ADMIN" && FIREBASE_DB_URL) {
+        fetch(fbPath("readReceipts/" + fbEmailKey(myEmail) + "/" + fbChatKey(key)), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(now) }).catch(() => {});
+      }
       updateChatBadges();
     }
 
-    function selectChat(key) {
-      activeChatKey = key;
-      markChatRead(key);
-      renderChat();
-    }
+    function selectChat(key) { activeChatKey = key; markChatRead(key); renderChat(); }
 
     function getChatDisplayTitle(key) {
       if (key.startsWith("room:")) return "# " + key.replace("room:", "");
       if (key.startsWith("dm:")) {
         const [a, b] = key.replace("dm:", "").split("|");
-        const memA = state.members.find(m => m.Email.toLowerCase() === a);
-        const memB = state.members.find(m => m.Email.toLowerCase() === b);
-        const nameA = (memA || {}).NameEN || a;
-        const nameB = (memB || {}).NameEN || b;
+        const nameA = (state.members.find(m => m.Email.toLowerCase() === a) || {}).NameEN || a;
+        const nameB = (state.members.find(m => m.Email.toLowerCase() === b) || {}).NameEN || b;
         if (currentUser.Email.toLowerCase() === a) {
           const p = getPresenceInfo(b);
-          return `<span>DM: ${nameB}</span><span style="font-size:0.75rem; font-weight:500; color:${p.online ? 'var(--emerald)' : 'var(--text-muted)'}; display:inline-flex; align-items:center; gap:6px;"><span class="status-dot ${p.online ? 'online' : ''}"></span>${p.label}</span>`;
+          return `<span style="display:inline-flex; align-items:center; gap:8px;">${renderAvatarSmall(nameB, b)} DM: ${escapeHtml(nameB)}</span><span style="font-size:0.75rem; font-weight:500; color:${p.online ? 'var(--emerald)' : 'var(--text-muted)'}; display:inline-flex; align-items:center; gap:6px;"><span class="status-dot ${p.online ? 'online' : ''}"></span>${p.label}</span>`;
         }
         if (currentUser.Email.toLowerCase() === b) {
           const p = getPresenceInfo(a);
-          return `<span>DM: ${nameA}</span><span style="font-size:0.75rem; font-weight:500; color:${p.online ? 'var(--emerald)' : 'var(--text-muted)'}; display:inline-flex; align-items:center; gap:6px;"><span class="status-dot ${p.online ? 'online' : ''}"></span>${p.label}</span>`;
+          return `<span style="display:inline-flex; align-items:center; gap:8px;">${renderAvatarSmall(nameA, a)} DM: ${escapeHtml(nameA)}</span><span style="font-size:0.75rem; font-weight:500; color:${p.online ? 'var(--emerald)' : 'var(--text-muted)'}; display:inline-flex; align-items:center; gap:6px;"><span class="status-dot ${p.online ? 'online' : ''}"></span>${p.label}</span>`;
         }
-        return `<span>Oversight: ${nameA} ↔ ${nameB}</span>`;
+        return `<span>Oversight: ${escapeHtml(nameA)} ↔ ${escapeHtml(nameB)}</span>`;
       }
       return key;
     }
@@ -1044,23 +1418,11 @@
         return `<span class="msg-ticks ${isSeen ? "seen" : ""}" title="${isSeen ? "Seen" : "Delivered"}">✓✓</span>`;
       }
       if (key.startsWith("room:")) {
-        const roomName = key.replace("room:", "");
-        const senderEmail = (msg.email || "").toLowerCase();
-        // Exclude ADMIN (stealth) and the sender themselves
-        const membersInRoom = state.members.filter(m => {
-          if (m.Role === "ADMIN" || m.Suspended) return false;
-          if (m.Email.toLowerCase() === senderEmail) return false;
-          if (roomName === "General") return true;
-          return (m.Track || "").toLowerCase().includes(roomName.toLowerCase());
-        });
+        const roomName = key.replace("room:", ""); const senderEmail = (msg.email || "").toLowerCase();
+        const membersInRoom = state.members.filter(m => m.Role !== "ADMIN" && !m.Suspended && m.Email.toLowerCase() !== senderEmail && (roomName === "General" || (m.Track || "").toLowerCase().includes(roomName.toLowerCase())));
         if (!membersInRoom.length) return `<span class="msg-ticks" title="Sent">✓</span>`;
-        const allSeen = membersInRoom.every(m => {
-          const lastRead = ((state.readReceipts || {})[m.Email.toLowerCase()] || {})[key] || 0;
-          return lastRead >= (msg.ts || 0) && lastRead > 0;
-        });
-        return allSeen
-          ? `<span class="msg-ticks seen" title="Seen by everyone">✓✓</span>`
-          : `<span class="msg-ticks" title="Sent (waiting for everyone to read)">✓</span>`;
+        const allSeen = membersInRoom.every(m => (((state.readReceipts || {})[m.Email.toLowerCase()] || {})[key] || 0) >= (msg.ts || 0));
+        return allSeen ? `<span class="msg-ticks seen" title="Seen by everyone">✓✓</span>` : `<span class="msg-ticks" title="Sent">✓</span>`;
       }
       return `<span class="msg-ticks" title="Sent">✓</span>`;
     }
@@ -1072,29 +1434,25 @@
         ? "Admin Mode: Full access to all team channels & private chats. Your read receipts are hidden (stealth)."
         : "Private Access: You can only view #General, your own team channel, and your direct messages.";
 
-      const allowedRooms = getAllowedRooms();
-      document.getElementById("chat-rooms-list").innerHTML = allowedRooms.map(r => {
-        const key = "room:" + r;
-        const unread = getUnreadCountForKey(key);
+      document.getElementById("chat-rooms-list").innerHTML = getAllowedRooms().map(r => {
+        const key = "room:" + r; const unread = getUnreadCountForKey(key);
         return `<button class="room-btn ${activeChatKey === key ? "active" : ""}" onclick="selectChat('${key}')"><span># ${r}</span>${unread ? `<span class="unread-badge">${unread}</span>` : ""}</button>`;
       }).join("");
 
       const others = state.members.filter(m => m.Email.toLowerCase() !== currentUser.Email.toLowerCase());
       document.getElementById("chat-dm-list").innerHTML = others.map(m => {
-        const key = dmKey(currentUser.Email, m.Email);
-        const unread = getUnreadCountForKey(key);
-        const p = getPresenceInfo(m.Email);
+        const key = dmKey(currentUser.Email, m.Email); const unread = getUnreadCountForKey(key); const p = getPresenceInfo(m.Email);
         return `<button class="room-btn ${activeChatKey === key ? "active" : ""}" onclick="selectChat('${key}')">
           <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+            ${renderAvatarSmall(m.NameEN, m.Email)}
             <span class="status-dot ${p.online ? "online" : ""}" title="${p.label}"></span>
-            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.NameEN}</span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.NameEN)}</span>
           </div>
           ${unread ? `<span class="unread-badge">${unread}</span>` : `<span style="font-size:0.65rem; opacity:0.6;">${p.online ? "Online" : ""}</span>`}
         </button>`;
       }).join("");
 
-      const ovWrap = document.getElementById("admin-dm-oversight-wrap");
-      ovWrap.classList.toggle("hidden", !isAdmin);
+      const ovWrap = document.getElementById("admin-dm-oversight-wrap"); ovWrap.classList.toggle("hidden", !isAdmin);
       if (isAdmin) {
         const allDmKeys = Object.keys(state.chats).filter(k => k.startsWith("dm:") && state.chats[k].length > 0);
         document.getElementById("chat-admin-dm-list").innerHTML = allDmKeys.length
@@ -1102,7 +1460,7 @@
               const [a, b] = k.replace("dm:", "").split("|");
               const nA = (state.members.find(m => m.Email.toLowerCase() === a) || {}).NameEN || a;
               const nB = (state.members.find(m => m.Email.toLowerCase() === b) || {}).NameEN || b;
-              return `<button class="room-btn ${activeChatKey === k ? "active" : ""}" onclick="selectChat('${k}')"><span>${nA} ↔ ${nB}</span></button>`;
+              return `<button class="room-btn ${activeChatKey === k ? "active" : ""}" onclick="selectChat('${k}')"><span>${escapeHtml(nA)} ↔ ${escapeHtml(nB)}</span></button>`;
             }).join("")
           : `<div class="text-muted" style="font-size:0.78rem; padding:6px;">No private chats yet.</div>`;
       }
@@ -1113,7 +1471,7 @@
       if (!msgs.length) { box.innerHTML = `<div class="chat-empty">No messages here yet. Start the conversation!</div>`; return; }
       box.innerHTML = msgs.map(m => `
         <div class="msg ${m.email === currentUser.Email ? "mine" : ""}">
-          <div class="msg-meta"><strong>${escapeHtml(m.name)}</strong><span>${m.time} ${getMessageTicks(m, activeChatKey)}</span></div>
+          <div class="msg-meta"><span style="display:inline-flex; align-items:center; gap:6px;">${renderAvatarSmall(m.name, m.email)} <strong>${escapeHtml(m.name)}</strong></span><span>${m.time} ${getMessageTicks(m, activeChatKey)}</span></div>
           <div>${escapeHtml(m.text)}</div>
         </div>`).join("");
       box.scrollTop = box.scrollHeight;
@@ -1122,110 +1480,369 @@
 
     function sendChatMessage(e) {
       e.preventDefault();
-      const input = document.getElementById("chat-input");
-      const text = input.value.trim();
-      if (!text) return;
+      const input = document.getElementById("chat-input"); const text = input.value.trim(); if (!text) return;
+      const msg = { _key: activeChatKey, name: currentUser.NameEN, email: currentUser.Email, text: text, ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
       if (!state.chats[activeChatKey]) state.chats[activeChatKey] = [];
-      state.chats[activeChatKey].push({
-        name: currentUser.NameEN, email: currentUser.Email, text: text,
-        ts: Date.now(),
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
-      saveState();
-      input.value = "";
-      renderChat();
+      state.chats[activeChatKey].push(msg); saveState();
+      if (FIREBASE_DB_URL) {
+        fetch(fbPath("chats/" + fbChatKey(activeChatKey)), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(msg) }).catch(() => {});
+      }
+      syncToSheet("CHAT_MESSAGE", { channel: activeChatKey, name: msg.name, email: msg.email, text: msg.text });
+      input.value = ""; renderChat();
     }
 
-    // PROFILE & AVATAR
+    // =========================================================================
+    // [8] البروفايل والصور المشتركة والبيانات الإضافية (PROFILE & EXTRA INFO)
+    // =========================================================================
     function handleAvatarUpload(e) {
-      const file = e.target.files[0];
-      if (!file || !currentUser) return;
+      const file = e.target.files[0]; if (!file || !currentUser) return;
       const reader = new FileReader();
       reader.onload = function(ev) {
-        const dataUrl = ev.target.result;
-        currentUser.Avatar = dataUrl;
-        const m = state.members.find(x => x.Email.toLowerCase() === currentUser.Email.toLowerCase());
-        if (m) m.Avatar = dataUrl;
-        saveState();
-        renderProfile();
-        toast("Profile photo updated!");
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const size = 160;
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          currentUser.Avatar = dataUrl;
+          const m = state.members.find(x => x.Email.toLowerCase() === currentUser.Email.toLowerCase());
+          if (m) m.Avatar = dataUrl;
+          const app = (state.applicants || []).find(a => (a.Email || "").toLowerCase() === currentUser.Email.toLowerCase());
+          if (app) app.Avatar = dataUrl;
+          remoteAvatars[fbEmailKey(currentUser.Email)] = dataUrl;
+          saveState();
+          if (FIREBASE_DB_URL) {
+            fetch(fbPath("avatars/" + fbEmailKey(currentUser.Email)), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dataUrl) }).catch(() => {});
+          }
+          renderProfile();
+          toast("Profile photo updated & shared!");
+        };
+        img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
 
+    function handleExtraInfoSubmit(e) {
+      e.preventDefault(); if (!currentUser) return;
+      const payload = {
+        NameEN: currentUser.NameEN,
+        Email: currentUser.Email,
+        Score: "",
+        NameAR: document.getElementById("ex-name-ar").value.trim(),
+        Age: calcAgeFromNationalID(document.getElementById("ex-nid").value.trim()) || document.getElementById("ex-age").value.trim(),
+        ActiveEmailConfirm: document.getElementById("ex-active-email").value.trim(),
+        Phone: document.getElementById("ex-phone").value.trim(),
+        NationalID: document.getElementById("ex-nid").value.trim(),
+        UniCode: document.getElementById("ex-ucode").value.trim(),
+        IDExpiry: document.getElementById("ex-id-expiry").value.trim(),
+        IDFront: document.getElementById("ex-id-front").value.trim(),
+        IDBack: document.getElementById("ex-id-back").value.trim(),
+        SuggestNames: document.getElementById("ex-suggest").value.trim(),
+        FormalImage: document.getElementById("ex-formal").value.trim(),
+        EmergencyPhone: document.getElementById("ex-emerg-phone").value.trim(),
+        EmergencyNameAR: document.getElementById("ex-emerg-name").value.trim(),
+        Code: currentUser.Code || ""
+      };
+      currentUser.NationalID = payload.NationalID;
+      currentUser.UniCode = payload.UniCode;
+      currentUser.NameAR = payload.NameAR || currentUser.NameAR;
+      const m = state.members.find(x => x.Email.toLowerCase() === currentUser.Email.toLowerCase());
+      if (m) { m.NationalID = payload.NationalID; m.UniCode = payload.UniCode; m.NameAR = currentUser.NameAR; }
+      saveState();
+      syncToSheet("EXTRA_INFO", payload);
+      renderProfile();
+      toast("Extra info saved & sent to Google Sheet!");
+    }
+
     function renderProfile() {
       if (!currentUser) return;
+      const av = getMemberAvatar(currentUser.Email);
       const initials = (currentUser.NameEN || "M").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+      const autoAge = calcAgeFromNationalID(currentUser.NationalID);
       document.getElementById("profile-card").innerHTML = `
         <div class="profile-head">
-          <div class="avatar-circle">
-            ${currentUser.Avatar ? `<img src="${currentUser.Avatar}" alt="${currentUser.NameEN}" />` : initials}
-          </div>
-          <label class="btn btn-ghost btn-sm" style="cursor:pointer; margin-bottom:12px;">
-            Upload Photo
-            <input type="file" accept="image/*" hidden onchange="handleAvatarUpload(event)" />
-          </label>
-          <h2>${currentUser.NameEN}</h2>
-          <p class="text-muted">${currentUser.NameAR || ""} · Code: <strong>${currentUser.Code || "1000"}</strong></p>
+          <div class="avatar-circle">${av ? `<img src="${av}" alt="${escapeHtml(currentUser.NameEN)}" />` : escapeHtml(initials)}</div>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer; margin-bottom:12px;">Upload Photo<input type="file" accept="image/*" hidden onchange="handleAvatarUpload(event)" /></label>
+          <h2>${escapeHtml(currentUser.NameEN)}</h2>
+          <p class="text-muted">${escapeHtml(currentUser.NameAR || "")} · Code: <strong>${escapeHtml(currentUser.Code || "1000")}</strong></p>
         </div>
         <div class="grid-2" style="border-top:1px solid var(--border); padding-top:18px;">
-          <div><span class="text-muted">Email:</span> <strong>${currentUser.Email}</strong></div>
-          <div><span class="text-muted">Phone:</span> <strong>${currentUser.Phone || "—"}</strong></div>
-          <div><span class="text-muted">Track:</span> <strong>${currentUser.Track || "—"}</strong></div>
-          <div><span class="text-muted">University Code:</span> <strong>${currentUser.UniCode || "—"}</strong></div>
+          <div><span class="text-muted">Email:</span> <strong>${escapeHtml(currentUser.Email)}</strong></div>
+          <div><span class="text-muted">Phone:</span> <strong>${escapeHtml(currentUser.Phone || "—")}</strong></div>
+          <div><span class="text-muted">Track:</span> <strong>${escapeHtml(currentUser.Track || "—")}</strong></div>
+          <div><span class="text-muted">University Code:</span> <strong>${escapeHtml(currentUser.UniCode || "—")}</strong></div>
+          ${autoAge !== null ? `<div><span class="text-muted">Age (Auto):</span> <strong style="color:var(--emerald);">${autoAge} years</strong></div>` : ""}
+          ${currentUser.University ? `<div><span class="text-muted">University:</span> <strong>${escapeHtml(currentUser.University)}</strong></div>` : ""}
+          ${currentUser.AcademicYear ? `<div><span class="text-muted">Level:</span> <strong>${escapeHtml(currentUser.AcademicYear)}</strong></div>` : ""}
+          ${currentUser.Major ? `<div><span class="text-muted">Major:</span> <strong>${escapeHtml(currentUser.Major)}</strong></div>` : ""}
+          ${currentUser.Status ? `<div><span class="text-muted">Status:</span> <span class="badge ${currentUser.Suspended || currentUser.Status === "Cancelled" || currentUser.Status === "Rejected" ? "badge-danger" : ""}">${currentUser.Suspended ? "Paused" : escapeHtml(currentUser.Status || "Active")}</span></div>` : ""}
+          ${currentUser.InterviewDate ? `<div><span class="text-muted">Interview:</span> <strong style="color:var(--emerald);">${escapeHtml(currentUser.InterviewDate)} · ${escapeHtml(currentUser.InterviewTime || "")}</strong></div>` : ""}
+          ${currentUser.ZoomLink ? `<div style="grid-column:1 / -1;"><a href="${escapeHtml(currentUser.ZoomLink)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="width:100%;">Join Zoom Meeting</a></div>` : ""}
+          ${currentUser.Experience ? `<div style="grid-column:1 / -1;"><span class="text-muted">Experience:</span> <strong>${escapeHtml(currentUser.Experience)}</strong></div>` : ""}
+          ${currentUser.Motivation ? `<div style="grid-column:1 / -1;"><span class="text-muted">Why join:</span> <strong>${escapeHtml(currentUser.Motivation)}</strong></div>` : ""}
+        </div>
+
+        <div style="margin-top:24px; border-top:1px solid var(--border); padding-top:18px;">
+          <h3 style="color:var(--emerald); margin-bottom:10px;">Additional / Extra Info (Optional)</h3>
+          <form onsubmit="handleExtraInfoSubmit(event)">
+            <div class="grid-2">
+              <div class="field"><label>Name (up to fourth) in Arabic</label><input class="input" id="ex-name-ar" value="${escapeHtml(currentUser.NameAR || "")}" /></div>
+              <div class="field"><label>Age</label><input class="input" id="ex-age" value="${autoAge !== null ? autoAge : ""}" placeholder="Auto-calculated from National ID" /></div>
+              <div class="field"><label>Active Email Confirmation</label><input class="input" id="ex-active-email" value="${escapeHtml(currentUser.Email || "")}" /></div>
+              <div class="field"><label>Phone Number</label><input class="input" id="ex-phone" value="${escapeHtml(currentUser.Phone || "")}" /></div>
+              <div class="field"><label>National ID Number</label><input class="input" id="ex-nid" value="${escapeHtml(currentUser.NationalID || "")}" /></div>
+              <div class="field"><label>University Code</label><input class="input" id="ex-ucode" value="${escapeHtml(currentUser.UniCode || "")}" /></div>
+              <div class="field"><label>ID Expiry Date (e.g. 5/2025)</label><input class="input" id="ex-id-expiry" placeholder="5/2025" /></div>
+              <div class="field"><label>Front view of ID card (Link)</label><input class="input" id="ex-id-front" placeholder="https://..." /></div>
+              <div class="field"><label>Back view of ID card (Link)</label><input class="input" id="ex-id-back" placeholder="https://..." /></div>
+              <div class="field"><label>Formal Image (Link)</label><input class="input" id="ex-formal" placeholder="https://..." /></div>
+              <div class="field"><label>Second Emergency Phone</label><input class="input" id="ex-emerg-phone" /></div>
+              <div class="field"><label>Emergency Contact Name (Arabic)</label><input class="input" id="ex-emerg-name" /></div>
+              <div class="field" style="grid-column:1 / -1;"><label>Suggest names for the team</label><input class="input" id="ex-suggest" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Extra Info</button>
+          </form>
         </div>`;
     }
 
-    // APPLY
+    // =========================================================================
+    // [9] التقديم وحفظ المسودة وإدارة المتقدمين (APPLY FORM & APPLICANTS)
+    // =========================================================================
+    async function syncPublicSlots() {
+      if (!FIREBASE_DB_URL) return;
+      try {
+        const res = await fetch(fbPath("interviewSlots"));
+        if (res.ok) {
+          const rawSlots = (await res.json()) || {};
+          state.interviewSlots = Object.entries(rawSlots)
+            .filter(([, v]) => Boolean(v))
+            .map(([k, v]) => ({ ...v, id: v.id || k }))
+            .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+          saveState(); renderApplyInterviewOptions(); loadApplyDraft();
+        }
+      } catch (e) {}
+    }
+
+    function saveApplyDraft() {
+      try {
+        const checkedTracks = Array.from(document.querySelectorAll('input[name="inp-track-cb"]:checked')).map(cb => cb.value);
+        const ids = ["fullname", "arabicname", "email", "phone", "university", "major", "year", "robokings", "paid-courses", "buy-materials", "role-type", "cv", "portfolio", "motivation", "experience", "tech-tools", "tech-project", "proud-of", "nontech-fields", "nontech-tools", "nontech-project", "interview-slot"];
+        const draft = { tracks: checkedTracks };
+        ids.forEach(id => { const el = document.getElementById("inp-" + id); if (el) draft[id] = el.value || ""; });
+        localStorage.setItem(APPLY_DRAFT_KEY, JSON.stringify(draft));
+      } catch (e) {}
+    }
+
+    function loadApplyDraft() {
+      try {
+        const raw = localStorage.getItem(APPLY_DRAFT_KEY); if (!raw) return;
+        const d = JSON.parse(raw);
+        Object.keys(d).forEach(k => {
+          if (k === "tracks") return;
+          const el = document.getElementById("inp-" + k);
+          if (!el || !d[k]) return;
+          if (k === "interview-slot") {
+            if (Array.from(el.options).some(o => o.value === d[k])) el.value = d[k];
+          } else { el.value = d[k]; }
+        });
+        if (Array.isArray(d.tracks)) {
+          document.querySelectorAll('input[name="inp-track-cb"]').forEach(cb => { cb.checked = d.tracks.includes(cb.value); });
+        }
+      } catch (e) {}
+    }
+
     function handleApplySubmit(e) {
       e.preventDefault();
       const email = document.getElementById("inp-email").value.trim().toLowerCase();
-      if (state.members.some(x => x.Email.toLowerCase() === email)) {
-        toast("هذا الإيميل مسجل بالفعل.");
-        return;
+      if (state.members.some(x => x.Email.toLowerCase() === email)) { toast("هذا الإيميل مسجل بالفعل."); return; }
+      const checkedTracks = Array.from(document.querySelectorAll('input[name="inp-track-cb"]:checked')).map(cb => cb.value);
+      if (!checkedTracks.length) { toast("من فضلك اختر تراك واحد على الأقل."); return; }
+      const trackStr = checkedTracks.join(", ");
+      const slotVal = (document.getElementById("inp-interview-slot") || {}).value || "";
+      const [ivDate, ivTime] = slotVal ? slotVal.split("|") : ["", ""];
+      if (ivDate && ivTime) {
+        const matchedSlot = (state.interviewSlots || []).find(s => s.date === ivDate && s.time === ivTime);
+        if (matchedSlot) {
+          matchedSlot.booked = (Number(matchedSlot.booked) || 0) + 1;
+          const cap = Number(matchedSlot.capacity) || 1;
+          if (FIREBASE_DB_URL) {
+            if (matchedSlot.booked >= cap) fetch(fbPath("interviewSlots/" + matchedSlot.id), { method: "DELETE" }).catch(() => {});
+            else fetch(fbPath("interviewSlots/" + matchedSlot.id), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ booked: matchedSlot.booked }) }).catch(() => {});
+          }
+          if (matchedSlot.booked >= cap) state.interviewSlots = state.interviewSlots.filter(s => s.id !== matchedSlot.id);
+        }
       }
+      const g = id => ((document.getElementById("inp-" + id) || {}).value || "").trim();
       const m = {
         Code: "APP-" + Math.floor(1000 + Math.random() * 9000),
-        NameEN: document.getElementById("inp-fullname").value.trim(),
-        NameAR: document.getElementById("inp-arabicname").value.trim(),
-        Email: email,
-        Phone: document.getElementById("inp-phone").value.trim(),
-        Track: document.getElementById("inp-track").value,
-        Role: "MEMBER", Permissions: { ...DEFAULT_PERMS },
-        NationalID: "", UniCode: "", Status: "Pending", Suspended: false,
-        Password: document.getElementById("inp-password").value, Avatar: ""
+        NameEN: g("fullname"), NameAR: g("arabicname"), Email: email, Phone: g("phone"),
+        University: g("university"), Major: g("major"), AcademicYear: g("year"),
+        RoboKings: g("robokings"), PaidCourses: g("paid-courses"), BuyMaterials: g("buy-materials"),
+        RoleType: g("role-type"), CV: g("cv"), Portfolio: g("portfolio"),
+        Experience: g("experience"), Motivation: g("motivation"),
+        TechTools: g("tech-tools"), TechProject: g("tech-project"), ProudOf: g("proud-of"),
+        NonTechFields: g("nontech-fields"), NonTechTools: g("nontech-tools"), NonTechProject: g("nontech-project"),
+        Track: trackStr, Role: "MEMBER", Permissions: { ...DEFAULT_PERMS },
+        NationalID: "", UniCode: "", Status: ivDate ? "Interview Scheduled" : "Pending", Suspended: false,
+        InterviewDate: ivDate || "", InterviewTime: ivTime || "",
+        Password: document.getElementById("inp-password").value, Avatar: "", ts: Date.now()
       };
-      state.members.push(m); saveState();
-      syncToSheet("NEW_APPLICATION", { ApplicantID: m.Code, FullName: m.NameEN, Email: m.Email, Phone: m.Phone, RoleType: m.Track, Status: "Pending" });
+      state.members.push(m);
+      if (!state.applicants) state.applicants = [];
+      state.applicants.unshift(m);
+      saveState();
+      if (FIREBASE_DB_URL) {
+        fetch(fbPath("applicants/" + m.Code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(m) }).catch(() => {});
+      }
+      syncToSheet("NEW_APPLICATION", {
+        ApplicantID: m.Code, FullName: m.NameEN, AcademicYear: m.AcademicYear, University: m.University,
+        Email: m.Email, Phone: m.Phone, Track: m.Track, RoleType: m.RoleType,
+        RoboKings: m.RoboKings, PaidCourses: m.PaidCourses, BuyMaterials: m.BuyMaterials, CV: m.CV,
+        TechTools: m.TechTools, TechProject: m.TechProject, ProudOf: m.ProudOf,
+        NonTechFields: m.NonTechFields, NonTechTools: m.NonTechTools, NonTechProject: m.NonTechProject,
+        Portfolio: m.Portfolio, Experience: m.Experience, Motivation: m.Motivation,
+        Status: m.Status, InterviewDate: ivDate || "", InterviewTime: ivTime || ""
+      });
+      localStorage.removeItem(APPLY_DRAFT_KEY); localStorage.removeItem("mechatech_last_public_view");
       e.target.reset(); toast("Application submitted! You can now Sign In."); navigate("signin");
     }
 
-    // ADMIN PANEL
+    function renderApplicantsAdmin() {
+      const box = document.getElementById("admin-applicants-list"); if (!box) return;
+      const list = state.applicants || [];
+      if (!list.length) { box.innerHTML = `<p class="text-muted" style="font-size:0.84rem;">No new applicants yet.</p>`; return; }
+      const statuses = ["Pending", "Interview Scheduled", "Accepted", "Rejected", "Postponed", "Cancelled"];
+      box.innerHTML = list.map(a => `
+        <div style="padding:12px 14px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); font-size:0.85rem;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${renderAvatarSmall(a.NameEN, a.Email)}
+              <div>
+                <strong style="font-size:0.95rem;">${escapeHtml(a.NameEN)}</strong>
+                ${a.NameAR ? `<span class="text-muted"> (${escapeHtml(a.NameAR)})</span>` : ""}
+                <span class="badge" style="margin-inline-start:6px;">${escapeHtml(a.Track || "Member")}</span>
+              </div>
+            </div>
+            <select class="select" style="width:auto; padding:5px 10px; font-size:0.8rem;" onchange="updateApplicantStatus('${escapeHtml(a.Code)}', this.value)">
+              ${statuses.map(st => `<option value="${st}" ${a.Status === st ? "selected" : ""}>${st}</option>`).join("")}
+            </select>
+          </div>
+          <div class="text-muted" style="font-size:0.8rem; display:flex; flex-wrap:wrap; gap:12px;">
+            <span><strong>Code:</strong> ${escapeHtml(a.Code)}</span>
+            <span><strong>Email:</strong> ${escapeHtml(a.Email)}</span>
+            <span><strong>Phone:</strong> ${escapeHtml(a.Phone || "—")}</span>
+            ${a.University ? `<span><strong>College:</strong> ${escapeHtml(a.University)}</span>` : ""}
+            ${a.AcademicYear ? `<span><strong>Level:</strong> ${escapeHtml(a.AcademicYear)}</span>` : ""}
+            ${a.InterviewDate ? `<span style="color:var(--emerald);"><strong>Interview:</strong> ${escapeHtml(a.InterviewDate)} · ${escapeHtml(a.InterviewTime || "")}</span>` : ""}
+          </div>
+          ${a.Motivation ? `<div style="margin-top:6px; font-size:0.82rem; color:#D1D5DB;"><strong>Why join:</strong> ${escapeHtml(a.Motivation)}</div>` : ""}
+          ${a.Experience ? `<div style="margin-top:4px; font-size:0.82rem; color:#D1D5DB;"><strong>Experience:</strong> ${escapeHtml(a.Experience)}</div>` : ""}
+          <form onsubmit="saveApplicantZoomLink(event, '${escapeHtml(a.Code)}')" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center;">
+            <input class="input" id="zoom-${escapeHtml(a.Code)}" placeholder="Paste Zoom / Google Meet link..." value="${escapeHtml(a.ZoomLink || "")}" style="flex:1; min-width:180px; padding:6px 10px; font-size:0.8rem;" />
+            <button type="submit" class="btn btn-info btn-sm">Save Zoom Link</button>
+          </form>
+        </div>`).join("");
+    }
+
+    function saveApplicantZoomLink(e, code) {
+      e.preventDefault(); if (!isStaff()) return;
+      const app = (state.applicants || []).find(a => a.Code === code); if (!app) return;
+      app.ZoomLink = document.getElementById("zoom-" + code).value.trim(); saveState();
+      if (FIREBASE_DB_URL) fetch(fbPath("applicants/" + code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(app) }).catch(() => {});
+      toast("Zoom link saved!");
+    }
+
+    function updateApplicantStatus(code, newStatus) {
+      if (!isStaff()) return;
+      const isCancelled = newStatus === "Cancelled";
+      const app = (state.applicants || []).find(a => a.Code === code);
+      if (app) { app.Status = newStatus; app.Suspended = isCancelled; }
+      const mem = (state.members || []).find(m => m.Code === code);
+      if (mem) { mem.Status = newStatus; mem.Suspended = isCancelled; }
+      saveState();
+      if (FIREBASE_DB_URL) {
+        const patchBody = app ? { ...app, Status: newStatus, Suspended: isCancelled } : { Status: newStatus, Suspended: isCancelled };
+        fetch(fbPath("applicants/" + code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patchBody) }).catch(() => {});
+      }
+      if (app) syncToSheet("STATUS_UPDATE", { Email: app.Email, FullName: app.NameEN, Status: newStatus, AdminNote: "" });
+      toast(isCancelled ? "Application cancelled & account locked (data kept)." : "Status updated to: " + newStatus);
+    }
+
+    // =========================================================================
+    // [10] إدارة مواعيد الإنترفيو (INTERVIEW SLOTS MANAGER)
+    // =========================================================================
+    function getSlotBookedCount(slot) {
+      return (state.applicants || []).filter(a => a.InterviewDate === slot.date && a.InterviewTime === slot.time && a.Status !== "Cancelled" && a.Status !== "Rejected").length;
+    }
+
+    function renderApplyInterviewOptions() {
+      const sel = document.getElementById("inp-interview-slot"); if (!sel) return;
+      const slots = (state.interviewSlots || []).filter(s => getSlotBookedCount(s) < (Number(s.capacity) || 1));
+      if (!slots.length) { sel.innerHTML = `<option value="">No interview slots available yet</option>`; return; }
+      sel.innerHTML = `<option value="">— Select an interview slot —</option>` + slots.map(s => {
+        const left = Math.max(0, (Number(s.capacity) || 1) - getSlotBookedCount(s));
+        return `<option value="${escapeHtml(s.date)}|${escapeHtml(s.time)}">${escapeHtml(s.date)} at ${escapeHtml(s.time)}${s.note ? " — " + escapeHtml(s.note) : ""} (${left} left)</option>`;
+      }).join("");
+    }
+
+    function renderInterviewSlotsAdmin() {
+      const box = document.getElementById("admin-interview-slots-list"); if (!box) return;
+      const slots = state.interviewSlots || [];
+      if (!slots.length) { box.innerHTML = `<p class="text-muted" style="font-size:0.82rem;">No interview slots added yet.</p>`; return; }
+      box.innerHTML = slots.map(s => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); font-size:0.85rem;">
+          <div><strong>${escapeHtml(s.date)}</strong> · <span style="color:var(--emerald);">${escapeHtml(s.time)}</span>${s.note ? `<span class="text-muted"> — ${escapeHtml(s.note)}</span>` : ""} <span class="badge" style="margin-inline-start:6px;">${getSlotBookedCount(s)} / ${Number(s.capacity) || 1} booked</span></div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteInterviewSlot('${escapeHtml(s.id)}')">Remove</button>
+        </div>`).join("");
+    }
+
+    function handleAddInterviewSlot(e) {
+      e.preventDefault(); if (!isStaff()) return;
+      const id = "IV-" + Date.now();
+      const slot = { id, date: document.getElementById("iv-date").value, time: document.getElementById("iv-time").value, note: document.getElementById("iv-note").value.trim(), capacity: Math.max(1, Number(document.getElementById("iv-cap").value) || 1), booked: 0 };
+      if (!state.interviewSlots) state.interviewSlots = [];
+      state.interviewSlots.push(slot); saveState();
+      if (FIREBASE_DB_URL) fetch(fbPath("interviewSlots/" + id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(slot) }).catch(() => {});
+      syncToSheet("NEW_INTERVIEW_SLOT", slot);
+      e.target.reset(); document.getElementById("iv-cap").value = "1";
+      renderInterviewSlotsAdmin(); renderApplyInterviewOptions(); toast("Interview slot added!");
+    }
+
+    function deleteInterviewSlot(id) {
+      if (!isStaff()) return;
+      state.interviewSlots = (state.interviewSlots || []).filter(s => s.id !== id); saveState();
+      if (FIREBASE_DB_URL) fetch(fbPath("interviewSlots/" + id), { method: "DELETE" }).catch(() => {});
+      renderInterviewSlotsAdmin(); renderApplyInterviewOptions(); toast("Interview slot removed.");
+    }
+
+    // =========================================================================
+    // [11] لوحة تحكم الأدمن وتشغيل المنصة (ADMIN PANEL & INIT)
+    // =========================================================================
     function toggleAddMemberForm() {
       if (!hasPerm("canAdd")) return toast("ليس لديك صلاحية إضافة أعضاء.");
       document.getElementById("add-member-card").classList.toggle("hidden");
     }
+
     function handleAdminAddMember(e) {
       e.preventDefault(); if (!hasPerm("canAdd")) return;
       const code = document.getElementById("am-code").value.trim();
       const email = document.getElementById("am-email").value.trim().toLowerCase();
-      if (state.members.some(x => x.Code === code || x.Email.toLowerCase() === email)) {
-        return toast("الكود أو الإيميل مستخدم بالفعل!");
-      }
+      if (state.members.some(x => x.Code === code || x.Email.toLowerCase() === email)) return toast("الكود أو الإيميل مستخدم بالفعل!");
       const m = {
-        Code: code,
-        NameEN: document.getElementById("am-name-en").value.trim(),
-        NameAR: document.getElementById("am-name-ar").value.trim(),
-        Email: email,
-        Phone: document.getElementById("am-phone").value.trim(),
-        Track: document.getElementById("am-track").value.trim() || "Member",
-        Role: "MEMBER", Permissions: { ...DEFAULT_PERMS },
-        NationalID: document.getElementById("am-nid").value.trim(),
-        UniCode: document.getElementById("am-ucode").value.trim(),
+        Code: code, NameEN: document.getElementById("am-name-en").value.trim(), NameAR: document.getElementById("am-name-ar").value.trim(),
+        Email: email, Phone: document.getElementById("am-phone").value.trim(), Track: document.getElementById("am-track").value.trim() || "Member",
+        Role: "MEMBER", Permissions: { ...DEFAULT_PERMS }, NationalID: document.getElementById("am-nid").value.trim(), UniCode: document.getElementById("am-ucode").value.trim(),
         Status: "Active", Suspended: false, Password: document.getElementById("am-password").value.trim(), Avatar: ""
       };
-      state.members.push(m); saveState(); e.target.reset(); toggleAddMemberForm(); renderAdminPanel(); toast("Member added!");
+      state.members.push(m); saveState(); syncToSheet("NEW_MEMBER", m);
+      e.target.reset(); toggleAddMemberForm(); renderAdminPanel(); toast("Member added!");
     }
+
     function adminChangePassword(code) {
       if (!hasPerm("canPassword")) return toast("ليس لديك صلاحية تعديل الباسورد.");
       const m = state.members.find(x => x.Code === code); if (!m) return;
@@ -1233,18 +1850,20 @@
       if (!np || np.trim().length < 6) return;
       m.Password = np.trim(); saveState(); toast("تم تعديل الباسورد بنجاح");
     }
+
     function adminToggleSuspend(code) {
       if (!hasPerm("canSuspend")) return toast("ليس لديك صلاحية إيقاف الحسابات.");
       const m = state.members.find(x => x.Code === code); if (!m || m.Role === "ADMIN") return;
       m.Suspended = !m.Suspended; saveState(); renderAdminPanel();
       toast(m.Suspended ? "تم إيقاف الحساب مؤقتاً" : "تم إعادة تفعيل الحساب");
     }
+
     function adminDeleteAccount(code) {
       if (!hasPerm("canDelete")) return toast("ليس لديك صلاحية مسح الحسابات.");
       const m = state.members.find(x => x.Code === code); if (!m || m.Role === "ADMIN") return;
-      if (!confirm("هل أنت متأكد من مسح حساب " + m.NameEN + "؟")) return;
       state.members = state.members.filter(x => x.Code !== code); saveState(); renderAdminPanel(); toast("تم مسح الحساب");
     }
+
     function openPermModal(code) {
       if (!currentUser || currentUser.Role !== "ADMIN") return;
       const m = state.members.find(x => x.Code === code); if (!m || m.Role === "ADMIN") return;
@@ -1258,31 +1877,33 @@
       document.getElementById("perm-delete").checked = !!p.canDelete;
       togglePermChecks(); document.getElementById("perm-modal").classList.remove("hidden");
     }
+
     function togglePermChecks() {
       const en = document.getElementById("perm-is-coleader").checked;
       document.getElementById("perm-details-wrap").style.opacity = en ? "1" : "0.4";
       ["perm-add", "perm-password", "perm-suspend", "perm-delete"].forEach(id => document.getElementById(id).disabled = !en);
     }
+
     function closePermModal() { editingPermCode = null; document.getElementById("perm-modal").classList.add("hidden"); }
+
     function savePermissions() {
       const m = state.members.find(x => x.Code === editingPermCode); if (!m) return;
       const isCo = document.getElementById("perm-is-coleader").checked;
       m.Role = isCo ? "CO_LEADER" : "MEMBER";
-      m.Permissions = isCo ? {
-        canAdd: document.getElementById("perm-add").checked,
-        canPassword: document.getElementById("perm-password").checked,
-        canSuspend: document.getElementById("perm-suspend").checked,
-        canDelete: document.getElementById("perm-delete").checked
-      } : { ...DEFAULT_PERMS };
+      m.Permissions = isCo ? { canAdd: document.getElementById("perm-add").checked, canPassword: document.getElementById("perm-password").checked, canSuspend: document.getElementById("perm-suspend").checked, canDelete: document.getElementById("perm-delete").checked } : { ...DEFAULT_PERMS };
       saveState(); closePermModal(); renderAdminPanel(); toast("Permissions updated!");
     }
+
     function renderAdminPanel() {
       const isAdmin = currentUser && currentUser.Role === "ADMIN";
       document.getElementById("panel-title").textContent = isAdmin ? "Admin Panel — Team & Permissions" : "Co-Leader Control Panel";
       document.getElementById("btn-open-add-member").classList.toggle("hidden", !hasPerm("canAdd"));
+      renderInterviewSlotsAdmin();
+      renderApplicantsAdmin();
       document.getElementById("admin-members-tbody").innerHTML = state.members.map(m => {
         const isTA = m.Role === "ADMIN";
         const rb = isTA ? `<span class="badge">ADMIN</span>` : m.Role === "CO_LEADER" ? `<span class="badge badge-info">Co-Leader</span>` : `<span class="text-muted">Member</span>`;
+        const autoAge = calcAgeFromNationalID(m.NationalID);
         const btns = [];
         if (isAdmin && !isTA) btns.push(`<button class="btn btn-info btn-sm" onclick="openPermModal('${m.Code}')">Permissions</button>`);
         if (hasPerm("canPassword") && (!isTA || isAdmin)) btns.push(`<button class="btn btn-ghost btn-sm" onclick="adminChangePassword('${m.Code}')">Password</button>`);
@@ -1290,11 +1911,11 @@
         if (hasPerm("canDelete") && !isTA) btns.push(`<button class="btn btn-danger btn-sm" onclick="adminDeleteAccount('${m.Code}')">Delete</button>`);
         return `<tr>
           <td><strong>${m.Code}</strong></td>
-          <td><strong>${m.NameEN}</strong><div class="text-muted" style="font-size:0.78rem;">${m.NameAR || ""}</div></td>
-          <td>${m.Email}<div class="text-muted" style="font-size:0.78rem;">${m.Phone || "—"}</div></td>
-          <td>${rb}<div class="text-muted" style="font-size:0.76rem;">${m.Track || "—"}</div></td>
-          <td style="font-size:0.76rem;">ID: ${m.NationalID || "—"}<div class="text-muted">Uni: ${m.UniCode || "—"}</div></td>
-          <td><span class="badge ${m.Suspended ? "badge-danger" : ""}">${m.Suspended ? "Paused" : m.Status}</span></td>
+          <td><div style="display:flex; align-items:center; gap:8px;">${renderAvatarSmall(m.NameEN, m.Email)}<div><strong>${escapeHtml(m.NameEN)}</strong><div class="text-muted" style="font-size:0.78rem;">${escapeHtml(m.NameAR || "")}</div></div></div></td>
+          <td>${escapeHtml(m.Email)}<div class="text-muted" style="font-size:0.78rem;">${escapeHtml(m.Phone || "—")}</div></td>
+          <td>${rb}<div class="text-muted" style="font-size:0.76rem;">${escapeHtml(m.Track || "—")}</div></td>
+          <td style="font-size:0.76rem;">ID: ${escapeHtml(m.NationalID || "—")}${autoAge !== null ? `<div style="color:var(--emerald);">Age: ${autoAge} yrs</div>` : ""}<div class="text-muted">Uni: ${escapeHtml(m.UniCode || "—")}</div></td>
+          <td><span class="badge ${m.Suspended ? "badge-danger" : ""}">${m.Suspended ? "Paused" : escapeHtml(m.Status)}</span></td>
           <td><div style="display:flex; gap:4px; flex-wrap:wrap;">${btns.join("") || "—"}</div></td>
         </tr>`;
       }).join("");
@@ -1302,6 +1923,11 @@
 
     renderGallery();
     restoreSession();
+    if (!currentUser) {
+      const lastView = localStorage.getItem("mechatech_last_public_view");
+      if (lastView === "apply" || lastView === "signin") navigate(lastView);
+    }
+    syncPublicSlots();
     updatePresence();
     updateChatBadges();
   </script>
