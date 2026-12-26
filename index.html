@@ -210,25 +210,60 @@
       background: var(--surface-2); border: 1px solid transparent; color: var(--text-muted); font-weight: 600; font-size: 0.84rem;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .room-btn.active { border-color: var(--emerald-border); color: var(--emerald); background: var(--emerald-soft); }
-    .chat-box { display: flex; flex-direction: column; background: #0A0D0C; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-    .chat-messages { flex: 1; padding: 16px; overflow-y: auto; max-height: 380px; min-height: 300px; display: flex; flex-direction: column; gap: 10px; }
-    .chat-empty { margin: auto; text-align: center; color: var(--text-dim); padding: 36px 16px; }
-    .msg { max-width: 82%; padding: 9px 13px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
-    .msg.mine { align-self: flex-end; background: var(--emerald-dark); border-color: var(--emerald-border); }
-    .msg-meta { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .msg-ticks { font-size: 0.76rem; font-weight: 800; letter-spacing: -2px; color: var(--text-muted); margin-inline-start: 6px; }
-    .msg-ticks.seen { color: #34D399; }
+    .room-btn:hover { color: var(--text); border-color: var(--border); }
+    .room-btn.active { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
     .unread-badge {
       display: inline-flex; align-items: center; justify-content: center;
       min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px;
       background: var(--emerald); color: #05110C; font-size: 0.7rem; font-weight: 800;
-      margin-inline-start: 4px;
     }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); display: inline-block; flex-shrink: 0; }
-    .status-dot.online { background: var(--emerald); box-shadow: 0 0 6px rgba(16, 185, 129, 0.7); }
-    .chat-compose { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--surface); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #6B7280; display: inline-block; flex-shrink: 0; }
+    .status-dot.online { background: var(--emerald); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); }
 
+    .chat-box {
+      display: flex; flex-direction: column; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; height: 540px;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      background: #0B0F0D;
+    }
+    .chat-empty { color: var(--text-dim); font-size: 0.88rem; text-align: center; margin: auto; }
+    .msg {
+      max-width: 78%; padding: 10px 14px; border-radius: 14px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      align-self: flex-start; font-size: 0.9rem; word-break: break-word;
+    }
+    .msg.mine {
+      align-self: flex-end; background: var(--emerald-dark);
+      border-color: var(--emerald-border); color: #ECFDF5;
+    }
+    .msg-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      font-size: 0.74rem; color: var(--text-muted); margin-bottom: 5px;
+    }
+    .msg.mine .msg-meta { color: #A7F3D0; }
+    .msg-ticks { font-size: 0.72rem; letter-spacing: -2px; margin-inline-start: 4px; color: var(--text-dim); }
+    .msg-ticks.seen { color: #38BDF8; }
+    .chat-compose { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--surface); align-items: center; position: relative; flex-wrap: wrap; }
+    .msg-actions { display: flex; gap: 6px; margin-top: 5px; opacity: 0.72; font-size: 0.72rem; }
+    .msg-actions button { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+    .msg-actions button:hover { background: rgba(255,255,255,0.08); color: var(--emerald); }
+    .reply-quote { border-inline-start: 3px solid var(--emerald); background: rgba(16,185,129,0.08); padding: 5px 9px; border-radius: 6px; margin-bottom: 6px; font-size: 0.78rem; color: var(--text-muted); }
+    .chat-picker {
+      position: absolute; bottom: 62px; inset-inline-start: 10px; z-index: 40;
+      width: 300px; max-width: calc(100% - 20px); background: var(--surface);
+      border: 1px solid var(--emerald-border); border-radius: 14px; padding: 10px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+    }
+    .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; max-height: 150px; overflow-y: auto; }
+    .emoji-grid button { background: transparent; border: none; font-size: 1.25rem; cursor: pointer; padding: 4px; border-radius: 6px; }
+    .emoji-grid button:hover { background: var(--surface-2); }
+    .sticker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .sticker-btn { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; cursor: pointer; color: var(--text); font-size: 0.78rem; font-weight: 700; text-align: center; }
+    .sticker-btn:hover { border-color: var(--emerald); background: var(--emerald-soft); }
+    .msg-sticker-img { max-width: 150px; max-height: 150px; border-radius: 12px; display: block; margin-top: 4px; }
+    .rec-active { background: var(--danger) !important; color: #fff !important; border-color: var(--danger) !important; }
     /* Profile Avatar */
     .profile-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 22px; }
     .avatar-circle {
@@ -631,8 +666,26 @@
           <div class="chat-box">
             <div style="padding:12px 16px; border-bottom:1px solid var(--border); background:var(--surface); font-weight:700; display:flex; align-items:center; justify-content:space-between;" id="chat-room-title"># General</div>
             <div class="chat-messages" id="chat-messages"></div>
+            <div id="chat-reply-bar" class="hidden" style="padding:7px 12px; background:var(--surface-2); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.8rem;">
+              <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                <span style="color:var(--emerald); font-weight:700;">Replying to:</span> <span id="chat-reply-text" class="text-muted"></span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="cancelReply()" style="padding:2px 8px;">✕</button>
+            </div>
             <form class="chat-compose" onsubmit="sendChatMessage(event)">
-              <input class="input" id="chat-input" placeholder="Write a message..." required />
+              <div id="chat-picker" class="chat-picker hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <strong style="font-size:0.78rem; color:var(--emerald);">Emojis &amp; Stickers</strong>
+                  <button type="button" onclick="toggleChatPicker()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">✕</button>
+                </div>
+                <div class="emoji-grid" id="chat-emoji-grid"></div>
+                <div style="font-size:0.72rem; color:var(--text-dim); margin-top:8px;">Quick Stickers</div>
+                <div class="sticker-grid" id="chat-sticker-grid"></div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleChatPicker()" title="Emojis &amp; Stickers" style="padding:8px 10px;">😀</button>
+              <label class="btn btn-ghost btn-sm" title="Upload Sticker Image or Audio Sticker" style="padding:8px 10px; cursor:pointer; margin:0;">📎<input type="file" accept="image/*,audio/*" hidden onchange="handleChatMediaUpload(event)" /></label>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-voice-rec" onclick="toggleVoiceRecord()" title="Record Voice Note" style="padding:8px 10px;">🎤</button>
+              <input class="input" id="chat-input" placeholder="Write a message..." style="flex:1; min-width:140px;" />
               <button type="submit" class="btn btn-primary btn-sm">Send</button>
             </form>
           </div>
@@ -747,14 +800,14 @@
       <div id="perm-details-wrap">
         <p class="text-muted" style="font-size:0.8rem; margin:12px 0 8px;">Choose what this Co-Leader is allowed to do:</p>
         <div class="perm-row"><label for="perm-add">Add new team members</label><input type="checkbox" id="perm-add" /></div>
-        <div class="perm-row"><label for="perm-password">Change member passwords</label><input type="checkbox" id="perm-password" /></div>
-        <div class="perm-row"><label for="perm-suspend">Pause / Unpause accounts</label><input type="checkbox" id="perm-suspend" /></div>
-        <div class="perm-row"><label for="perm-delete">Delete accounts</label><input type="checkbox" id="perm-delete" /></div>
-      </div>
-
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
-        <button class="btn btn-ghost btn-sm" onclick="closePermModal()">Cancel</button>
-        <button class="btn btn-primary btn-sm" onclick="savePermissions()">Save Permissions</button>
+  <!-- FORWARD MESSAGE MODAL -->
+  <div class="modal-backdrop hidden" id="forward-modal">
+    <div class="modal-card" style="max-width:420px;">
+      <h3 style="color:var(--emerald); margin-bottom:6px;">Forward Message</h3>
+      <p class="text-muted" id="forward-preview" style="font-size:0.82rem; margin-bottom:14px; padding:8px; border-radius:8px; background:var(--surface-2);"></p>
+      <div id="forward-targets" style="display:flex; flex-direction:column; gap:6px; max-height:280px; overflow-y:auto;"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeForwardModal()">Cancel</button>
       </div>
     </div>
   </div>
@@ -1651,26 +1704,223 @@
       const msgs = state.chats[activeChatKey] || [];
       const box = document.getElementById("chat-messages");
       if (!msgs.length) { box.innerHTML = `<div class="chat-empty">No messages here yet. Start the conversation!</div>`; return; }
-      box.innerHTML = msgs.map(m => `
+      box.innerHTML = msgs.map((m, idx) => {
+        const replyHtml = m.replyTo
+          ? `<div class="reply-quote"><strong>${escapeHtml(m.replyTo.name)}</strong>: ${escapeHtml(m.replyTo.text)}</div>`
+          : "";
+        let bodyHtml = "";
+        if (m.type === "sticker_img" && m.media) {
+          bodyHtml = `<img src="${m.media}" class="msg-sticker-img" alt="sticker" />`;
+        } else if (m.type === "audio" && m.media) {
+          bodyHtml = `<audio controls src="${m.media}" style="max-width:230px; height:36px; margin-top:4px;"></audio>`;
+        } else if (m.type === "sticker_badge") {
+          bodyHtml = `<div style="display:inline-block; padding:10px 14px; border-radius:12px; background:rgba(16,185,129,0.16); border:1px solid var(--emerald-border); font-weight:800; font-size:1.05rem;">${escapeHtml(m.text)}</div>`;
+        } else {
+          bodyHtml = `<div>${escapeHtml(m.text)}</div>`;
+        }
+        const fwdLabel = m.forwarded ? `<div style="font-size:0.68rem; color:var(--text-dim); margin-bottom:2px;">↪ Forwarded</div>` : "";
+        return `
         <div class="msg ${m.email === currentUser.Email ? "mine" : ""}">
+          ${fwdLabel}
           <div class="msg-meta"><span style="display:inline-flex; align-items:center; gap:6px;">${renderAvatarSmall(m.name, m.email)} <strong>${escapeHtml(m.name)}</strong></span><span>${m.time} ${getMessageTicks(m, activeChatKey)}</span></div>
-          <div>${escapeHtml(m.text)}</div>
-        </div>`).join("");
+          ${replyHtml}
+          ${bodyHtml}
+          <div class="msg-actions">
+            <button type="button" onclick="startReply(${idx})">↩ Reply</button>
+            <button type="button" onclick="openForwardModal(${idx})">↪ Forward</button>
+          </div>
+        </div>`;
+      }).join("");
       box.scrollTop = box.scrollHeight;
       updateChatBadges();
+    }
+
+    let replyDraft = null;
+    let forwardingMsg = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    const CHAT_EMOJIS = ["😀","😂","😍","🔥","👍","👏","🤖","⚙️","💡","🚀","✅","❤️","🎉","😎","🤔","🙏","💯","⭐","⚡","🛠️","💻","🔧","📌","📣"];
+    const CHAT_STICKERS = ["🤖 MECHA!", "🔥 LEGEND!", "🚀 LAUNCH!", "✅ DONE!", "💡 IDEA!", "⚙️ BUILD!"];
+
+    function initChatPickers() {
+      const eg = document.getElementById("chat-emoji-grid");
+      const sg = document.getElementById("chat-sticker-grid");
+      if (eg && !eg.dataset.ready) {
+        eg.dataset.ready = "1";
+        eg.innerHTML = CHAT_EMOJIS.map(em => `<button type="button" onclick="insertEmoji('${em}')">${em}</button>`).join("");
+      }
+      if (sg && !sg.dataset.ready) {
+        sg.dataset.ready = "1";
+        sg.innerHTML = CHAT_STICKERS.map(st => `<button type="button" class="sticker-btn" onclick="sendStickerBadge('${st}')">${st}</button>`).join("");
+      }
+    }
+
+    function toggleChatPicker() {
+      initChatPickers();
+      document.getElementById("chat-picker").classList.toggle("hidden");
+    }
+
+    function insertEmoji(em) {
+      const inp = document.getElementById("chat-input");
+      inp.value += em;
+      inp.focus();
+    }
+
+    function startReply(idx) {
+      const msgs = state.chats[activeChatKey] || [];
+      const m = msgs[idx];
+      if (!m) return;
+      replyDraft = { name: m.name, text: m.text || (m.type === "audio" ? "🎤 Voice note" : "🖼️ Sticker") };
+      document.getElementById("chat-reply-text").textContent = replyDraft.name + ": " + replyDraft.text;
+      document.getElementById("chat-reply-bar").classList.remove("hidden");
+      document.getElementById("chat-input").focus();
+    }
+
+    function cancelReply() {
+      replyDraft = null;
+      document.getElementById("chat-reply-bar").classList.add("hidden");
+    }
+
+    function pushChatObject(targetKey, msg) {
+      if (!state.chats[targetKey]) state.chats[targetKey] = [];
+      state.chats[targetKey].push(msg);
+      saveState();
+      if (FIREBASE_DB_URL) {
+        fetch(fbPath("chats/" + fbChatKey(targetKey)), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(msg)
+        }).catch(() => {});
+      }
+      if (msg.text) syncToSheet("CHAT_MESSAGE", { channel: targetKey, name: msg.name, email: msg.email, text: msg.text });
+    }
+
+    function sendStickerBadge(label) {
+      const msg = {
+        _key: activeChatKey, name: currentUser.NameEN, email: currentUser.Email,
+        type: "sticker_badge", text: label, replyTo: replyDraft || null,
+        ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      pushChatObject(activeChatKey, msg);
+      cancelReply();
+      document.getElementById("chat-picker").classList.add("hidden");
+      renderChat();
+    }
+
+    function handleChatMediaUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.type.startsWith("image/")) {
+        compressImageFile(file, 320, function(dataUrl) {
+          pushChatObject(activeChatKey, {
+            _key: activeChatKey, name: currentUser.NameEN, email: currentUser.Email,
+            type: "sticker_img", text: "🖼️ Sticker", media: dataUrl, replyTo: replyDraft || null,
+            ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+          cancelReply(); renderChat(); toast("Sticker sent!");
+        });
+      } else if (file.type.startsWith("audio/")) {
+        if (file.size > 700000) { toast("Audio file is too large (max ~700KB)."); return; }
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          pushChatObject(activeChatKey, {
+            _key: activeChatKey, name: currentUser.NameEN, email: currentUser.Email,
+            type: "audio", text: "🔊 Audio Sticker", media: ev.target.result, replyTo: replyDraft || null,
+            ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+          cancelReply(); renderChat(); toast("Audio sticker sent!");
+        };
+        reader.readAsDataURL(file);
+      }
+      e.target.value = "";
+    }
+
+    async function toggleVoiceRecord() {
+      const btn = document.getElementById("btn-voice-rec");
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        btn.classList.remove("rec-active");
+        btn.textContent = "🎤";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(recordedChunks, { type: "audio/webm" });
+          const reader = new FileReader();
+          reader.onload = ev => {
+            pushChatObject(activeChatKey, {
+              _key: activeChatKey, name: currentUser.NameEN, email: currentUser.Email,
+              type: "audio", text: "🎤 Voice note", media: ev.target.result, replyTo: replyDraft || null,
+              ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            });
+            cancelReply(); renderChat(); toast("Voice note sent!");
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        btn.classList.add("rec-active");
+        btn.textContent = "⏹";
+        toast("Recording... tap stop when done.");
+      } catch (err) {
+        toast("Microphone permission denied or unavailable.");
+      }
+    }
+
+    function openForwardModal(idx) {
+      const msgs = state.chats[activeChatKey] || [];
+      const m = msgs[idx];
+      if (!m) return;
+      forwardingMsg = m;
+      document.getElementById("forward-preview").textContent = m.text || (m.type === "audio" ? "🎤 Voice note" : "🖼️ Sticker");
+      const targets = [];
+      getAllowedRooms().forEach(r => targets.push({ key: "room:" + r, label: "# " + r }));
+      state.members.filter(x => x.Email.toLowerCase() !== currentUser.Email.toLowerCase() && !x.Suspended && (x.Role === "ADMIN" || x.Role === "CO_LEADER" || !x.Status || x.Status === "Active" || x.Status === "Accepted")).forEach(x => {
+        targets.push({ key: dmKey(currentUser.Email, x.Email), label: "DM: " + x.NameEN });
+      });
+      document.getElementById("forward-targets").innerHTML = targets.map(t =>
+        `<button type="button" class="room-btn" onclick="confirmForward('${escapeHtml(t.key)}')"><span>${escapeHtml(t.label)}</span></button>`
+      ).join("");
+      document.getElementById("forward-modal").classList.remove("hidden");
+    }
+
+    function closeForwardModal() {
+      forwardingMsg = null;
+      document.getElementById("forward-modal").classList.add("hidden");
+    }
+
+    function confirmForward(targetKey) {
+      if (!forwardingMsg) return;
+      pushChatObject(targetKey, {
+        _key: targetKey, name: currentUser.NameEN, email: currentUser.Email,
+        type: forwardingMsg.type || "text",
+        text: forwardingMsg.text || "",
+        media: forwardingMsg.media || null,
+        forwarded: true,
+        ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      closeForwardModal();
+      toast("Message forwarded!");
     }
 
     function sendChatMessage(e) {
       e.preventDefault();
       const input = document.getElementById("chat-input"); const text = input.value.trim(); if (!text) return;
-      const msg = { _key: activeChatKey, name: currentUser.NameEN, email: currentUser.Email, text: text, ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
-      if (!state.chats[activeChatKey]) state.chats[activeChatKey] = [];
-      state.chats[activeChatKey].push(msg); saveState();
-      if (FIREBASE_DB_URL) {
-        fetch(fbPath("chats/" + fbChatKey(activeChatKey)), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(msg) }).catch(() => {});
-      }
-      syncToSheet("CHAT_MESSAGE", { channel: activeChatKey, name: msg.name, email: msg.email, text: msg.text });
-      input.value = ""; renderChat();
+      const msg = {
+        _key: activeChatKey, name: currentUser.NameEN, email: currentUser.Email,
+        type: "text", text: text, replyTo: replyDraft || null,
+        ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      pushChatObject(activeChatKey, msg);
+      input.value = "";
+      cancelReply();
+      document.getElementById("chat-picker").classList.add("hidden");
+      renderChat();
     }
 
     // =========================================================================
