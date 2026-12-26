@@ -800,6 +800,30 @@
       <div id="perm-details-wrap">
         <p class="text-muted" style="font-size:0.8rem; margin:12px 0 8px;">Choose what this Co-Leader is allowed to do:</p>
         <div class="perm-row"><label for="perm-add">Add new team members</label><input type="checkbox" id="perm-add" /></div>
+        <div class="perm-row"><label for="perm-pass">Change member passwords</label><input type="checkbox" id="perm-pass" /></div>
+        <div class="perm-row"><label for="perm-susp">Pause / Unpause accounts</label><input type="checkbox" id="perm-susp" /></div>
+        <div class="perm-row"><label for="perm-del">Delete member accounts</label><input type="checkbox" id="perm-del" /></div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closePermModal()">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="savePermissions()">Save Permissions</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDIA CONFIRM PREVIEW MODAL (LIKE WHATSAPP) -->
+  <div class="modal-backdrop hidden" id="media-preview-modal">
+    <div class="modal-card" style="max-width:420px; text-align:center;">
+      <h3 style="color:var(--emerald); margin-bottom:10px;">Confirm Before Sending</h3>
+      <div id="media-preview-body" style="padding:12px; border-radius:12px; background:#0A0D0C; border:1px solid var(--border); margin-bottom:14px;"></div>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="cancelPendingMedia()">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="confirmSendPendingMedia()">Send Now</button>
+      </div>
+    </div>
+  </div>
+
   <!-- FORWARD MESSAGE MODAL -->
   <div class="modal-backdrop hidden" id="forward-modal">
     <div class="modal-card" style="max-width:420px;">
@@ -1108,6 +1132,21 @@
             const list = Array.isArray(val) ? val : Object.values(val);
             const origKey = list[0] && list[0]._key ? list[0]._key : safeK;
             merged[origKey] = list;
+          });
+          // حافظ على أي رسالة جديدة اتبعتت محلياً لسه بتترفع لـ Firebase عشان ماتختفيش أبداً
+          const now = Date.now();
+          Object.keys(state.chats || {}).forEach(k => {
+            const localList = state.chats[k] || [];
+            const remoteList = merged[k] || [];
+            localList.forEach(lm => {
+              const isRecent = lm && (now - (lm.ts || 0) < 20000);
+              const existsInRemote = remoteList.some(rm => rm && rm.ts === lm.ts && rm.email === lm.email);
+              if (isRecent && !existsInRemote) remoteList.push(lm);
+            });
+            if (remoteList.length) {
+              remoteList.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+              merged[k] = remoteList;
+            }
           });
           state.chats = merged;
         }
@@ -1739,6 +1778,40 @@
     let forwardingMsg = null;
     let mediaRecorder = null;
     let recordedChunks = [];
+    let pendingMediaDraft = null;
+
+    function openMediaPreview(draft) {
+      pendingMediaDraft = draft;
+      const body = document.getElementById("media-preview-body");
+      if (draft.type === "sticker_img") {
+        body.innerHTML = `<img src="${draft.media}" alt="Preview" style="max-width:100%; max-height:260px; border-radius:10px; display:block; margin:0 auto;" />`;
+      } else if (draft.type === "audio") {
+        body.innerHTML = `<div style="margin-bottom:6px; font-size:0.84rem; color:var(--text-muted);">🔊 Audio Sticker Preview</div><audio controls src="${draft.media}" style="width:100%;"></audio>`;
+      }
+      document.getElementById("media-preview-modal").classList.remove("hidden");
+    }
+
+    function cancelPendingMedia() {
+      pendingMediaDraft = null;
+      document.getElementById("media-preview-modal").classList.add("hidden");
+    }
+
+    function confirmSendPendingMedia() {
+      if (!pendingMediaDraft) return;
+      pushChatObject(activeChatKey, {
+        _key: activeChatKey, name: currentUser.NameEN, email: currentUser.Email,
+        type: pendingMediaDraft.type,
+        text: pendingMediaDraft.text,
+        media: pendingMediaDraft.media,
+        replyTo: replyDraft || null,
+        ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      pendingMediaDraft = null;
+      document.getElementById("media-preview-modal").classList.add("hidden");
+      cancelReply();
+      renderChat();
+      toast("Sent!");
+    }
 
     const CHAT_EMOJIS = ["😀","😂","😍","🔥","👍","👏","🤖","⚙️","💡","🚀","✅","❤️","🎉","😎","🤔","🙏","💯","⭐","⚡","🛠️","💻","🔧","📌","📣"];
     const CHAT_STICKERS = ["🤖 MECHA!", "🔥 LEGEND!", "🚀 LAUNCH!", "✅ DONE!", "💡 IDEA!", "⚙️ BUILD!"];
@@ -1813,23 +1886,13 @@
       if (!file) return;
       if (file.type.startsWith("image/")) {
         compressImageFile(file, 320, function(dataUrl) {
-          pushChatObject(activeChatKey, {
-            _key: activeChatKey, name: currentUser.NameEN, email: currentUser.Email,
-            type: "sticker_img", text: "🖼️ Sticker", media: dataUrl, replyTo: replyDraft || null,
-            ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          });
-          cancelReply(); renderChat(); toast("Sticker sent!");
+          openMediaPreview({ type: "sticker_img", text: "🖼️ Sticker", media: dataUrl });
         });
       } else if (file.type.startsWith("audio/")) {
         if (file.size > 700000) { toast("Audio file is too large (max ~700KB)."); return; }
         const reader = new FileReader();
         reader.onload = function(ev) {
-          pushChatObject(activeChatKey, {
-            _key: activeChatKey, name: currentUser.NameEN, email: currentUser.Email,
-            type: "audio", text: "🔊 Audio Sticker", media: ev.target.result, replyTo: replyDraft || null,
-            ts: Date.now(), time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          });
-          cancelReply(); renderChat(); toast("Audio sticker sent!");
+          openMediaPreview({ type: "audio", text: "🔊 Audio Sticker", media: ev.target.result });
         };
         reader.readAsDataURL(file);
       }
