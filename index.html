@@ -664,7 +664,7 @@
           </div>
 
           <div class="chat-box">
-            <div style="padding:12px 16px; border-bottom:1px solid var(--border); background:var(--surface); font-weight:700; display:flex; align-items:center; justify-content:space-between;" id="chat-room-title"># General</div>
+            <div style="padding:12px 16px; border-bottom:1px solid var(--border); background:var(--surface); font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;" id="chat-room-title"># General</div>
             <div class="chat-messages" id="chat-messages"></div>
             <div id="chat-reply-bar" class="hidden" style="padding:7px 12px; background:var(--surface-2); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.8rem;">
               <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
@@ -812,7 +812,7 @@
     </div>
   </div>
 
-  <!-- MEDIA CONFIRM PREVIEW MODAL (LIKE WHATSAPP) -->
+  <!-- MEDIA CONFIRM PREVIEW MODAL -->
   <div class="modal-backdrop hidden" id="media-preview-modal">
     <div class="modal-card" style="max-width:420px; text-align:center;">
       <h3 style="color:var(--emerald); margin-bottom:10px;">Confirm Before Sending</h3>
@@ -1051,9 +1051,7 @@
           if (!parsed.members || !parsed.members.length) {
             parsed.members = SEED_MEMBERS;
           } else {
-            // إزالة يوسف 1007 إذا كان محفوظاً في الكاش القديم
             parsed.members = parsed.members.filter(m => String(m.Code) !== "1007");
-            // تحديث بيانات أعضاء التيم الأساسيين من SEED_MEMBERS (الأسماء + ExtraInfoCompleted)
             SEED_MEMBERS.forEach(seed => {
               const idx = parsed.members.findIndex(m => String(m.Code) === String(seed.Code));
               if (idx !== -1) {
@@ -1082,10 +1080,12 @@
           if (!parsed.readReceipts) parsed.readReceipts = {};
           if (!parsed.interviewSlots) parsed.interviewSlots = [];
           if (!parsed.applicants) parsed.applicants = [];
+          if (!parsed.frozenRooms) parsed.frozenRooms = {};
+          if (!parsed.frozenUsers) parsed.frozenUsers = {};
           return parsed;
         }
       } catch (e) {}
-      return { members: SEED_MEMBERS, tasks: [], submissions: [], chats: {}, readReceipts: {}, interviewSlots: [], applicants: [] };
+      return { members: SEED_MEMBERS, tasks: [], submissions: [], chats: {}, readReceipts: {}, interviewSlots: [], applicants: [], frozenRooms: {}, frozenUsers: {} };
     }
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
@@ -1117,6 +1117,11 @@
           fetch(fbPath("avatars")),
           fetch(fbPath("members"))
         ]);
+        try {
+          const [frRes, fuRes] = await Promise.all([fetch(fbPath("frozenRooms")), fetch(fbPath("frozenUsers"))]);
+          if (frRes && frRes.ok) state.frozenRooms = (await frRes.json()) || {};
+          if (fuRes && fuRes.ok) state.frozenUsers = (await fuRes.json()) || {};
+        } catch (e) {}
         if (membersRes && membersRes.ok) {
           const rawMems = (await membersRes.json()) || {};
           Object.entries(rawMems).forEach(([code, remote]) => {
@@ -1141,7 +1146,6 @@
             const origKey = list[0] && list[0]._key ? list[0]._key : safeK;
             merged[origKey] = list;
           });
-          // حافظ على أي رسالة جديدة اتبعتت محلياً لسه بتترفع لـ Firebase عشان ماتختفيش أبداً
           const now = Date.now();
           Object.keys(state.chats || {}).forEach(k => {
             const localList = state.chats[k] || [];
@@ -1170,7 +1174,6 @@
               mergedReads[realEmail][rk] = Math.max(mergedReads[realEmail][rk] || 0, remoteMap[rk] || 0);
             });
           });
-          // حافظ على أي readReceipts محلية لسه ما اتسحبتش من Firebase
           Object.keys(state.readReceipts || {}).forEach(em => {
             if (!mergedReads[em]) mergedReads[em] = { ...state.readReceipts[em] };
           });
@@ -1669,10 +1672,57 @@
     }
 
     function renderChatHeaderAndSidebarPresence() {
-      const delBtn = (currentUser && currentUser.Role === "ADMIN" && activeChatKey.startsWith("dm:"))
-        ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteChatThread('${escapeHtml(activeChatKey)}')">Delete Chat</button>`
+      const isAdmin = currentUser && currentUser.Role === "ADMIN";
+      const isRoom = activeChatKey.startsWith("room:");
+      const isRoomFrozen = !!(state.frozenRooms && state.frozenRooms[fbChatKey(activeChatKey)]);
+      const freezeBtn = (isAdmin && isRoom)
+        ? `<button type="button" class="btn ${isRoomFrozen ? "btn-primary" : "btn-warning"} btn-sm" onclick="adminToggleFreezeRoom('${escapeHtml(activeChatKey)}')">${isRoomFrozen ? "Unfreeze Group" : "Freeze Group"}</button>`
         : "";
-      document.getElementById("chat-room-title").innerHTML = `<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">${getChatDisplayTitle(activeChatKey)}</div>${delBtn}`;
+      const delBtn = isAdmin
+        ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteChatThread('${escapeHtml(activeChatKey)}')">${isRoom ? "Clear Room" : "Delete Chat"}</button>`
+        : "";
+      document.getElementById("chat-room-title").innerHTML = `<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">${getChatDisplayTitle(activeChatKey)}${isRoomFrozen ? ` <span class="badge badge-danger">FROZEN</span>` : ""}</div><div style="display:flex; gap:6px; flex-wrap:wrap;">${freezeBtn}${delBtn}</div>`;
+    }
+
+    function adminToggleFreezeRoom(key) {
+      if (!currentUser || currentUser.Role !== "ADMIN") return;
+      if (!state.frozenRooms) state.frozenRooms = {};
+      const fk = fbChatKey(key);
+      const next = !state.frozenRooms[fk];
+      if (next) state.frozenRooms[fk] = true; else delete state.frozenRooms[fk];
+      saveState();
+      if (FIREBASE_DB_URL) {
+        fetch(fbPath("frozenRooms/" + fk), { method: next ? "PUT" : "DELETE", headers: { "Content-Type": "application/json" }, body: next ? JSON.stringify(true) : undefined }).catch(() => {});
+      }
+      renderChat();
+      toast(next ? "Group frozen! Only Admin can send messages." : "Group unfrozen!");
+    }
+
+    function adminToggleFreezeUser(email) {
+      if (!currentUser || currentUser.Role !== "ADMIN") return;
+      if (!state.frozenUsers) state.frozenUsers = {};
+      const fk = fbEmailKey(email);
+      const next = !state.frozenUsers[fk];
+      if (next) state.frozenUsers[fk] = true; else delete state.frozenUsers[fk];
+      saveState();
+      if (FIREBASE_DB_URL) {
+        fetch(fbPath("frozenUsers/" + fk), { method: next ? "PUT" : "DELETE", headers: { "Content-Type": "application/json" }, body: next ? JSON.stringify(true) : undefined }).catch(() => {});
+      }
+      renderAdminPanel();
+      toast(next ? "User muted/frozen from chatting." : "User unfrozen! They can chat again.");
+    }
+
+    function isChatSendBlocked() {
+      if (!currentUser || currentUser.Role === "ADMIN") return false;
+      if (state.frozenUsers && state.frozenUsers[fbEmailKey(currentUser.Email)]) {
+        toast("تم إيقافك مؤقتاً من إرسال الرسائل بواسطة الأدمن.");
+        return true;
+      }
+      if (state.frozenRooms && state.frozenRooms[fbChatKey(activeChatKey)]) {
+        toast("هذا الجروب مجمّد مؤقتاً — الأدمن فقط يقدر يرسل.");
+        return true;
+      }
+      return false;
     }
 
     function adminDeleteChatThread(key) {
@@ -1682,9 +1732,9 @@
       if (FIREBASE_DB_URL) {
         fetch(fbPath("chats/" + fbChatKey(key)), { method: "DELETE" }).catch(() => {});
       }
-      activeChatKey = "room:General";
+      if (key.startsWith("dm:")) activeChatKey = "room:General";
       renderChat();
-      toast("Chat thread deleted permanently!");
+      toast("Chat cleared permanently!");
     }
 
     function getMessageTicks(msg, key) {
@@ -1773,7 +1823,10 @@
           : "";
         let bodyHtml = "";
         if (isDeletedVisible) {
-          bodyHtml = `<div class="text-muted" style="font-style:italic;">🚫 This message was deleted</div>`;
+          bodyHtml = `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div class="text-muted" style="font-style:italic;">🚫 This message was deleted</div>
+            <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 8px; font-size:0.7rem;" onclick="deleteMessageForMe(${idx})">🗑 Delete for me</button>
+          </div>`;
         } else if (m.type === "sticker_img" && m.media) {
           bodyHtml = `<img src="${m.media}" class="msg-sticker-img" alt="sticker" />`;
         } else if (m.type === "audio" && m.media) {
@@ -1861,23 +1914,6 @@
       });
     }
 
-    function deleteSingleMessage(idx) {
-      const msgs = state.chats[activeChatKey] || [];
-      const m = msgs[idx];
-      if (!m) return;
-      m.deletedBySender = true;
-      saveState();
-      if (FIREBASE_DB_URL) {
-        fetch(fbPath("chats/" + fbChatKey(activeChatKey)), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(msgs)
-        }).catch(() => {});
-      }
-      renderChat();
-      toast("Message deleted.");
-    }
-
     let replyDraft = null;
     let forwardingMsg = null;
     let mediaRecorder = null;
@@ -1960,6 +1996,7 @@
     }
 
     function pushChatObject(targetKey, msg) {
+      if (isChatSendBlocked()) return;
       if (!state.chats[targetKey]) state.chats[targetKey] = [];
       state.chats[targetKey].push(msg);
       saveState();
@@ -2085,6 +2122,7 @@
 
     function sendChatMessage(e) {
       e.preventDefault();
+      if (isChatSendBlocked()) return;
       const input = document.getElementById("chat-input"); const text = input.value.trim(); if (!text) return;
       const msg = {
         _key: activeChatKey, name: currentUser.NameEN, email: currentUser.Email,
@@ -2726,6 +2764,80 @@
       toast("Information updated & synced to everyone!");
     }
 
+    function openPermModal(code) {
+      if (!currentUser || currentUser.Role !== "ADMIN") return;
+      const m = state.members.find(x => x.Code === code);
+      if (!m) return;
+      editingPermCode = code;
+      document.getElementById("perm-modal-name").textContent = m.NameEN + " (" + m.Code + ")";
+      document.getElementById("perm-is-coleader").checked = m.Role === "CO_LEADER";
+      const p = m.Permissions || { ...DEFAULT_PERMS };
+      document.getElementById("perm-add").checked = !!p.canAdd;
+      document.getElementById("perm-pass").checked = !!p.canPassword;
+      document.getElementById("perm-susp").checked = !!p.canSuspend;
+      document.getElementById("perm-del").checked = !!p.canDelete;
+      togglePermChecks();
+      document.getElementById("perm-modal").classList.remove("hidden");
+    }
+
+    function closePermModal() {
+      editingPermCode = null;
+      document.getElementById("perm-modal").classList.add("hidden");
+    }
+
+    function togglePermChecks() {
+      const on = document.getElementById("perm-is-coleader").checked;
+      document.getElementById("perm-details-wrap").style.opacity = on ? "1" : "0.4";
+    }
+
+    function savePermissions() {
+      if (!currentUser || currentUser.Role !== "ADMIN" || !editingPermCode) return;
+      const m = state.members.find(x => x.Code === editingPermCode);
+      if (!m) return;
+      const isCo = document.getElementById("perm-is-coleader").checked;
+      m.Role = isCo ? "CO_LEADER" : "MEMBER";
+      m.Permissions = isCo ? {
+        canAdd: document.getElementById("perm-add").checked,
+        canPassword: document.getElementById("perm-pass").checked,
+        canSuspend: document.getElementById("perm-susp").checked,
+        canDelete: document.getElementById("perm-del").checked
+      } : { ...DEFAULT_PERMS };
+      saveState();
+      if (FIREBASE_DB_URL) {
+        fetch(fbPath("members/" + m.Code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(m) }).catch(() => {});
+      }
+      closePermModal();
+      renderAdminPanel();
+      toast("Permissions saved!");
+    }
+
+    function adminToggleSuspend(code) {
+      if (!hasPerm("canSuspend")) return toast("ليس لديك صلاحية إيقاف الحسابات.");
+      const m = state.members.find(x => x.Code === code);
+      if (!m || m.Role === "ADMIN") return;
+      m.Suspended = !m.Suspended;
+      m.Status = m.Suspended ? "Paused" : "Active";
+      saveState();
+      if (FIREBASE_DB_URL) {
+        fetch(fbPath("members/" + m.Code), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(m) }).catch(() => {});
+      }
+      renderAdminPanel();
+      toast(m.Suspended ? "Account paused." : "Account active again.");
+    }
+
+    function adminDeleteAccount(code) {
+      if (!hasPerm("canDelete")) return toast("ليس لديك صلاحية حذف الحسابات.");
+      const m = state.members.find(x => x.Code === code);
+      if (!m || m.Role === "ADMIN") return;
+      state.members = state.members.filter(x => x.Code !== code);
+      saveState();
+      if (FIREBASE_DB_URL) {
+        fetch(fbPath("members/" + code), { method: "DELETE" }).catch(() => {});
+      }
+      renderAdminPanel();
+      toast("Member account deleted.");
+    }
+
     function renderAdminPanel() {
       const isAdmin = currentUser && currentUser.Role === "ADMIN";
       document.getElementById("panel-title").textContent = isAdmin ? "Admin Panel — Team & Permissions" : "Co-Leader Control Panel";
@@ -2739,6 +2851,10 @@
         const btns = [];
         if (isAdmin) btns.push(`<button class="btn btn-ghost btn-sm" onclick="openEditPersonModal('${m.Code}')">Edit</button>`);
         if (isAdmin && !isTA) btns.push(`<button class="btn btn-info btn-sm" onclick="openPermModal('${m.Code}')">Permissions</button>`);
+        if (isAdmin && !isTA) {
+          const isMuted = !!(state.frozenUsers && state.frozenUsers[fbEmailKey(m.Email)]);
+          btns.push(`<button class="btn ${isMuted ? "btn-primary" : "btn-warning"} btn-sm" onclick="adminToggleFreezeUser('${escapeHtml(m.Email)}')">${isMuted ? "Unfreeze Chat" : "Freeze Chat"}</button>`);
+        }
         if (!isTA && !m.ExtraInfoCompleted) btns.push(`<button class="btn ${m.ExtraInfoRequired ? "btn-danger" : "btn-warning"} btn-sm" onclick="toggleRequireExtraInfo('${m.Code}')">${m.ExtraInfoRequired ? "Cancel Extra" : "Require Extra"}</button>`);
         if (hasPerm("canPassword") && (!isTA || isAdmin)) btns.push(`<button class="btn btn-ghost btn-sm" onclick="adminChangePassword('${m.Code}')">Password</button>`);
         if (hasPerm("canSuspend") && !isTA) btns.push(`<button class="btn btn-warning btn-sm" onclick="adminToggleSuspend('${m.Code}')">${m.Suspended ? "Unpause" : "Pause"}</button>`);
