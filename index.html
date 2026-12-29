@@ -1294,6 +1294,8 @@
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost btn-sm" id="btn-call-participants" onclick="toggleCallParticipantsDrawer()">👥 People (1)</button>
+          <button type="button" class="btn btn-warning btn-sm hidden" id="btn-call-unlock-audio" onclick="unlockRemoteAudio()">🔊 Enable Audio</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-call-reconnect" onclick="reconnectAllPeers()" title="Restart audio/video connection">🔄 Reconnect</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-view-video" onclick="setCallViewMode('video')">Videos</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-view-split" onclick="setCallViewMode('split')">Split</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-view-board" onclick="setCallViewMode('board')">Board</button>
@@ -1360,6 +1362,9 @@
     </div>
   </div>
 
+  <!-- Persistent remote audio container (keeps audio playing across re-renders, Whiteboard & Minimize) -->
+  <div id="call-remote-audio-bin" style="display:none;"></div>
+
   <!-- ============================= FOOTER ============================= -->
   <footer>
     <div class="container footer-inner">
@@ -1393,6 +1398,16 @@
     const GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzRm3ebj03WNDDw5vwzOHj08gEQBrQ9lJ4nISuURCMISgr0fXvZhFoCIwk-klcHy1I5Xg/exec";
     const FIREBASE_DB_URL = "https://mechatech-chat-default-rtdb.firebaseio.com";
     const MAX_CHAT_FILE_BYTES = 3 * 1024 * 1024; // 3 MB
+
+    // WebRTC STUN + optional Metered Open Relay TURN API (للاتصال بين شبكات مختلفة/هوتسبوت)
+    const METERED_TURN_API_URL = ""; // اختياري: الصق رابط الـ API المجاني من metered.ca/tools/openrelay (20GB/شهر)
+    const DEFAULT_ICE_SERVERS = [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun.getbaton.io:3478" }
+    ];
+    let activeIceServers = [...DEFAULT_ICE_SERVERS];
+    let iceServersLoaded = false;
 
     const GALLERY_ITEMS = [
       { src: "assets/team-field.jpg", title: "Teamwork & collaboration" },
@@ -1470,6 +1485,10 @@
     let remoteStreams = {};
     let remoteParticipants = {};
     let processedSignalIds = new Set();
+    let pendingIceCandidates = {};
+    let peerConnectionStates = {};
+    let peerMakingOffer = {};
+    let callPollInFlight = false;
     let activeCallBanners = {};
     let incomingCallData = null;
     let declinedCallMap = {};
@@ -3691,34 +3710,54 @@
       callParticipantsOpen = false;
       processedSignalIds = new Set();
       processedCommandIds = new Set();
+      pendingIceCandidates = {};
+      peerConnectionStates = {};
+      peerMakingOffer = {};
+      callPollInFlight = false;
       remoteParticipants = {};
       remoteStreams = {};
       peerConnections = {};
+      const audioBin = document.getElementById("call-remote-audio-bin");
+      if (audioBin) audioBin.innerHTML = "";
+      const unlockBtn = document.getElementById("btn-call-unlock-audio");
+      if (unlockBtn) unlockBtn.classList.add("hidden");
       wbStrokes = [];
       wbLastBoardSig = "";
       callVideoGridSig = "";
       if (!isAdmin && callLocks.micsLocked) callIsMuted = true;
+      await loadIceServersIfConfigured();
 
       document.getElementById("call-title").textContent = title;
       document.getElementById("mini-call-title").textContent = title;
-      document.getElementById("call-status-badge").textContent = openBoard ? "Whiteboard Mode" : "Live";
-      document.getElementById("call-participants-drawer").classList.add("hidden");
-      document.getElementById("call-modal").classList.remove("hidden");
+      document.getElementById("call-timer").textContent = "00:00";
+      document.getElementById("call-status-badge").textContent = openBoard ? "Board Ready" : "Connecting...";
       document.getElementById("call-mini-bar").classList.add("hidden");
-
-      setCallViewMode(openBoard ? "board" : "video");
-      wbBindCanvasEvents();
+      document.getElementById("call-modal").classList.remove("hidden");
       updateCallHostBarUI();
-
-      // طلب المايك والكاميرا بلطف (لو المعاينة قفلت الصلاحية بتشتغل الواجهة والسبورة عادي)
+      wbBindCanvasEvents();
+      setCallViewMode(openBoard ? "board" : "video");
+      // طلب المايك والكاميرا بلطف مع fallback للصوت فقط لو مفيش كاميرا
       if (!openBoard && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
           localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: mode === "video" });
           if (callIsMuted) localStream.getAudioTracks().forEach(t => { t.enabled = false; });
         } catch (err) {
-          localStream = null;
-          callCamOff = true;
-          toast("Mic/Cam unavailable in this preview — call UI & Whiteboard active.");
+          if (mode === "video") {
+            try {
+              localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+              if (callIsMuted) localStream.getAudioTracks().forEach(t => { t.enabled = false; });
+              callCamOff = true;
+              toast("Camera unavailable — joined with Microphone only.");
+            } catch (err2) {
+              localStream = null;
+              callCamOff = true;
+              toast("Mic/Cam unavailable — listening/Whiteboard mode active.");
+            }
+          } else {
+            localStream = null;
+            callCamOff = true;
+            toast("Mic unavailable — listening/Whiteboard mode active.");
+          }
         }
       }
 
@@ -3747,11 +3786,13 @@
             kicked: {}
           };
           fetch(fbPath("calls/" + safeKey + "/commands"), { method: "DELETE" }).catch(() => {});
+          fetch(fbPath("calls/" + safeKey + "/signals"), { method: "DELETE" }).catch(() => {});
           fetch(fbPath("calls/" + safeKey + "/meta"), {
             method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(metaObj)
           }).catch(() => {});
         } else {
           fetch(fbPath("calls/" + safeKey + "/commands/" + myEk), { method: "DELETE" }).catch(() => {});
+          fetch(fbPath("calls/" + safeKey + "/signals/" + myEk), { method: "DELETE" }).catch(() => {});
           fetch(fbPath("calls/" + safeKey + "/meta/updatedAt"), {
             method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(now)
           }).catch(() => {});
@@ -3845,13 +3886,21 @@
         toast("🔒 Microphones are locked by the Leader.");
         return;
       }
-      if (!localStream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      if ((!localStream || !localStream.getAudioTracks().some(t => t.readyState === "live")) && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
-          localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        } catch (e) {}
+          const as = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const at = as.getAudioTracks()[0];
+          if (!localStream) localStream = new MediaStream();
+          localStream.getAudioTracks().forEach(t => { if (t.readyState !== "live") localStream.removeTrack(t); });
+          localStream.addTrack(at);
+        } catch (e) {
+          toast("Microphone permission denied or unavailable.");
+          return;
+        }
       }
       callIsMuted = !callIsMuted;
       if (localStream) localStream.getAudioTracks().forEach(t => { t.enabled = !callIsMuted; });
+      await syncAllLocalTracksToPeers();
       updateCallControlButtons();
       pushCallSelfStatus();
       renderCallVideoGrid(true);
@@ -3859,7 +3908,7 @@
 
     async function toggleCallCam() {
       if (!activeCall) return;
-      if (callCamOff && (!localStream || !localStream.getVideoTracks().length)) {
+      if (callCamOff && (!localStream || !localStream.getVideoTracks().some(t => t.readyState === "live"))) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           toast("Camera unavailable in this preview.");
           return;
@@ -3868,12 +3917,8 @@
           const vs = await navigator.mediaDevices.getUserMedia({ video: true });
           const vt = vs.getVideoTracks()[0];
           if (!localStream) localStream = new MediaStream();
+          localStream.getVideoTracks().forEach(t => { if (t.readyState !== "live") localStream.removeTrack(t); });
           localStream.addTrack(vt);
-          Object.values(peerConnections).forEach(pc => {
-            const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
-            if (sender) sender.replaceTrack(vt).catch(() => {});
-            else try { pc.addTrack(vt, localStream); } catch (e) {}
-          });
           callCamOff = false;
         } catch (e) {
           toast("Camera permission denied or unavailable.");
@@ -3883,6 +3928,7 @@
         callCamOff = !callCamOff;
         if (localStream) localStream.getVideoTracks().forEach(t => { t.enabled = !callCamOff; });
       }
+      await syncAllLocalTracksToPeers();
       updateCallControlButtons();
       pushCallSelfStatus();
       renderCallVideoGrid(true);
@@ -3907,11 +3953,7 @@
         const sTrack = screenStream.getVideoTracks()[0];
         callScreenSharing = true;
         sTrack.onended = () => stopScreenShare();
-        Object.values(peerConnections).forEach(pc => {
-          const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
-          if (sender) sender.replaceTrack(sTrack).catch(() => {});
-          else try { pc.addTrack(sTrack, screenStream); } catch (e) {}
-        });
+        await syncAllLocalTracksToPeers();
         updateCallControlButtons();
         pushCallSelfStatus();
         renderCallVideoGrid(true);
@@ -3925,44 +3967,231 @@
       if (!callScreenSharing && !screenStream) return;
       if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
       callScreenSharing = false;
-      const camTrack = localStream && localStream.getVideoTracks()[0];
-      if (camTrack) {
-        Object.values(peerConnections).forEach(pc => {
-          const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
-          if (sender) sender.replaceTrack(camTrack).catch(() => {});
-        });
-      }
+      syncAllLocalTracksToPeers();
       updateCallControlButtons();
       pushCallSelfStatus();
       renderCallVideoGrid(true);
     }
 
-    function getOrCreatePeer(otherEmail) {
-      const em = otherEmail.toLowerCase();
-      if (peerConnections[em]) return peerConnections[em];
-      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-      peerConnections[em] = pc;
-      if (localStream) localStream.getTracks().forEach(t => { try { pc.addTrack(t, localStream); } catch (e) {} });
+    // تحميل سيرفرات TURN الاختيارية من Metered Open Relay (لو الرابط مضاف)
+    async function loadIceServersIfConfigured() {
+      if (iceServersLoaded || !METERED_TURN_API_URL) return;
+      try {
+        const res = await fetch(METERED_TURN_API_URL);
+        if (!res.ok) return;
+        const list = await res.json();
+        if (Array.isArray(list) && list.length) {
+          activeIceServers = [...DEFAULT_ICE_SERVERS, ...list];
+          iceServersLoaded = true;
+        }
+      } catch (e) {}
+    }
+
+    // إرفاق وتشغيل صوت كل طرف في حاوية ثابتة منفصلة عن إعادة رسم الفيديو والسبورة
+    function ensureRemoteAudioEl(em) {
+      const bin = document.getElementById("call-remote-audio-bin");
+      const rStream = remoteStreams[em];
+      if (!bin || !rStream) return;
+      const audioTracks = rStream.getAudioTracks();
+      if (!audioTracks.length) return;
+      const id = "call-aud-" + fbEmailKey(em);
+      let audEl = document.getElementById(id);
+      if (!audEl) {
+        audEl = document.createElement("audio");
+        audEl.id = id;
+        audEl.autoplay = true;
+        audEl.playsInline = true;
+        audEl.setAttribute("playsinline", "");
+        bin.appendChild(audEl);
+      }
+      const existingIds = audEl.srcObject ? audEl.srcObject.getAudioTracks().map(t => t.id).join(",") : "";
+      const nextIds = audioTracks.map(t => t.id).join(",");
+      if (existingIds !== nextIds) {
+        audEl.srcObject = new MediaStream(audioTracks);
+      }
+      audEl.muted = false;
+      audEl.volume = 1;
+      const playPromise = audEl.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          const unlockBtn = document.getElementById("btn-call-unlock-audio");
+          if (unlockBtn) unlockBtn.classList.remove("hidden");
+        });
+      }
+    }
+
+    function removeRemoteAudioEl(em) {
+      const audEl = document.getElementById("call-aud-" + fbEmailKey(em));
+      if (audEl) audEl.remove();
+    }
+
+    function unlockRemoteAudio() {
+      const bin = document.getElementById("call-remote-audio-bin");
+      if (bin) {
+        bin.querySelectorAll("audio").forEach(a => {
+          a.muted = false;
+          a.volume = 1;
+          a.play().catch(() => {});
+        });
+      }
+      const unlockBtn = document.getElementById("btn-call-unlock-audio");
+      if (unlockBtn) unlockBtn.classList.add("hidden");
+      toast("Audio enabled.");
+    }
+
+    // مزامنة مسارات المايك والكاميرا والشير داخل transceivers ثنائية الاتجاه (sendrecv)
+    function getDesiredLocalTracks() {
+      const audioTrack = (localStream && localStream.getAudioTracks().find(t => t.readyState === "live")) || null;
+      if (audioTrack) audioTrack.enabled = !callIsMuted;
+      let videoTrack = null;
       if (callScreenSharing && screenStream) {
-        const st = screenStream.getVideoTracks()[0];
-        if (st) {
-          const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
-          if (sender) sender.replaceTrack(st).catch(() => {});
-          else try { pc.addTrack(st, screenStream); } catch (e) {}
+        videoTrack = screenStream.getVideoTracks().find(t => t.readyState === "live") || null;
+      } else if (!callCamOff && localStream) {
+        videoTrack = localStream.getVideoTracks().find(t => t.readyState === "live") || null;
+        if (videoTrack) videoTrack.enabled = true;
+      }
+      return { audioTrack, videoTrack };
+    }
+
+    async function syncLocalTracksToPeer(pc) {
+      if (!pc || pc.signalingState === "closed") return { hasAudio: false, hasVideo: false };
+      const { audioTrack, videoTrack } = getDesiredLocalTracks();
+      let hasAudio = false, hasVideo = false;
+      const transceivers = pc.getTransceivers ? pc.getTransceivers() : [];
+      for (const t of transceivers) {
+        const kind = (t.receiver && t.receiver.track && t.receiver.track.kind) || (t.sender && t.sender.track && t.sender.track.kind);
+        if (kind === "audio" && t.currentDirection !== "stopped") {
+          hasAudio = true;
+          try { if (t.direction !== "sendrecv") t.direction = "sendrecv"; } catch (e) {}
+          try { await t.sender.replaceTrack(audioTrack); } catch (e) {}
+        } else if (kind === "video" && t.currentDirection !== "stopped") {
+          hasVideo = true;
+          try { if (t.direction !== "sendrecv") t.direction = "sendrecv"; } catch (e) {}
+          try { await t.sender.replaceTrack(videoTrack); } catch (e) {}
         }
       }
+      return { hasAudio, hasVideo };
+    }
+
+    async function syncAllLocalTracksToPeers() {
+      for (const em of Object.keys(peerConnections)) {
+        await syncLocalTracksToPeer(peerConnections[em]);
+      }
+    }
+
+    async function flushPendingIceCandidates(em) {
+      const pc = peerConnections[em];
+      const q = pendingIceCandidates[em];
+      if (!pc || !pc.remoteDescription || !q || !q.length) return;
+      while (q.length) {
+        const cand = q.shift();
+        try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+      }
+    }
+
+    async function sendOfferToPeer(em, opts) {
+      const pc = peerConnections[em];
+      if (!pc || pc.signalingState === "closed" || peerMakingOffer[em]) return;
+      peerMakingOffer[em] = true;
+      try {
+        await syncLocalTracksToPeer(pc);
+        const offer = await pc.createOffer({
+          offerToReceiveAudio: true,
+          offerToReceiveVideo: true,
+          iceRestart: !!(opts && opts.iceRestart)
+        });
+        await pc.setLocalDescription(offer);
+        sendCallSignal(em, "offer", {
+          type: offer.type,
+          sdp: offer.sdp,
+          fresh: !!(opts && opts.fresh)
+        });
+      } catch (e) {
+        console.error("Offer error:", e);
+      } finally {
+        peerMakingOffer[em] = false;
+      }
+    }
+
+    function getOrCreatePeer(otherEmail, isOfferer) {
+      const em = otherEmail.toLowerCase();
+      if (peerConnections[em]) return peerConnections[em];
+      const pc = new RTCPeerConnection({ iceServers: activeIceServers, iceCandidatePoolSize: 6 });
+      peerConnections[em] = pc;
+      if (!remoteStreams[em]) remoteStreams[em] = new MediaStream();
+      if (!pendingIceCandidates[em]) pendingIceCandidates[em] = [];
+      peerConnectionStates[em] = "connecting";
+
+      // صاحب العرض يحجز دائماً قناتين (صوت + فيديو) حتى لو كاميرته أو المايك مقفولين
+      if (isOfferer) {
+        try { pc.addTransceiver("audio", { direction: "sendrecv" }); } catch (e) {}
+        try { pc.addTransceiver("video", { direction: "sendrecv" }); } catch (e) {}
+        syncLocalTracksToPeer(pc);
+      }
+
       pc.ontrack = ev => {
-        if (ev.streams && ev.streams[0]) {
-          remoteStreams[em] = ev.streams[0];
-          renderCallVideoGrid(true);
+        if (!remoteStreams[em]) remoteStreams[em] = new MediaStream();
+        const track = ev.track;
+        if (track) {
+          if (!remoteStreams[em].getTracks().some(t => t.id === track.id)) {
+            remoteStreams[em].addTrack(track);
+          }
+          track.onunmute = () => {
+            if (track.kind === "audio") ensureRemoteAudioEl(em);
+            renderCallVideoGrid(true);
+          };
+          if (track.kind === "audio") ensureRemoteAudioEl(em);
+        }
+        renderCallVideoGrid(true);
+      };
+
+      const updateState = () => {
+        const st = pc.connectionState || pc.iceConnectionState || "connecting";
+        peerConnectionStates[em] = st;
+        renderCallVideoGrid(true);
+        if ((st === "failed") && currentUser && currentUser.Email.toLowerCase() < em) {
+          sendOfferToPeer(em, { iceRestart: true });
         }
       };
+      pc.onconnectionstatechange = updateState;
+      pc.oniceconnectionstatechange = updateState;
+
       pc.onicecandidate = ev => {
         if (ev.candidate && activeCall && FIREBASE_DB_URL) {
           sendCallSignal(em, "ice", ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate);
         }
       };
       return pc;
+    }
+
+    function closePeer(em) {
+      if (peerConnections[em]) {
+        try { peerConnections[em].close(); } catch (e) {}
+        delete peerConnections[em];
+      }
+      delete remoteStreams[em];
+      delete pendingIceCandidates[em];
+      delete peerConnectionStates[em];
+      delete peerMakingOffer[em];
+      removeRemoteAudioEl(em);
+    }
+
+    async function reconnectAllPeers() {
+      if (!activeCall || !currentUser) return;
+      const myEmail = currentUser.Email.toLowerCase();
+      const remotes = Object.keys(remoteParticipants);
+      if (!remotes.length) { toast("No other participants in this call yet."); return; }
+      toast("Reconnecting audio & video...");
+      for (const em of remotes) {
+        closePeer(em);
+        if (myEmail < em) {
+          getOrCreatePeer(em, true);
+          await sendOfferToPeer(em, { fresh: true, iceRestart: true });
+        } else {
+          sendCallSignal(em, "rejoin_request", { ts: Date.now() });
+        }
+      }
+      renderCallVideoGrid(true);
     }
 
     function sendCallSignal(toEmail, type, payload) {
@@ -3974,7 +4203,8 @@
     }
 
     async function pollActiveCallState() {
-      if (!activeCall || !currentUser || !FIREBASE_DB_URL) return;
+      if (!activeCall || !currentUser || !FIREBASE_DB_URL || callPollInFlight) return;
+      callPollInFlight = true;
       const now = Date.now();
       if (now - lastCallHeartbeatTs > 4500) pushCallSelfStatus();
       const myEmail = currentUser.Email.toLowerCase();
@@ -4069,39 +4299,69 @@
           if (now - (p.updatedAt || 0) > 25000) continue;
           nextRemotes[em] = p;
           if (!peerConnections[em] && myEmail < em) {
-            const pc = getOrCreatePeer(em);
-            const offer = await pc.createOffer();
-            await pc.setLocalDescription(offer);
-            sendCallSignal(em, "offer", { type: offer.type, sdp: offer.sdp });
+            getOrCreatePeer(em, true);
+            await sendOfferToPeer(em, { fresh: true });
           }
         }
         Object.keys(peerConnections).forEach(em => {
-          if (!nextRemotes[em]) {
-            try { peerConnections[em].close(); } catch (e) {}
-            delete peerConnections[em];
-            delete remoteStreams[em];
-          }
+          if (!nextRemotes[em]) closePeer(em);
         });
         remoteParticipants = nextRemotes;
 
-        // 2) معالجة إشارات WebRTC
+        // 2) معالجة إشارات WebRTC بالترتيب الزمني مع طابور للـ ICE المبكرة
         const mySignals = (data.signals && data.signals[myEk]) || {};
-        for (const [sigId, sig] of Object.entries(mySignals)) {
+        const sigEntries = Object.entries(mySignals).sort((a, b) => ((a[1] && a[1].ts) || 0) - ((b[1] && b[1].ts) || 0));
+        for (const [sigId, sig] of sigEntries) {
           if (!sig || processedSignalIds.has(sigId)) continue;
           processedSignalIds.add(sigId);
           fetch(fbPath("calls/" + activeCall.safeKey + "/signals/" + myEk + "/" + sigId), { method: "DELETE" }).catch(() => {});
+          if (sig.ts && sig.ts < callJoinedAtTs - 15000) continue;
           const from = (sig.from || "").toLowerCase();
           if (!from || from === myEmail) continue;
-          const pc = getOrCreatePeer(from);
+
+          if (sig.type === "rejoin_request") {
+            closePeer(from);
+            if (myEmail < from) {
+              getOrCreatePeer(from, true);
+              await sendOfferToPeer(from, { fresh: true, iceRestart: true });
+            }
+            continue;
+          }
+
           if (sig.type === "offer") {
-            await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
-            const answer = await pc.createAnswer();
-            await pc.setLocalDescription(answer);
-            sendCallSignal(from, "answer", { type: answer.type, sdp: answer.sdp });
+            const existing = peerConnections[from];
+            if (existing && sig.payload && sig.payload.fresh && myEmail > from) {
+              closePeer(from);
+            }
+            const pc = getOrCreatePeer(from, false);
+            try {
+              await pc.setRemoteDescription(new RTCSessionDescription({ type: sig.payload.type, sdp: sig.payload.sdp }));
+              await syncLocalTracksToPeer(pc);
+              await flushPendingIceCandidates(from);
+              const answer = await pc.createAnswer();
+              await pc.setLocalDescription(answer);
+              sendCallSignal(from, "answer", { type: answer.type, sdp: answer.sdp });
+            } catch (e) {
+              console.error("Offer handle error:", e);
+            }
           } else if (sig.type === "answer") {
-            if (pc.signalingState !== "stable") await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
+            const pc = peerConnections[from];
+            if (pc && pc.signalingState === "have-local-offer") {
+              try {
+                await pc.setRemoteDescription(new RTCSessionDescription({ type: sig.payload.type, sdp: sig.payload.sdp }));
+                await flushPendingIceCandidates(from);
+              } catch (e) {
+                console.error("Answer handle error:", e);
+              }
+            }
           } else if (sig.type === "ice") {
-            try { await pc.addIceCandidate(new RTCIceCandidate(sig.payload)); } catch (e) {}
+            const pc = peerConnections[from];
+            if (pc && pc.remoteDescription) {
+              try { await pc.addIceCandidate(new RTCIceCandidate(sig.payload)); } catch (e) {}
+            } else {
+              if (!pendingIceCandidates[from]) pendingIceCandidates[from] = [];
+              pendingIceCandidates[from].push(sig.payload);
+            }
           }
         }
 
@@ -4125,7 +4385,16 @@
         }
         renderCallVideoGrid(false);
         renderCallParticipantsDrawer();
-      } catch (e) {}
+      } catch (e) {} finally {
+        callPollInFlight = false;
+      }
+    }
+
+    function formatPeerConnBadge(st) {
+      if (st === "connected" || st === "completed") return "🟢";
+      if (st === "failed") return "🔴 Failed";
+      if (st === "disconnected") return "🟠 Reconnecting";
+      return "🟡 Connecting";
     }
 
     function renderCallVideoGrid(force) {
@@ -4134,13 +4403,20 @@
       const isAdmin = currentUser.Role === "ADMIN";
       const remotes = Object.values(remoteParticipants);
       const sig = `${isAdmin ? 1 : 0}|${callCamOff ? 0 : 1}|${callIsMuted ? 0 : 1}|${callScreenSharing ? 1 : 0}|` +
-        remotes.map(p => `${p.email}:${p.camOn ? 1 : 0}:${p.micOn ? 1 : 0}:${p.screenSharing ? 1 : 0}:${remoteStreams[p.email] ? 1 : 0}`).join(",");
+        remotes.map(p => {
+          const em = p.email.toLowerCase();
+          const rs = remoteStreams[em];
+          const vc = rs ? rs.getVideoTracks().length : 0;
+          const ac = rs ? rs.getAudioTracks().length : 0;
+          const st = peerConnectionStates[em] || "connecting";
+          return `${em}:${p.camOn ? 1 : 0}:${p.micOn ? 1 : 0}:${p.screenSharing ? 1 : 0}:${vc}:${ac}:${st}`;
+        }).join(",");
       if (!force && sig === callVideoGridSig) return;
       callVideoGridSig = sig;
 
       const myAv = getMemberAvatar(currentUser.Email);
       const myInit = String(currentUser.NameEN || "M").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
-      const showLocalVid = callScreenSharing || (!callCamOff && localStream && localStream.getVideoTracks().length > 0);
+      const showLocalVid = callScreenSharing || (!callCamOff && localStream && localStream.getVideoTracks().some(t => t.readyState === "live"));
       let html = `<div class="call-video-tile">
         ${showLocalVid ? `<video id="call-vid-local" autoplay muted playsinline class="${callScreenSharing ? "screen-fit" : ""}"></video>` : `<div class="avatar-circle" style="width:74px; height:74px; font-size:1.5rem; margin:0;">${myAv ? `<img src="${myAv}" alt="" />` : escapeHtml(myInit)}</div>`}
         <div class="call-video-label">You${isAdmin ? " 👑" : ""}${callScreenSharing ? " (Screen)" : ""}${callIsMuted ? " 🔇" : ""}</div>
@@ -4153,6 +4429,7 @@
         const hasVid = !!rStream && rStream.getVideoTracks().length > 0 && (p.camOn || p.screenSharing);
         const av = getMemberAvatar(em);
         const init = String(p.name || "M").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+        const connTxt = formatPeerConnBadge(peerConnectionStates[em] || "connecting");
         const modBtns = (isAdmin && !isTargetAdmin) ? `<div class="call-tile-admin-actions">
           <button type="button" class="call-tile-mod-btn ${p.micOn === false ? "muted" : ""}" data-email="${escapeHtml(em)}" onclick="leaderMuteParticipant(this.dataset.email)" title="Mute">${p.micOn === false ? "🔇" : "🎤"}</button>
           ${p.camOn ? `<button type="button" class="call-tile-mod-btn" data-email="${escapeHtml(em)}" onclick="leaderStopCamParticipant(this.dataset.email)" title="Stop Camera">📷✕</button>` : ""}
@@ -4162,10 +4439,10 @@
         html += `<div class="call-video-tile">
           ${modBtns}
           ${hasVid
-            ? `<video id="call-vid-${escapeHtml(fbEmailKey(em))}" autoplay playsinline class="${p.screenSharing ? "screen-fit" : ""}"></video>`
-            : `<div class="avatar-circle" style="width:74px; height:74px; font-size:1.5rem; margin:0;">${av ? `<img src="${av}" alt="" />` : escapeHtml(init)}</div>${rStream ? `<audio id="call-aud-${escapeHtml(fbEmailKey(em))}" autoplay></audio>` : ""}`
+            ? `<video id="call-vid-${escapeHtml(fbEmailKey(em))}" autoplay muted playsinline class="${p.screenSharing ? "screen-fit" : ""}"></video>`
+            : `<div class="avatar-circle" style="width:74px; height:74px; font-size:1.5rem; margin:0;">${av ? `<img src="${av}" alt="" />` : escapeHtml(init)}</div>`
           }
-          <div class="call-video-label">${escapeHtml(p.name || em)}${isTargetAdmin ? " 👑" : ""}${p.screenSharing ? " (Screen)" : ""}${p.micOn === false ? " 🔇" : ""}</div>
+          <div class="call-video-label">${escapeHtml(p.name || em)}${isTargetAdmin ? " 👑" : ""}${p.screenSharing ? " (Screen)" : ""}${p.micOn === false ? " 🔇" : ""} · ${connTxt}</div>
         </div>`;
       });
 
@@ -4173,16 +4450,23 @@
 
       if (showLocalVid) {
         const lv = document.getElementById("call-vid-local");
-        if (lv) lv.srcObject = callScreenSharing ? screenStream : localStream;
+        if (lv) {
+          lv.srcObject = callScreenSharing ? screenStream : new MediaStream(localStream.getVideoTracks());
+          lv.play().catch(() => {});
+        }
       }
       remotes.forEach(p => {
         const em = p.email.toLowerCase();
         const rStream = remoteStreams[em];
         if (!rStream) return;
+        ensureRemoteAudioEl(em);
         const vidEl = document.getElementById("call-vid-" + fbEmailKey(em));
-        const audEl = document.getElementById("call-aud-" + fbEmailKey(em));
-        if (vidEl && vidEl.srcObject !== rStream) vidEl.srcObject = rStream;
-        if (audEl && audEl.srcObject !== rStream) audEl.srcObject = rStream;
+        const vTracks = rStream.getVideoTracks();
+        if (vidEl && vTracks.length) {
+          vidEl.srcObject = new MediaStream(vTracks);
+          vidEl.muted = true;
+          vidEl.play().catch(() => {});
+        }
       });
     }
 
@@ -4193,14 +4477,23 @@
         const sk = activeCall.safeKey;
         const myEk = fbEmailKey(currentUser.Email);
         fetch(fbPath("calls/" + sk + "/participants/" + myEk), { method: "DELETE" }).catch(() => {});
+        fetch(fbPath("calls/" + sk + "/signals/" + myEk), { method: "DELETE" }).catch(() => {});
         if (Object.keys(remoteParticipants).length === 0) {
           fetch(fbPath("calls/" + sk + "/meta/status"), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify("ended") }).catch(() => {});
         }
       }
-      Object.values(peerConnections).forEach(pc => { try { pc.close(); } catch (e) {} });
+      Object.keys(peerConnections).forEach(em => closePeer(em));
       peerConnections = {};
       remoteStreams = {};
       remoteParticipants = {};
+      pendingIceCandidates = {};
+      peerConnectionStates = {};
+      peerMakingOffer = {};
+      callPollInFlight = false;
+      const audioBin = document.getElementById("call-remote-audio-bin");
+      if (audioBin) audioBin.innerHTML = "";
+      const unlockBtn = document.getElementById("btn-call-unlock-audio");
+      if (unlockBtn) unlockBtn.classList.add("hidden");
       if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
       if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
       callScreenSharing = false;
