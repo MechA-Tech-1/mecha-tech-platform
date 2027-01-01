@@ -430,6 +430,19 @@
       font-size: 0.74rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .call-tile-mod { position: absolute; z-index: 3; top: 8px; inset-inline-end: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
+    .call-tile-mod-btn {
+      padding: 4px 7px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.72); color: #fff; font-size: 0.72rem; font-weight: 700;
+      cursor: pointer; backdrop-filter: blur(4px); transition: all 0.15s;
+    }
+    .call-tile-mod-btn:hover { background: rgba(16,185,129,0.28); border-color: var(--emerald-border); }
+    .call-tile-mod-btn.muted { background: rgba(245,158,11,0.28); border-color: rgba(245,158,11,0.55); color: #FCD34D; }
+    .call-tile-mod-btn.danger { background: rgba(239,68,68,0.28); border-color: rgba(239,68,68,0.55); color: #FCA5A5; }
+    .call-tile-mod-btn.danger:hover { background: var(--danger); color: #fff; }
+    .call-part-drawer {
+      display: flex; flex-direction: column; gap: 6px; padding: 10px;
+      border-radius: 12px; background: var(--surface); border: 1px solid var(--border);
+      max-height: 180px; overflow-y: auto;
     }
     .call-part-row {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -1303,7 +1316,7 @@
 
       <!-- Instant Backup Room Invite Banner (VDO.Ninja) -->
       <div id="call-backup-banner" class="hidden" dir="rtl" style="padding:9px 12px; border-radius:10px; background:rgba(16,185,129,0.12); border:1px solid var(--emerald-border); font-size:0.8rem; color:#D1FAE5; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-        <span id="call-backup-banner-text" style="line-height:1.5;">غرفة الصوت البديلة جاهزة (بدون تسجيل وبها سيرفرات TURN مجانية).</span>
+        <span id="call-backup-banner-text" style="line-height:1.5;">تم فتح غرفة صوت بديلة — اضغط للدخول.</span>
         <a class="btn btn-primary btn-sm" id="btn-join-backup-room" href="#" target="_blank" rel="noopener noreferrer">🟢 ادخل الغرفة الآن ↗</a>
       </div>
 
@@ -1670,19 +1683,40 @@
     let wbPendingTextPos = null;
     let wbEventsBound = false;
     let wbConfirmClearUntil = 0;
+    // Live whiteboard sync state (WebRTC DataChannel + Firebase SSE)
+    let wbRemoteLive = {};
+    let wbLocalLiveStroke = null;
+    let wbCurrentStrokeId = "";
+    let wbUnsentPts = [];
+    let wbFlushTimer = null;
+    let wbLastShapeSentAt = 0;
+    let wbPendingLocalIds = {};
+    let wbDeletedIds = {};
+    let wbClearedAt = 0;
+    let wbEventSource = null;
+    let wbLastNotifyAt = 0;
+    let wbBoardFetchSeq = 0;
 
-    function saveState() { safeStorageSet(STORAGE_KEY, JSON.stringify(state)); }
-    function saveStateDeferred() {
-      clearTimeout(_saveStateTimer);
-      _saveStateTimer = setTimeout(() => { saveState(); }, 80);
+    // Persist application state immediately to localStorage
+    function saveState() {
+      if (_saveStateTimer) { clearTimeout(_saveStateTimer); _saveStateTimer = null; }
+      try { safeStorageSet(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    // =========================================================================
-    // [3] PERMISSIONS, NAVIGATION, AUTH & SESSION RESTORE
-    // =========================================================================
+    // Batch rapid state writes to avoid blocking UI interactions
+    function saveStateDeferred() {
+      if (_saveStateTimer) return;
+      _saveStateTimer = setTimeout(() => {
+        _saveStateTimer = null;
+        try { safeStorageSet(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }, 250);
+    }
+
+    // Return true when the signed-in user is Leader (ADMIN) or Co-Leader
     function isStaff() {
       return !!currentUser && (currentUser.Role === "ADMIN" || currentUser.Role === "CO_LEADER");
     }
+
     function isAcceptedMember() {
       if (!currentUser) return false;
       if (isStaff()) return true;
@@ -4243,6 +4277,8 @@
     }
 
     async function openCallTurnSettings() {
+      // Restrict TURN server settings strictly to the Leader (ADMIN)
+      if (!currentUser || currentUser.Role !== "ADMIN") return;
       await loadIceServersIfConfigured(true);
       document.getElementById("call-modal").classList.remove("hidden");
       document.getElementById("call-turn-panel").classList.remove("hidden");
@@ -4251,6 +4287,7 @@
     }
 
     function toggleTurnSetupPanel() {
+      if (!currentUser || currentUser.Role !== "ADMIN") return;
       const p = document.getElementById("call-turn-panel");
       const willOpen = p.classList.contains("hidden");
       p.classList.toggle("hidden", !willOpen);
@@ -4387,15 +4424,21 @@
     }
 
     function openBackupCallRoom() {
-      if (!activeCallKey) return;
+      if (!activeCallKey || !currentUser || currentUser.Role !== "ADMIN") return;
       const roomSlug = "MechaTech_" + fbChatKey(activeCallKey).replace(/[^a-zA-Z0-9_]/g, "").slice(0, 32);
       const url = `https://vdo.ninja/?room=${encodeURIComponent(roomSlug)}&cleanish&audiobitrate=64`;
       const banner = document.getElementById("call-backup-banner");
+      const bTxt = document.getElementById("call-backup-banner-text");
       const btn = document.getElementById("btn-join-backup-room");
+      if (bTxt) bTxt.textContent = "غرفة الصوت البديلة جاهزة (بدون تسجيل وبها سيرفرات TURN مجانية).";
       btn.href = url;
       banner.classList.remove("hidden");
       if (FIREBASE_DB_URL) {
-        fetch(fbPath(`calls/${fbChatKey(activeCallKey)}/meta/backupUrl`), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(url) }).catch(() => {});
+        // Store timestamp alongside backupUrl so stale links from ended calls never reappear
+        fetch(fbPath(`calls/${fbChatKey(activeCallKey)}/meta`), {
+          method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ backupUrl: url, backupUrlAt: Date.now() })
+        }).catch(() => {});
       }
       window.open(url, "_blank", "noopener,noreferrer");
       toast("تم فتح غرفة الصوت البديلة وإرسال زر الدخول لكل اللي في المكالمة!");
@@ -4420,6 +4463,9 @@
         const b = document.getElementById("btn-mode-" + m);
         if (b) b.classList.toggle("btn-primary", m === mode);
       });
+      // Highlight the Whiteboard button whenever the board is visible
+      const boardBtn = document.getElementById("btn-call-board");
+      if (boardBtn) boardBtn.classList.toggle("active", mode !== "videos");
       if (mode !== "videos") setTimeout(() => { resizeWbCanvas(); redrawWb(); }, 60);
     }
     function toggleCallBoard() { setCallViewMode(callViewMode === "videos" ? "split" : "videos"); }
@@ -4501,25 +4547,32 @@
       renderCallVideoGrid();
       clearInterval(callTimerInterval);
       callTimerInterval = setInterval(updateCallTimerDisplay, 1000);
+      // Reset whiteboard live buffers and open instant Firebase SSE stream as fallback/persistence
+      wbStrokes = []; wbRemoteLive = {}; wbLocalLiveStroke = null;
+      wbPendingLocalIds = {}; wbDeletedIds = {}; wbClearedAt = 0;
+      startWbEventSource(fk);
       clearInterval(callPollTimer);
       pollActiveCallState();
       callPollTimer = setInterval(pollActiveCallState, 1600);
     }
 
+    // Keep mic, camera, and screen-share button styles/labels synced with live call state
     function updateCallControlButtons() {
-      const hasAudio = !!(callLocalStream && callLocalStream.getAudioTracks().length);
       const micBtn = document.getElementById("btn-call-mic");
-      if (!hasAudio || callMicMuted) {
-        micBtn.className = "call-ctrl-btn off"; micBtn.textContent = "🔇 Muted";
-      } else {
-        micBtn.className = "call-ctrl-btn active"; micBtn.textContent = "🎤 Mic On";
+      if (micBtn) {
+        micBtn.className = callMicMuted ? "call-ctrl-btn off" : "call-ctrl-btn active";
+        micBtn.textContent = callMicMuted ? "🔇 Mic Off" : "🎤 Mic On";
       }
       const camBtn = document.getElementById("btn-call-cam");
-      camBtn.className = callCamEnabled ? "call-ctrl-btn active" : "call-ctrl-btn off";
-      camBtn.textContent = callCamEnabled ? "📹 Cam On" : "📷 Cam Off";
+      if (camBtn) {
+        camBtn.className = callCamEnabled ? "call-ctrl-btn active" : "call-ctrl-btn off";
+        camBtn.textContent = callCamEnabled ? "📹 Cam On" : "📷 Cam Off";
+      }
       const scrBtn = document.getElementById("btn-call-screen");
-      scrBtn.className = callScreenStream ? "call-ctrl-btn active" : "call-ctrl-btn";
-      scrBtn.textContent = callScreenStream ? "🛑 Stop Share" : "🖥 Share Screen";
+      if (scrBtn) {
+        scrBtn.className = callScreenStream ? "call-ctrl-btn active" : "call-ctrl-btn";
+        scrBtn.textContent = callScreenStream ? "🛑 Stop Share" : "🖥 Share Screen";
+      }
     }
 
     function syncMyCallPresence() {
@@ -4703,11 +4756,22 @@
       if (callPeers[peerId]) { try { callPeers[peerId].pc.close(); } catch (e) {} }
       const pc = new RTCPeerConnection({ iceServers: activeIceServers });
       const remoteStream = new MediaStream();
-      const peerObj = { pc, iceQueue: [], remoteStream, connState: "connecting", hasRelay: false, offerSentAt: 0, email: peerInfo.email || "", name: peerInfo.name || peerId };
+      const peerObj = { pc, iceQueue: [], remoteStream, connState: "connecting", hasRelay: false, offerSentAt: 0, wbChannel: null, email: peerInfo.email || "", name: peerInfo.name || peerId };
       callPeers[peerId] = peerObj;
 
-      // Only pre-add transceivers for the offerer; answerer binds after setRemoteDescription
+      // Receive real-time whiteboard DataChannel from the offerer
+      pc.ondatachannel = ev => {
+        if (ev.channel && ev.channel.label === "wb") attachWbDataChannel(peerObj, ev.channel);
+      };
+
+      // Only pre-add transceivers & DataChannel on the actual offerer (myId < peerId)
       if (!isAnswerer) {
+        if (getMyPeerId() < peerId) {
+          try {
+            const dc = pc.createDataChannel("wb", { ordered: true });
+            attachWbDataChannel(peerObj, dc);
+          } catch (e) {}
+        }
         const audioTrack = callLocalStream && callLocalStream.getAudioTracks()[0];
         if (audioTrack) {
           const aSender = pc.addTrack(audioTrack, callLocalStream);
@@ -4800,22 +4864,30 @@
     }
 
     function updateCallDiagnostics() {
-      if (!activeCallKey) return;
       const bar = document.getElementById("call-diag-bar");
+      if (!bar) return;
+      // Show WebRTC/TURN diagnostics strictly to the Leader (ADMIN) only
+      const isAdmin = !!(currentUser && currentUser.Role === "ADMIN");
+      if (!activeCallKey || !isAdmin) {
+        bar.classList.add("hidden");
+        return;
+      }
       const txt = document.getElementById("call-diag-text");
       const turnBtn = document.getElementById("btn-call-turn-setup");
       const others = Object.keys(callPeers);
       const connectedCount = others.filter(id => callPeers[id].connState === "connected").length;
+      const hasFailed = others.some(id => callPeers[id].connState === "failed");
       const elapsed = Math.floor((Date.now() - callStartedAt) / 1000);
-      if (others.length && connectedCount === 0 && elapsed >= 6) {
+      // Wait for actual failure or 8s stall so the bar doesn't flash during normal connecting
+      if (others.length && connectedCount === 0 && (hasFailed || elapsed >= 8)) {
         bar.classList.remove("hidden");
-        turnBtn.classList.toggle("hidden", currentUser.Role !== "ADMIN");
+        if (turnBtn) turnBtn.classList.remove("hidden");
         if (!activeTurnApiUrl) {
           txt.textContent = "🚫 الشبكة (راوتر WE / باقة موبايل / Symmetric NAT) تمنع الاتصال المباشر بدون سيرفر TURN. اضغط Instant Call للحل الفوري المجاني، أو أضف رابط TURN مجاني.";
         } else {
           txt.textContent = "🟡 الاتصال يأخذ وقتاً أطول من المعتاد — جاري إعادة المحاولة أو اضغط Instant Call كبديل فوري.";
         }
-      } else if (connectedCount > 0) {
+      } else if (connectedCount > 0 || !others.length) {
         bar.classList.add("hidden");
       }
     }
@@ -4824,8 +4896,11 @@
       if (!activeCallKey || !currentUser || !FIREBASE_DB_URL) return;
       const fk = fbChatKey(activeCallKey);
       const myId = getMyPeerId();
+      const fetchStartedAt = Date.now();
       callPollTick++;
-      const shouldFetchBoard = callViewMode !== "videos" || (callPollTick % 4 === 0);
+      // When Firebase SSE stream is healthy, poll /board rarely as a safety net
+      const sseLive = wbEventSource && wbEventSource.readyState === 1;
+      const shouldFetchBoard = sseLive ? (callPollTick % 12 === 0) : true;
       try {
         const [partR, metaR, kickR, sigR, cmdR, boardR] = await Promise.all([
           fetch(fbPath(`calls/${fk}/participants`)),
@@ -4843,9 +4918,19 @@
           if (newMeta.endedAt && newMeta.endedAt > callJoinedAtTs - 1000) {
             toast("The Leader ended this call."); endCall(false); return;
           }
-          if (newMeta.backupUrl) {
+          // Only show backup room banner if it was actively created after the last ended call
+          const backupIsFresh = newMeta.backupUrl && newMeta.backupUrlAt && (!newMeta.endedAt || newMeta.backupUrlAt > newMeta.endedAt);
+          if (backupIsFresh) {
             document.getElementById("btn-join-backup-room").href = newMeta.backupUrl;
+            const bTxt = document.getElementById("call-backup-banner-text");
+            if (bTxt) {
+              bTxt.textContent = (currentUser && currentUser.Role === "ADMIN")
+                ? "غرفة الصوت البديلة جاهزة (بدون تسجيل وبها سيرفرات TURN مجانية)."
+                : "تم فتح غرفة صوت بديلة — اضغط للدخول.";
+            }
             document.getElementById("call-backup-banner").classList.remove("hidden");
+          } else {
+            document.getElementById("call-backup-banner").classList.add("hidden");
           }
           if (newMeta.turnUpdatedAt && (!callMeta.turnUpdatedAt || newMeta.turnUpdatedAt > callMeta.turnUpdatedAt)) {
             await loadIceServersIfConfigured(true);
@@ -4968,11 +5053,7 @@
 
         if (boardR && boardR.ok) {
           const bData = await boardR.json();
-          const list = bData ? (Array.isArray(bData) ? bData : Object.values(bData)).filter(Boolean) : [];
-          if (list.length !== wbStrokes.length && !wbDrawing) {
-            wbStrokes = list;
-            if (callViewMode !== "videos") redrawWb();
-          }
+          applyBoardSnapshot(bData, fetchStartedAt);
         }
 
         renderCallVideoGrid();
@@ -5010,8 +5091,8 @@
 
         const showVideoWanted = isMe ? !!targetVideoTrack : !!(info.screen || info.cam || (targetVideoTrack && !targetVideoTrack.muted));
         const connLabel = isMe
-          ? (currentUser.Role === "ADMIN" ? " 👑" : "")
-          : (pObj && pObj.connState === "connected" ? (pObj.hasRelay ? " · 🟢 Relay" : " · 🟢 Connected") : (pObj && pObj.connState === "failed" ? " · 🔴 Failed" : " · 🟡 Connecting"));
+          ? (isAdmin ? " 👑" : "")
+          : (pObj && pObj.connState === "connected" ? ((isAdmin && pObj.hasRelay) ? " · 🟢 Relay" : " · 🟢 Connected") : (pObj && pObj.connState === "failed" ? " · 🔴 Failed" : " · 🟡 Connecting"));
         const nextLabel = `${info.name || pid}${info.muted ? " 🔇" : ""}${connLabel}`;
 
         let tile = document.getElementById("vtile-" + pid);
@@ -5168,7 +5249,14 @@
       const myId = getMyPeerId();
       clearInterval(callPollTimer); callPollTimer = null;
       clearInterval(callTimerInterval); callTimerInterval = null;
-      Object.values(callPeers).forEach(p => { try { p.pc.close(); } catch (e) {} });
+      stopWbEventSource();
+      clearTimeout(wbFlushTimer); wbFlushTimer = null;
+      wbRemoteLive = {}; wbLocalLiveStroke = null; wbUnsentPts = [];
+      wbPendingLocalIds = {}; wbDeletedIds = {}; wbDrawing = false;
+      Object.values(callPeers).forEach(p => {
+        try { if (p.wbChannel) p.wbChannel.close(); } catch (e) {}
+        try { p.pc.close(); } catch (e) {}
+      });
       callPeers = {};
       if (callLocalStream) { callLocalStream.getTracks().forEach(t => t.stop()); callLocalStream = null; }
       if (callScreenStream) { callScreenStream.getTracks().forEach(t => t.stop()); callScreenStream = null; }
@@ -5176,7 +5264,10 @@
 
       if (fk && FIREBASE_DB_URL) {
         if (endForAll && currentUser && currentUser.Role === "ADMIN") {
-          fetch(fbPath(`calls/${fk}/meta/endedAt`), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Date.now()) }).catch(() => {});
+          fetch(fbPath(`calls/${fk}/meta`), {
+            method: "PATCH", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ endedAt: Date.now(), backupUrl: null, backupUrlAt: null })
+          }).catch(() => {});
           fetch(fbPath(`calls/${fk}/participants`), { method: "DELETE" }).catch(() => {});
         } else if (myId) {
           fetch(fbPath(`calls/${fk}/participants/${myId}`), { method: "DELETE" }).catch(() => {});
@@ -5185,6 +5276,8 @@
       activeCallKey = null; callParticipants = {}; callMeta = {}; callKicked = {};
       const gridEl = document.getElementById("call-video-grid");
       if (gridEl) gridEl.innerHTML = "";
+      document.getElementById("call-diag-bar").classList.add("hidden");
+      document.getElementById("call-backup-banner").classList.add("hidden");
       document.getElementById("call-modal").classList.add("hidden");
       document.getElementById("call-mini-bar").classList.add("hidden");
     }
@@ -5192,7 +5285,10 @@
     function adminForceEndCall(roomKey) {
       if (!currentUser || currentUser.Role !== "ADMIN" || !FIREBASE_DB_URL) return;
       const fk = fbChatKey(roomKey);
-      fetch(fbPath(`calls/${fk}/meta/endedAt`), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Date.now()) }).catch(() => {});
+      fetch(fbPath(`calls/${fk}/meta`), {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endedAt: Date.now(), backupUrl: null, backupUrlAt: null })
+      }).catch(() => {});
       fetch(fbPath(`calls/${fk}/participants`), { method: "DELETE" }).catch(() => {});
       if (activeCallKey === roomKey) endCall(true);
       toast("Call ended for everyone.");
@@ -5250,8 +5346,206 @@
     }
 
     // =========================================================================
-    // [12] COLLABORATIVE WHITEBOARD
+    // [12] COLLABORATIVE WHITEBOARD (INSTANT WEBRTC + FIREBASE SSE FALLBACK)
     // =========================================================================
+    function makeWbStrokeId() {
+      return "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function normalizeWbPt(pt) {
+      const cv = document.getElementById("wb-canvas");
+      const w = (cv && cv.width > 0) ? cv.width : 1;
+      const h = (cv && cv.height > 0) ? cv.height : 1;
+      return [
+        Math.max(0, Math.min(1, +(pt[0] / w).toFixed(4))),
+        Math.max(0, Math.min(1, +(pt[1] / h).toFixed(4)))
+      ];
+    }
+
+    function wbX(s, x, w) { return s && s.norm ? x * w : x; }
+    function wbY(s, y, h) { return s && s.norm ? y * h : y; }
+
+    function attachWbDataChannel(peerObj, dc) {
+      if (!peerObj || !dc) return;
+      peerObj.wbChannel = dc;
+      dc.onmessage = ev => {
+        try {
+          const pkt = JSON.parse(ev.data);
+          if (pkt && pkt.t) handleWbPacket(peerObj.email || peerObj.name || "", pkt);
+        } catch (e) {}
+      };
+    }
+
+    function broadcastWbPacket(pkt) {
+      const raw = JSON.stringify(pkt);
+      Object.values(callPeers).forEach(p => {
+        const dc = p && p.wbChannel;
+        if (dc && dc.readyState === "open") {
+          try { dc.send(raw); } catch (e) {}
+        }
+      });
+    }
+
+    function notifyRemoteBoardActivity(fromName) {
+      if (callViewMode !== "videos") return;
+      const now = Date.now();
+      if (now - wbLastNotifyAt < 10000) return;
+      wbLastNotifyAt = now;
+      const cleanName = String(fromName || "Someone").split("@")[0];
+      toast(`✏️ ${cleanName} is writing on the Whiteboard — tap Board to view.`);
+    }
+
+    function handleWbPacket(fromId, pkt) {
+      if (!pkt || !pkt.t) return;
+      const sender = Object.values(callParticipants).find(p => p && (p.email === fromId || p.id === fromId || p.name === fromId));
+      if (callMeta.boardLocked && sender && sender.role !== "ADMIN") return;
+
+      const cv = document.getElementById("wb-canvas");
+      if (callViewMode !== "videos" && cv && (cv.width === 0 || cv.height === 0)) resizeWbCanvas();
+
+      if (pkt.t === "wb_start" && pkt.id && Array.isArray(pkt.p)) {
+        const st = { id: pkt.id, tool: pkt.tool || "pen", color: pkt.color || "#10B981", size: pkt.size || 3, norm: true, points: [pkt.p] };
+        wbRemoteLive[pkt.id] = st;
+        notifyRemoteBoardActivity((sender && sender.name) || fromId);
+        if (callViewMode !== "videos" && cv) {
+          if (st.tool === "pen" || st.tool === "eraser") drawWbSegment(cv.getContext("2d"), st, pkt.p, pkt.p);
+          else redrawWb();
+        }
+      } else if (pkt.t === "wb_pts" && pkt.id && Array.isArray(pkt.pts) && pkt.pts.length) {
+        const st = wbRemoteLive[pkt.id];
+        if (!st) return;
+        let prev = st.points[st.points.length - 1];
+        st.points.push(...pkt.pts);
+        if (callViewMode !== "videos" && cv) {
+          if (st.tool === "pen" || st.tool === "eraser") {
+            const ctx = cv.getContext("2d");
+            pkt.pts.forEach(pt => {
+              drawWbSegment(ctx, st, prev || pt, pt);
+              prev = pt;
+            });
+          } else {
+            redrawWb();
+          }
+        }
+      } else if (pkt.t === "wb_shape" && pkt.id) {
+        wbRemoteLive[pkt.id] = { id: pkt.id, tool: pkt.tool, color: pkt.color, size: pkt.size, norm: true, x1: pkt.x1, y1: pkt.y1, x2: pkt.x2, y2: pkt.y2 };
+        notifyRemoteBoardActivity((sender && sender.name) || fromId);
+        if (callViewMode !== "videos") redrawWb();
+      } else if (pkt.t === "wb_end" && pkt.stroke) {
+        const st = pkt.stroke;
+        if (st.id) delete wbRemoteLive[st.id];
+        if (st.id && wbDeletedIds[st.id]) return;
+        if (!wbStrokes.some(x => x && x.id && x.id === st.id)) {
+          wbStrokes.push(st);
+        }
+        notifyRemoteBoardActivity((sender && sender.name) || fromId);
+        if (callViewMode !== "videos") redrawWb();
+      } else if (pkt.t === "wb_undo") {
+        if (pkt.id) {
+          wbDeletedIds[pkt.id] = Date.now();
+          delete wbRemoteLive[pkt.id];
+          delete wbPendingLocalIds[pkt.id];
+          wbStrokes = wbStrokes.filter(x => x && x.id !== pkt.id);
+        } else {
+          wbStrokes.pop();
+        }
+        if (callViewMode !== "videos") redrawWb();
+      } else if (pkt.t === "wb_clear") {
+        wbStrokes = [];
+        wbRemoteLive = {};
+        wbPendingLocalIds = {};
+        wbClearedAt = Date.now();
+        if (callViewMode !== "videos") redrawWb();
+      }
+    }
+
+    function stopWbEventSource() {
+      if (wbEventSource) {
+        try { wbEventSource.close(); } catch (e) {}
+        wbEventSource = null;
+      }
+    }
+
+    function startWbEventSource(fk) {
+      stopWbEventSource();
+      if (!FIREBASE_DB_URL || typeof EventSource === "undefined" || !fk) return;
+      try {
+        const es = new EventSource(fbPath(`calls/${fk}/board`));
+        const onMsg = ev => {
+          try {
+            const payload = JSON.parse(ev.data || "{}");
+            const path = String(payload.path || "/");
+            const data = payload.data;
+            if (path === "/") {
+              applyBoardSnapshot(data, Date.now());
+            } else {
+              const key = path.replace(/^\//, "");
+              if (!key || key.includes("/")) return;
+              if (data === null) {
+                const prevLen = wbStrokes.length;
+                wbStrokes = wbStrokes.filter(s => s && s.id !== key && s._fbKey !== key);
+                if (wbStrokes.length !== prevLen && callViewMode !== "videos") redrawWb();
+              } else if (typeof data === "object") {
+                const sid = data.id || key;
+                if (wbDeletedIds[sid] && (Date.now() - wbDeletedIds[sid] < 6000)) return;
+                delete wbPendingLocalIds[sid];
+                const existing = wbStrokes.find(s => s && (s.id === sid || s._fbKey === key));
+                if (existing) {
+                  existing._fbKey = key;
+                } else {
+                  wbStrokes.push({ ...data, id: sid, _fbKey: key });
+                  delete wbRemoteLive[sid];
+                  if (callViewMode !== "videos") redrawWb();
+                }
+              }
+            }
+          } catch (e) {}
+        };
+        es.addEventListener("put", onMsg);
+        es.addEventListener("patch", onMsg);
+        es.onerror = () => {
+          // Silently rely on poll fallback if SSE disconnects or is blocked
+        };
+        wbEventSource = es;
+      } catch (e) {}
+    }
+
+    function applyBoardSnapshot(bData, fetchStartedAt) {
+      if (fetchStartedAt && fetchStartedAt < wbClearedAt) return;
+      const now = Date.now();
+      Object.keys(wbDeletedIds).forEach(id => { if (now - wbDeletedIds[id] > 8000) delete wbDeletedIds[id]; });
+      Object.keys(wbPendingLocalIds).forEach(id => { if (now - wbPendingLocalIds[id] > 8000) delete wbPendingLocalIds[id]; });
+
+      const remoteList = [];
+      if (bData) {
+        const entries = Array.isArray(bData)
+          ? bData.map((v, i) => [String(i), v])
+          : Object.entries(bData);
+        entries.forEach(([k, v]) => {
+          if (!v || typeof v !== "object") return;
+          const sid = v.id || k;
+          if (wbDeletedIds[sid]) return;
+          delete wbPendingLocalIds[sid];
+          remoteList.push({ ...v, id: sid, _fbKey: k });
+        });
+      }
+
+      // Preserve brand-new local strokes that haven't landed in Firebase yet
+      wbStrokes.forEach(ls => {
+        if (ls && ls.id && wbPendingLocalIds[ls.id] && !remoteList.some(rs => rs.id === ls.id)) {
+          remoteList.push(ls);
+        }
+      });
+
+      const oldSig = wbStrokes.map(s => (s && s.id) || "").join("|");
+      const newSig = remoteList.map(s => (s && s.id) || "").join("|");
+      if (oldSig !== newSig) {
+        wbStrokes = remoteList;
+        wbStrokes.forEach(s => { if (s && s.id && wbRemoteLive[s.id]) delete wbRemoteLive[s.id]; });
+        if (callViewMode !== "videos") redrawWb();
+      }
+    }
+
     function setWbTool(t) {
       wbTool = t;
       document.querySelectorAll(".wb-tool-btn[data-tool]").forEach(b => b.classList.toggle("active", b.dataset.tool === t));
@@ -5267,7 +5561,10 @@
       const cv = document.getElementById("wb-canvas");
       if (!wrap || !cv) return;
       const r = wrap.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) { cv.width = r.width; cv.height = r.height; }
+      if (r.width > 0 && r.height > 0 && (cv.width !== Math.round(r.width) || cv.height !== Math.round(r.height))) {
+        cv.width = Math.round(r.width);
+        cv.height = Math.round(r.height);
+      }
     }
     function redrawWb() {
       const cv = document.getElementById("wb-canvas"); if (!cv) return;
@@ -5280,8 +5577,28 @@
         for (let y = 0; y < cv.height; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
       }
       wbStrokes.forEach(s => drawWbStroke(ctx, s));
+      Object.values(wbRemoteLive).forEach(s => drawWbStroke(ctx, s));
+      if (wbLocalLiveStroke) drawWbStroke(ctx, wbLocalLiveStroke);
+    }
+    function drawWbSegment(ctx, s, p1, p2) {
+      if (!ctx || !s || !p1 || !p2) return;
+      const w = ctx.canvas.width || 1, h = ctx.canvas.height || 1;
+      const x1 = wbX(s, p1[0], w), y1 = wbY(s, p1[1], h);
+      const x2 = wbX(s, p2[0], w), y2 = wbY(s, p2[1], h);
+      ctx.save();
+      ctx.strokeStyle = s.tool === "eraser" ? (wbLightTheme ? "#FFFFFF" : "#0B0F0D") : (s.color || "#10B981");
+      ctx.globalAlpha = s.tool === "highlighter" ? 0.35 : 1;
+      ctx.lineWidth = s.tool === "eraser" ? (s.size || 3) * 4 : (s.tool === "highlighter" ? (s.size || 3) * 3 : (s.size || 3));
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 === x2 && y1 === y2 ? x2 + 0.01 : x2, y2);
+      ctx.stroke();
+      ctx.restore();
     }
     function drawWbStroke(ctx, s) {
+      if (!ctx || !s) return;
+      const w = ctx.canvas.width || 1, h = ctx.canvas.height || 1;
       ctx.save();
       ctx.strokeStyle = s.tool === "eraser" ? (wbLightTheme ? "#FFFFFF" : "#0B0F0D") : (s.color || "#10B981");
       ctx.fillStyle = s.color || "#10B981";
@@ -5289,26 +5606,32 @@
       ctx.lineWidth = s.tool === "eraser" ? (s.size || 3) * 4 : (s.tool === "highlighter" ? (s.size || 3) * 3 : (s.size || 3));
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       if ((s.tool === "pen" || s.tool === "highlighter" || s.tool === "eraser") && Array.isArray(s.points) && s.points.length) {
-        ctx.beginPath(); ctx.moveTo(s.points[0][0], s.points[0][1]);
-        s.points.slice(1).forEach(pt => ctx.lineTo(pt[0], pt[1]));
+        ctx.beginPath();
+        const px0 = wbX(s, s.points[0][0], w), py0 = wbY(s, s.points[0][1], h);
+        ctx.moveTo(px0, py0);
+        if (s.points.length === 1) ctx.lineTo(px0 + 0.01, py0);
+        else s.points.slice(1).forEach(pt => ctx.lineTo(wbX(s, pt[0], w), wbY(s, pt[1], h)));
         ctx.stroke();
       } else if (s.tool === "line") {
-        ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(wbX(s, s.x1, w), wbY(s, s.y1, h)); ctx.lineTo(wbX(s, s.x2, w), wbY(s, s.y2, h)); ctx.stroke();
       } else if (s.tool === "rect") {
-        ctx.strokeRect(s.x1, s.y1, s.x2 - s.x1, s.y2 - s.y1);
+        const x1 = wbX(s, s.x1, w), y1 = wbY(s, s.y1, h);
+        ctx.strokeRect(x1, y1, wbX(s, s.x2, w) - x1, wbY(s, s.y2, h) - y1);
       } else if (s.tool === "circle") {
-        const rx = Math.abs(s.x2 - s.x1) / 2, ry = Math.abs(s.y2 - s.y1) / 2;
-        ctx.beginPath(); ctx.ellipse((s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        const x1 = wbX(s, s.x1, w), y1 = wbY(s, s.y1, h), x2 = wbX(s, s.x2, w), y2 = wbY(s, s.y2, h);
+        const rx = Math.abs(x2 - x1) / 2, ry = Math.abs(y2 - y1) / 2;
+        ctx.beginPath(); ctx.ellipse((x1 + x2) / 2, (y1 + y2) / 2, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
       } else if (s.tool === "arrow") {
-        ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
-        const ang = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
-        ctx.beginPath(); ctx.moveTo(s.x2, s.y2);
-        ctx.lineTo(s.x2 - 12 * Math.cos(ang - 0.5), s.y2 - 12 * Math.sin(ang - 0.5));
-        ctx.lineTo(s.x2 - 12 * Math.cos(ang + 0.5), s.y2 - 12 * Math.sin(ang + 0.5));
+        const x1 = wbX(s, s.x1, w), y1 = wbY(s, s.y1, h), x2 = wbX(s, s.x2, w), y2 = wbY(s, s.y2, h);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.beginPath(); ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - 12 * Math.cos(ang - 0.5), y2 - 12 * Math.sin(ang - 0.5));
+        ctx.lineTo(x2 - 12 * Math.cos(ang + 0.5), y2 - 12 * Math.sin(ang + 0.5));
         ctx.closePath(); ctx.fill();
       } else if (s.tool === "text") {
         ctx.font = `bold ${(s.size || 3) * 5 + 8}px system-ui, sans-serif`;
-        ctx.fillText(s.text || "", s.x1, s.y1);
+        ctx.fillText(s.text || "", wbX(s, s.x1, w), wbY(s, s.y1, h));
       }
       ctx.restore();
     }
@@ -5318,54 +5641,165 @@
       const pt = ev.touches ? ev.touches[0] : ev;
       return [pt.clientX - r.left, pt.clientY - r.top];
     }
+    function getWbPosFromEnd(ev) {
+      const cv = document.getElementById("wb-canvas");
+      const r = cv.getBoundingClientRect();
+      const pt = (ev.changedTouches && ev.changedTouches[0]) ? ev.changedTouches[0] : ev;
+      return [pt.clientX - r.left, pt.clientY - r.top];
+    }
+    function flushWbPoints() {
+      wbFlushTimer = null;
+      if (!wbCurrentStrokeId || !wbUnsentPts.length) return;
+      const batch = wbUnsentPts;
+      wbUnsentPts = [];
+      broadcastWbPacket({ t: "wb_pts", id: wbCurrentStrokeId, pts: batch });
+    }
     function bindWbEvents() {
       if (wbEventsBound) return;
       const cv = document.getElementById("wb-canvas"); if (!cv) return;
       wbEventsBound = true;
+      const textInp = document.getElementById("wb-text-input");
+      if (textInp) {
+        textInp.addEventListener("keydown", ev => {
+          if (ev.key === "Enter") { ev.preventDefault(); commitWbText(); }
+          else if (ev.key === "Escape") cancelWbText();
+        });
+      }
       const start = ev => {
         if (currentUser && currentUser.Role !== "ADMIN" && callMeta.boardLocked) return;
         const pos = getWbPos(ev);
-        if (wbTool === "text") { wbPendingTextPos = pos; document.getElementById("wb-text-bar").classList.remove("hidden"); document.getElementById("wb-text-input").focus(); return; }
-        wbDrawing = true; wbStartPos = pos; wbCurrentPoints = [pos];
+        const normPt = normalizeWbPt(pos);
+        if (wbTool === "text") {
+          wbPendingTextPos = normPt;
+          document.getElementById("wb-text-bar").classList.remove("hidden");
+          document.getElementById("wb-text-input").focus();
+          return;
+        }
+        const color = document.getElementById("wb-color").value;
+        const size = Number(document.getElementById("wb-size").value);
+        wbDrawing = true;
+        wbStartPos = normPt;
+        wbCurrentStrokeId = makeWbStrokeId();
+        wbCurrentPoints = [normPt];
+        wbUnsentPts = [];
+        if (wbTool === "pen" || wbTool === "highlighter" || wbTool === "eraser") {
+          wbLocalLiveStroke = { id: wbCurrentStrokeId, tool: wbTool, color, size, norm: true, points: wbCurrentPoints };
+          if (wbTool === "pen" || wbTool === "eraser") drawWbSegment(cv.getContext("2d"), wbLocalLiveStroke, normPt, normPt);
+          else redrawWb();
+          // Stream starting point immediately to connected peers
+          broadcastWbPacket({ t: "wb_start", id: wbCurrentStrokeId, tool: wbTool, color, size, p: normPt });
+        } else {
+          wbLocalLiveStroke = { id: wbCurrentStrokeId, tool: wbTool, color, size, norm: true, x1: normPt[0], y1: normPt[1], x2: normPt[0], y2: normPt[1] };
+        }
       };
       const move = ev => {
         if (!wbDrawing) return;
         ev.preventDefault();
-        const pos = getWbPos(ev);
+        const normPt = normalizeWbPt(getWbPos(ev));
+        const color = document.getElementById("wb-color").value;
+        const size = Number(document.getElementById("wb-size").value);
         if (wbTool === "pen" || wbTool === "highlighter" || wbTool === "eraser") {
-          wbCurrentPoints.push(pos); redrawWb();
-          drawWbStroke(cv.getContext("2d"), { tool: wbTool, color: document.getElementById("wb-color").value, size: Number(document.getElementById("wb-size").value), points: wbCurrentPoints });
+          const prev = wbCurrentPoints[wbCurrentPoints.length - 1];
+          if (prev && prev[0] === normPt[0] && prev[1] === normPt[1]) return;
+          wbCurrentPoints.push(normPt);
+          wbUnsentPts.push(normPt);
+          if (wbTool === "pen" || wbTool === "eraser") drawWbSegment(cv.getContext("2d"), wbLocalLiveStroke, prev, normPt);
+          else redrawWb();
+          // Throttle streaming to ~25ms so ink appears live with tiny packets
+          if (!wbFlushTimer) wbFlushTimer = setTimeout(flushWbPoints, 25);
         } else {
+          wbLocalLiveStroke = { id: wbCurrentStrokeId, tool: wbTool, color, size, norm: true, x1: wbStartPos[0], y1: wbStartPos[1], x2: normPt[0], y2: normPt[1] };
           redrawWb();
-          drawWbStroke(cv.getContext("2d"), { tool: wbTool, color: document.getElementById("wb-color").value, size: Number(document.getElementById("wb-size").value), x1: wbStartPos[0], y1: wbStartPos[1], x2: pos[0], y2: pos[1] });
+          const now = Date.now();
+          if (now - wbLastShapeSentAt >= 30) {
+            wbLastShapeSentAt = now;
+            broadcastWbPacket({ t: "wb_shape", ...wbLocalLiveStroke });
+          }
         }
       };
       const end = ev => {
         if (!wbDrawing) return;
         wbDrawing = false;
-        const pos = ev.changedTouches ? [ev.changedTouches[0].clientX - cv.getBoundingClientRect().left, ev.changedTouches[0].clientY - cv.getBoundingClientRect().top] : getWbPos(ev);
-        const st = { tool: wbTool, color: document.getElementById("wb-color").value, size: Number(document.getElementById("wb-size").value) };
-        if (wbTool === "pen" || wbTool === "highlighter" || wbTool === "eraser") st.points = wbCurrentPoints;
-        else { st.x1 = wbStartPos[0]; st.y1 = wbStartPos[1]; st.x2 = pos[0]; st.y2 = pos[1]; }
+        clearTimeout(wbFlushTimer); wbFlushTimer = null;
+        wbUnsentPts = [];
+        const normEnd = normalizeWbPt(getWbPosFromEnd(ev));
+        const st = {
+          id: wbCurrentStrokeId || makeWbStrokeId(),
+          tool: wbTool,
+          color: document.getElementById("wb-color").value,
+          size: Number(document.getElementById("wb-size").value),
+          norm: true
+        };
+        if (wbTool === "pen" || wbTool === "highlighter" || wbTool === "eraser") {
+          const last = wbCurrentPoints[wbCurrentPoints.length - 1];
+          if (!last || last[0] !== normEnd[0] || last[1] !== normEnd[1]) wbCurrentPoints.push(normEnd);
+          st.points = wbCurrentPoints;
+        } else {
+          st.x1 = wbStartPos[0]; st.y1 = wbStartPos[1];
+          st.x2 = normEnd[0]; st.y2 = normEnd[1];
+        }
+        wbLocalLiveStroke = null;
+        wbCurrentStrokeId = "";
         pushWbStroke(st);
       };
       cv.addEventListener("mousedown", start); cv.addEventListener("mousemove", move); window.addEventListener("mouseup", end);
       cv.addEventListener("touchstart", start, { passive: false }); cv.addEventListener("touchmove", move, { passive: false }); cv.addEventListener("touchend", end);
     }
     function pushWbStroke(st) {
-      wbStrokes.push(st); redrawWb();
-      if (activeCallKey && FIREBASE_DB_URL) fetch(fbPath(`calls/${fbChatKey(activeCallKey)}/board`), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(st) }).catch(() => {});
+      if (!st.id) st.id = makeWbStrokeId();
+      st._fbKey = st.id;
+      wbStrokes.push(st);
+      wbPendingLocalIds[st.id] = Date.now();
+      redrawWb();
+      // Instant commit broadcast to all connected peers
+      broadcastWbPacket({ t: "wb_end", stroke: st });
+      // Persist to Firebase keyed by stroke ID so Undo/SSE never overwrite concurrent strokes
+      if (activeCallKey && FIREBASE_DB_URL) {
+        const clean = { ...st };
+        delete clean._fbKey;
+        fetch(fbPath(`calls/${fbChatKey(activeCallKey)}/board/${st.id}`), {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(clean)
+        }).catch(() => {});
+      }
     }
     function commitWbText() {
       const txt = document.getElementById("wb-text-input").value.trim();
-      if (txt && wbPendingTextPos) pushWbStroke({ tool: "text", color: document.getElementById("wb-color").value, size: Number(document.getElementById("wb-size").value), x1: wbPendingTextPos[0], y1: wbPendingTextPos[1], text: txt });
+      if (txt && wbPendingTextPos) {
+        pushWbStroke({
+          id: makeWbStrokeId(),
+          tool: "text",
+          color: document.getElementById("wb-color").value,
+          size: Number(document.getElementById("wb-size").value),
+          norm: true,
+          x1: wbPendingTextPos[0],
+          y1: wbPendingTextPos[1],
+          text: txt
+        });
+      }
       cancelWbText();
     }
     function cancelWbText() { wbPendingTextPos = null; document.getElementById("wb-text-input").value = ""; document.getElementById("wb-text-bar").classList.add("hidden"); }
     function wbUndo() {
       if (currentUser && currentUser.Role !== "ADMIN" && callMeta.boardLocked) return;
-      wbStrokes.pop(); redrawWb();
-      if (activeCallKey && FIREBASE_DB_URL) fetch(fbPath(`calls/${fbChatKey(activeCallKey)}/board`), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(wbStrokes) }).catch(() => {});
+      if (!wbStrokes.length) return;
+      const removed = wbStrokes.pop();
+      redrawWb();
+      if (removed && removed.id) {
+        wbDeletedIds[removed.id] = Date.now();
+        delete wbPendingLocalIds[removed.id];
+        broadcastWbPacket({ t: "wb_undo", id: removed.id });
+        if (activeCallKey && FIREBASE_DB_URL) {
+          const fk = fbChatKey(activeCallKey);
+          const delKey = removed._fbKey || (!/^\d+$/.test(removed.id) ? removed.id : "");
+          if (delKey) {
+            fetch(fbPath(`calls/${fk}/board/${delKey}`), { method: "DELETE" }).catch(() => {});
+          } else {
+            const map = {};
+            wbStrokes.forEach(s => { if (s && s.id) { const c = { ...s }; delete c._fbKey; map[s.id] = c; } });
+            fetch(fbPath(`calls/${fk}/board`), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(map) }).catch(() => {});
+          }
+        }
+      }
     }
     function wbClear() {
       if (currentUser && currentUser.Role !== "ADMIN" && callMeta.boardLocked) return;
@@ -5378,7 +5812,12 @@
         return;
       }
       wbConfirmClearUntil = 0; btn.textContent = "🗑 Clear";
-      wbStrokes = []; redrawWb();
+      wbStrokes = [];
+      wbRemoteLive = {};
+      wbPendingLocalIds = {};
+      wbClearedAt = Date.now();
+      redrawWb();
+      broadcastWbPacket({ t: "wb_clear" });
       if (activeCallKey && FIREBASE_DB_URL) fetch(fbPath(`calls/${fbChatKey(activeCallKey)}/board`), { method: "DELETE" }).catch(() => {});
     }
     function wbDownloadPng() {
