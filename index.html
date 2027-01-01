@@ -393,6 +393,13 @@
     .call-stage.mode-board .call-video-grid { display: none; }
     .call-stage.mode-videos .wb-wrap { display: none; }
     @media (max-width: 860px) { .call-stage.mode-split { grid-template-columns: 1fr; grid-template-rows: 175px 1fr; } }
+    @media (max-width: 640px) {
+      .call-modal-card { height: 94dvh; max-height: 94dvh; padding: 10px 10px 14px; }
+      .call-stage.mode-split { grid-template-rows: 118px 1fr; }
+      .call-stage.mode-split .call-video-tile { min-height: 104px; aspect-ratio: auto; }
+      .wb-toolbar { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: thin; }
+      .wb-toolbar > * { flex-shrink: 0; }
+    }
 
     .call-video-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -485,7 +492,7 @@
       color: var(--text); font-size: 0.76rem; font-weight: 600; cursor: pointer;
     }
     .wb-tool-btn.active { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
-    .wb-toolbar.wb-locked button:not([onclick="wbDownloadPng()"]),
+    .wb-toolbar.wb-locked button:not([onclick="wbDownloadPng()"]):not([data-tool="pan"]),
     .wb-toolbar.wb-locked input { opacity: 0.4; pointer-events: none; }
     .wb-locked-banner {
       padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
@@ -493,10 +500,28 @@
     }
     .wb-text-bar { display: flex; gap: 6px; align-items: center; }
     .wb-canvas-wrap {
-      flex: 1; min-height: 220px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); position: relative;
-      background: #0B0F0D;
+      flex: 1; min-height: 240px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); position: relative;
+      background: #0B0F0D; user-select: none; -webkit-user-select: none;
     }
     .wb-canvas-wrap canvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+    .wb-canvas-wrap canvas.wb-pan-cursor { cursor: grab; }
+    .wb-canvas-wrap canvas.wb-pan-cursor:active { cursor: grabbing; }
+    .wb-nav-overlay {
+      position: absolute; bottom: 8px; inset-inline-end: 8px; z-index: 6;
+      display: flex; align-items: center; gap: 3px; flex-wrap: nowrap;
+      padding: 4px 5px; border-radius: 10px;
+      background: rgba(10, 12, 11, 0.76); backdrop-filter: blur(8px);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .wb-nav-btn {
+      min-width: 26px; height: 26px; padding: 0 6px; border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06);
+      color: var(--text); font-size: 0.76rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+    }
+    .wb-nav-btn:hover, .wb-nav-btn:active { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .wb-nav-zoom-lbl { font-family: var(--font-mono); font-size: 0.68rem; color: var(--emerald); padding: 0 4px; }
 
     /* Toast & Footer */
     .toast {
@@ -1360,6 +1385,7 @@
         <div class="wb-wrap hidden" id="wb-wrap">
           <div class="wb-toolbar" id="wb-toolbar">
             <button type="button" class="wb-tool-btn active" data-tool="pen" onclick="setWbTool('pen')">✏️ Pen</button>
+            <button type="button" class="wb-tool-btn" data-tool="pan" onclick="setWbTool('pan')" title="Pan / Move Board (or use 2 fingers)">✋ Move</button>
             <button type="button" class="wb-tool-btn" data-tool="highlighter" onclick="setWbTool('highlighter')">🖍 Hi-Light</button>
             <button type="button" class="wb-tool-btn" data-tool="eraser" onclick="setWbTool('eraser')">🧽 Erase</button>
             <button type="button" class="wb-tool-btn" data-tool="line" onclick="setWbTool('line')">📏 Line</button>
@@ -1383,6 +1409,17 @@
           <div class="wb-locked-banner hidden" id="wb-locked-banner">🔒 Whiteboard is locked by the Leader (view only)</div>
           <div class="wb-canvas-wrap" id="wb-canvas-wrap">
             <canvas id="wb-canvas"></canvas>
+            <!-- Floating Pan & Zoom Mini-Controls (usable even when board is locked) -->
+            <div class="wb-nav-overlay" dir="ltr" aria-label="Whiteboard navigation">
+              <button type="button" class="wb-nav-btn" onclick="wbZoomAt(0.8)" title="Zoom Out">−</button>
+              <button type="button" class="wb-nav-btn wb-nav-zoom-lbl" id="wb-zoom-badge" onclick="wbResetView(false)" title="Reset / Fit View">Fit</button>
+              <button type="button" class="wb-nav-btn" onclick="wbZoomAt(1.25)" title="Zoom In">+</button>
+              <span style="width:1px; height:16px; background:rgba(255,255,255,0.14); margin:0 2px;"></span>
+              <button type="button" class="wb-nav-btn" onclick="wbPanBy(110, 0)" title="Move Left">←</button>
+              <button type="button" class="wb-nav-btn" onclick="wbPanBy(0, 110)" title="Move Up">↑</button>
+              <button type="button" class="wb-nav-btn" onclick="wbPanBy(0, -110)" title="Move Down">↓</button>
+              <button type="button" class="wb-nav-btn" onclick="wbPanBy(-110, 0)" title="Move Right">→</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1696,6 +1733,22 @@
     let wbEventSource = null;
     let wbLastNotifyAt = 0;
     let wbBoardFetchSeq = 0;
+    // Fixed logical world dimensions so drawings never squish between desktop and portrait phone
+    const WB_WORLD_W = 1000;
+    const WB_WORLD_H = 625;
+    const WB_MIN_ZOOM = 0.25;
+    const WB_MAX_ZOOM = 4.0;
+    let wbCam = { x: 0, y: 0, zoom: 1 };
+    let wbCamInitialized = false;
+    let wbCamAutoFit = true;
+    let wbPanning = false;
+    let wbPanStart = null;
+    let wbPinching = false;
+    let wbPinchStartDist = 0;
+    let wbPinchStartMid = null;
+    let wbPinchStartCam = null;
+    let wbBlockDrawUntilRelease = false;
+    let wbSpaceDown = false;
 
     // Persist application state immediately to localStorage
     function saveState() {
@@ -4547,9 +4600,10 @@
       renderCallVideoGrid();
       clearInterval(callTimerInterval);
       callTimerInterval = setInterval(updateCallTimerDisplay, 1000);
-      // Reset whiteboard live buffers and open instant Firebase SSE stream as fallback/persistence
+      // Reset whiteboard live buffers and camera auto-fit when entering a call
       wbStrokes = []; wbRemoteLive = {}; wbLocalLiveStroke = null;
       wbPendingLocalIds = {}; wbDeletedIds = {}; wbClearedAt = 0;
+      wbCamInitialized = false; wbCamAutoFit = true;
       startWbEventSource(fk);
       clearInterval(callPollTimer);
       pollActiveCallState();
@@ -5202,6 +5256,8 @@
       const boardLockedForMe = currentUser && currentUser.Role !== "ADMIN" && !!m.boardLocked;
       document.getElementById("wb-toolbar").classList.toggle("wb-locked", boardLockedForMe);
       document.getElementById("wb-locked-banner").classList.toggle("hidden", !boardLockedForMe);
+      const cv = document.getElementById("wb-canvas");
+      if (cv) cv.classList.toggle("wb-pan-cursor", wbTool === "pan" || boardLockedForMe || wbSpaceDown);
     }
     function leaderSendCmd(pid, type) {
       if (!activeCallKey || !currentUser || currentUser.Role !== "ADMIN" || !FIREBASE_DB_URL) return;
@@ -5352,18 +5408,107 @@
       return "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
     }
 
-    function normalizeWbPt(pt) {
+    // Clamp HiDPI pixel ratio for sharp mobile rendering without excessive GPU memory
+    function getWbDpr() {
+      return Math.min(window.devicePixelRatio || 1, 2);
+    }
+
+    // Apply current camera pan/zoom transform on top of canvas device pixel ratio
+    function applyWbTransform(ctx) {
+      const dpr = getWbDpr();
+      ctx.setTransform(dpr * wbCam.zoom, 0, 0, dpr * wbCam.zoom, dpr * wbCam.x, dpr * wbCam.y);
+    }
+
+    // Keep the board inside generous writable margins (extra space down, left, and right)
+    function clampWbCam() {
       const cv = document.getElementById("wb-canvas");
-      const w = (cv && cv.width > 0) ? cv.width : 1;
-      const h = (cv && cv.height > 0) ? cv.height : 1;
+      const r = cv ? cv.getBoundingClientRect() : { width: 600, height: 400 };
+      const vw = r.width || 600;
+      const vh = r.height || 400;
+      const z = wbCam.zoom;
+      const minWX = -500, maxWX = WB_WORLD_W + 700;
+      const minWY = -300, maxWY = WB_WORLD_H + 1400;
+      wbCam.x = Math.max(vw * 0.15 - maxWX * z, Math.min(vw * 0.85 - minWX * z, wbCam.x));
+      wbCam.y = Math.max(vh * 0.15 - maxWY * z, Math.min(vh * 0.85 - minWY * z, wbCam.y));
+    }
+
+    function updateWbZoomBadge() {
+      const el = document.getElementById("wb-zoom-badge");
+      if (!el) return;
+      el.textContent = wbCamAutoFit ? "Fit" : Math.round(wbCam.zoom * 100) + "%";
+    }
+
+    // Fit the full 1000x625 main writing frame cleanly without distorting aspect ratio
+    function wbResetView(silent) {
+      const cv = document.getElementById("wb-canvas");
+      const wrap = document.getElementById("wb-canvas-wrap");
+      const r = wrap ? wrap.getBoundingClientRect() : (cv ? cv.getBoundingClientRect() : null);
+      if (!r || r.width <= 0 || r.height <= 0) return;
+      const pad = 12;
+      const scaleX = Math.max(0.1, (r.width - pad)) / WB_WORLD_W;
+      const scaleY = Math.max(0.1, (r.height - pad)) / WB_WORLD_H;
+      wbCam.zoom = Math.max(WB_MIN_ZOOM, Math.min(WB_MAX_ZOOM, Math.min(scaleX, scaleY)));
+      wbCam.x = (r.width - WB_WORLD_W * wbCam.zoom) / 2;
+      // On tall portrait phones, anchor near the top so users immediately have room to scroll down
+      if (r.height > r.width * 1.15) {
+        wbCam.y = 14;
+      } else {
+        wbCam.y = (r.height - WB_WORLD_H * wbCam.zoom) / 2;
+      }
+      wbCamInitialized = true;
+      wbCamAutoFit = true;
+      clampWbCam();
+      updateWbZoomBadge();
+      if (!silent) redrawWb();
+    }
+
+    // Zoom around a given canvas CSS coordinate (or center when triggered by +/- buttons)
+    function wbZoomAt(factor, centerX, centerY) {
+      const cv = document.getElementById("wb-canvas");
+      const r = cv ? cv.getBoundingClientRect() : { width: 600, height: 400 };
+      const cx = centerX !== undefined ? centerX : r.width / 2;
+      const cy = centerY !== undefined ? centerY : r.height / 2;
+      const oldZ = wbCam.zoom;
+      const newZ = Math.max(WB_MIN_ZOOM, Math.min(WB_MAX_ZOOM, oldZ * factor));
+      if (Math.abs(newZ - oldZ) < 0.0001) return;
+      const wx = (cx - wbCam.x) / oldZ;
+      const wy = (cy - wbCam.y) / oldZ;
+      wbCam.zoom = newZ;
+      wbCam.x = cx - wx * newZ;
+      wbCam.y = cy - wy * newZ;
+      wbCamAutoFit = false;
+      clampWbCam();
+      updateWbZoomBadge();
+      redrawWb();
+    }
+
+    // Shift viewport by CSS pixel deltas (e.g. from floating arrow buttons)
+    function wbPanBy(dx, dy) {
+      wbCam.x += dx;
+      wbCam.y += dy;
+      wbCamAutoFit = false;
+      clampWbCam();
+      redrawWb();
+    }
+
+    // Convert screen CSS coordinates inside canvas to logical world coordinates
+    function screenToWbWorld(screenPt) {
       return [
-        Math.max(0, Math.min(1, +(pt[0] / w).toFixed(4))),
-        Math.max(0, Math.min(1, +(pt[1] / h).toFixed(4)))
+        (screenPt[0] - wbCam.x) / wbCam.zoom,
+        (screenPt[1] - wbCam.y) / wbCam.zoom
       ];
     }
 
-    function wbX(s, x, w) { return s && s.norm ? x * w : x; }
-    function wbY(s, y, h) { return s && s.norm ? y * h : y; }
+    // Normalize world point relative to WB_WORLD_W/H while allowing extended writing margins
+    function normalizeWbPt(screenPt) {
+      const w = screenToWbWorld(screenPt);
+      const nx = Math.max(-0.5, Math.min(1.7, w[0] / WB_WORLD_W));
+      const ny = Math.max(-0.3, Math.min(3.25, w[1] / WB_WORLD_H));
+      return [+(nx.toFixed(4)), +(ny.toFixed(4))];
+    }
+
+    function wbX(s, x) { return s && s.norm ? x * WB_WORLD_W : x; }
+    function wbY(s, y) { return s && s.norm ? y * WB_WORLD_H : y; }
 
     function attachWbDataChannel(peerObj, dc) {
       if (!peerObj || !dc) return;
@@ -5408,8 +5553,11 @@
         wbRemoteLive[pkt.id] = st;
         notifyRemoteBoardActivity((sender && sender.name) || fromId);
         if (callViewMode !== "videos" && cv) {
-          if (st.tool === "pen" || st.tool === "eraser") drawWbSegment(cv.getContext("2d"), st, pkt.p, pkt.p);
-          else redrawWb();
+          if (st.tool === "pen" || st.tool === "eraser") {
+            const ctx = cv.getContext("2d");
+            applyWbTransform(ctx);
+            drawWbSegment(ctx, st, pkt.p, pkt.p);
+          } else redrawWb();
         }
       } else if (pkt.t === "wb_pts" && pkt.id && Array.isArray(pkt.pts) && pkt.pts.length) {
         const st = wbRemoteLive[pkt.id];
@@ -5419,6 +5567,7 @@
         if (callViewMode !== "videos" && cv) {
           if (st.tool === "pen" || st.tool === "eraser") {
             const ctx = cv.getContext("2d");
+            applyWbTransform(ctx);
             pkt.pts.forEach(pt => {
               drawWbSegment(ctx, st, prev || pt, pt);
               prev = pt;
@@ -5549,6 +5698,9 @@
     function setWbTool(t) {
       wbTool = t;
       document.querySelectorAll(".wb-tool-btn[data-tool]").forEach(b => b.classList.toggle("active", b.dataset.tool === t));
+      const cv = document.getElementById("wb-canvas");
+      const lockedForMe = currentUser && currentUser.Role !== "ADMIN" && !!callMeta.boardLocked;
+      if (cv) cv.classList.toggle("wb-pan-cursor", t === "pan" || lockedForMe || wbSpaceDown);
       if (t !== "text") cancelWbText();
     }
     function toggleWbTheme() {
@@ -5561,30 +5713,67 @@
       const cv = document.getElementById("wb-canvas");
       if (!wrap || !cv) return;
       const r = wrap.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0 && (cv.width !== Math.round(r.width) || cv.height !== Math.round(r.height))) {
-        cv.width = Math.round(r.width);
-        cv.height = Math.round(r.height);
+      if (r.width <= 0 || r.height <= 0) return;
+      const dpr = getWbDpr();
+      const targetW = Math.round(r.width * dpr);
+      const targetH = Math.round(r.height * dpr);
+      const changed = cv.width !== targetW || cv.height !== targetH;
+      if (changed) {
+        cv.width = targetW;
+        cv.height = targetH;
+      }
+      if (!wbCamInitialized || (changed && wbCamAutoFit)) {
+        wbResetView(true);
+      } else {
+        clampWbCam();
+        updateWbZoomBadge();
       }
     }
     function redrawWb() {
       const cv = document.getElementById("wb-canvas"); if (!cv) return;
       const ctx = cv.getContext("2d");
+      const dpr = getWbDpr();
+      const vw = cv.width / dpr;
+      const vh = cv.height / dpr;
+
+      // Clear full screen backing store before applying world camera transform
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = wbLightTheme ? "#FFFFFF" : "#0B0F0D";
       ctx.fillRect(0, 0, cv.width, cv.height);
-      if (wbLightTheme) {
-        ctx.strokeStyle = "rgba(0,0,0,0.08)"; ctx.lineWidth = 1;
-        for (let x = 0; x < cv.width; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
-        for (let y = 0; y < cv.height; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
-      }
+
+      applyWbTransform(ctx);
+      const left = (-wbCam.x) / wbCam.zoom;
+      const top = (-wbCam.y) / wbCam.zoom;
+      const right = (vw - wbCam.x) / wbCam.zoom;
+      const bottom = (vh - wbCam.y) / wbCam.zoom;
+
+      // Draw world-aligned grid so panning and zooming give crisp spatial feedback
+      const step = 40;
+      const startX = Math.floor(left / step) * step;
+      const startY = Math.floor(top / step) * step;
+      ctx.strokeStyle = wbLightTheme ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.035)";
+      ctx.lineWidth = Math.max(0.8, 1 / wbCam.zoom);
+      ctx.beginPath();
+      for (let x = startX; x <= right; x += step) { ctx.moveTo(x, top); ctx.lineTo(x, bottom); }
+      for (let y = startY; y <= bottom; y += step) { ctx.moveTo(left, y); ctx.lineTo(right, y); }
+      ctx.stroke();
+
+      // Faint dashed guide framing the main 1000x625 board sheet
+      ctx.save();
+      ctx.strokeStyle = wbLightTheme ? "rgba(16,185,129,0.45)" : "rgba(16,185,129,0.28)";
+      ctx.lineWidth = Math.max(1.2, 1.5 / wbCam.zoom);
+      ctx.setLineDash([8 / wbCam.zoom, 6 / wbCam.zoom]);
+      ctx.strokeRect(0, 0, WB_WORLD_W, WB_WORLD_H);
+      ctx.restore();
+
       wbStrokes.forEach(s => drawWbStroke(ctx, s));
       Object.values(wbRemoteLive).forEach(s => drawWbStroke(ctx, s));
       if (wbLocalLiveStroke) drawWbStroke(ctx, wbLocalLiveStroke);
     }
     function drawWbSegment(ctx, s, p1, p2) {
       if (!ctx || !s || !p1 || !p2) return;
-      const w = ctx.canvas.width || 1, h = ctx.canvas.height || 1;
-      const x1 = wbX(s, p1[0], w), y1 = wbY(s, p1[1], h);
-      const x2 = wbX(s, p2[0], w), y2 = wbY(s, p2[1], h);
+      const x1 = wbX(s, p1[0]), y1 = wbY(s, p1[1]);
+      const x2 = wbX(s, p2[0]), y2 = wbY(s, p2[1]);
       ctx.save();
       ctx.strokeStyle = s.tool === "eraser" ? (wbLightTheme ? "#FFFFFF" : "#0B0F0D") : (s.color || "#10B981");
       ctx.globalAlpha = s.tool === "highlighter" ? 0.35 : 1;
@@ -5598,7 +5787,6 @@
     }
     function drawWbStroke(ctx, s) {
       if (!ctx || !s) return;
-      const w = ctx.canvas.width || 1, h = ctx.canvas.height || 1;
       ctx.save();
       ctx.strokeStyle = s.tool === "eraser" ? (wbLightTheme ? "#FFFFFF" : "#0B0F0D") : (s.color || "#10B981");
       ctx.fillStyle = s.color || "#10B981";
@@ -5607,22 +5795,22 @@
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       if ((s.tool === "pen" || s.tool === "highlighter" || s.tool === "eraser") && Array.isArray(s.points) && s.points.length) {
         ctx.beginPath();
-        const px0 = wbX(s, s.points[0][0], w), py0 = wbY(s, s.points[0][1], h);
+        const px0 = wbX(s, s.points[0][0]), py0 = wbY(s, s.points[0][1]);
         ctx.moveTo(px0, py0);
         if (s.points.length === 1) ctx.lineTo(px0 + 0.01, py0);
-        else s.points.slice(1).forEach(pt => ctx.lineTo(wbX(s, pt[0], w), wbY(s, pt[1], h)));
+        else s.points.slice(1).forEach(pt => ctx.lineTo(wbX(s, pt[0]), wbY(s, pt[1])));
         ctx.stroke();
       } else if (s.tool === "line") {
-        ctx.beginPath(); ctx.moveTo(wbX(s, s.x1, w), wbY(s, s.y1, h)); ctx.lineTo(wbX(s, s.x2, w), wbY(s, s.y2, h)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(wbX(s, s.x1), wbY(s, s.y1)); ctx.lineTo(wbX(s, s.x2), wbY(s, s.y2)); ctx.stroke();
       } else if (s.tool === "rect") {
-        const x1 = wbX(s, s.x1, w), y1 = wbY(s, s.y1, h);
-        ctx.strokeRect(x1, y1, wbX(s, s.x2, w) - x1, wbY(s, s.y2, h) - y1);
+        const x1 = wbX(s, s.x1), y1 = wbY(s, s.y1);
+        ctx.strokeRect(x1, y1, wbX(s, s.x2) - x1, wbY(s, s.y2) - y1);
       } else if (s.tool === "circle") {
-        const x1 = wbX(s, s.x1, w), y1 = wbY(s, s.y1, h), x2 = wbX(s, s.x2, w), y2 = wbY(s, s.y2, h);
+        const x1 = wbX(s, s.x1), y1 = wbY(s, s.y1), x2 = wbX(s, s.x2), y2 = wbY(s, s.y2);
         const rx = Math.abs(x2 - x1) / 2, ry = Math.abs(y2 - y1) / 2;
         ctx.beginPath(); ctx.ellipse((x1 + x2) / 2, (y1 + y2) / 2, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
       } else if (s.tool === "arrow") {
-        const x1 = wbX(s, s.x1, w), y1 = wbY(s, s.y1, h), x2 = wbX(s, s.x2, w), y2 = wbY(s, s.y2, h);
+        const x1 = wbX(s, s.x1), y1 = wbY(s, s.y1), x2 = wbX(s, s.x2), y2 = wbY(s, s.y2);
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
         const ang = Math.atan2(y2 - y1, x2 - x1);
         ctx.beginPath(); ctx.moveTo(x2, y2);
@@ -5631,7 +5819,7 @@
         ctx.closePath(); ctx.fill();
       } else if (s.tool === "text") {
         ctx.font = `bold ${(s.size || 3) * 5 + 8}px system-ui, sans-serif`;
-        ctx.fillText(s.text || "", wbX(s, s.x1, w), wbY(s, s.y1, h));
+        ctx.fillText(s.text || "", wbX(s, s.x1), wbY(s, s.y1));
       }
       ctx.restore();
     }
@@ -5640,6 +5828,16 @@
       const r = cv.getBoundingClientRect();
       const pt = ev.touches ? ev.touches[0] : ev;
       return [pt.clientX - r.left, pt.clientY - r.top];
+    }
+    function getWbTouchPair(ev) {
+      const cv = document.getElementById("wb-canvas");
+      const r = cv.getBoundingClientRect();
+      const t0 = ev.touches[0], t1 = ev.touches[1];
+      const p0 = [t0.clientX - r.left, t0.clientY - r.top];
+      const p1 = [t1.clientX - r.left, t1.clientY - r.top];
+      const dist = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+      const mid = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
+      return { dist, mid };
     }
     function getWbPosFromEnd(ev) {
       const cv = document.getElementById("wb-canvas");
@@ -5654,6 +5852,19 @@
       wbUnsentPts = [];
       broadcastWbPacket({ t: "wb_pts", id: wbCurrentStrokeId, pts: batch });
     }
+    // Cancel an in-progress accidental stroke cleanly when a 2-finger pinch begins
+    function cancelActiveLocalWbStroke() {
+      if (!wbDrawing) return;
+      clearTimeout(wbFlushTimer); wbFlushTimer = null;
+      wbDrawing = false;
+      wbUnsentPts = [];
+      if (wbCurrentStrokeId) {
+        broadcastWbPacket({ t: "wb_undo", id: wbCurrentStrokeId });
+      }
+      wbLocalLiveStroke = null;
+      wbCurrentStrokeId = "";
+      redrawWb();
+    }
     function bindWbEvents() {
       if (wbEventsBound) return;
       const cv = document.getElementById("wb-canvas"); if (!cv) return;
@@ -5665,9 +5876,44 @@
           else if (ev.key === "Escape") cancelWbText();
         });
       }
+      window.addEventListener("keydown", ev => {
+        if (ev.code === "Space" && activeCallKey && callViewMode !== "videos" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+          wbSpaceDown = true;
+          cv.classList.add("wb-pan-cursor");
+        }
+      });
+      window.addEventListener("keyup", ev => {
+        if (ev.code === "Space") {
+          wbSpaceDown = false;
+          const lockedForMe = currentUser && currentUser.Role !== "ADMIN" && !!callMeta.boardLocked;
+          cv.classList.toggle("wb-pan-cursor", wbTool === "pan" || lockedForMe);
+        }
+      });
       const start = ev => {
-        if (currentUser && currentUser.Role !== "ADMIN" && callMeta.boardLocked) return;
+        // Two-finger pinch-to-zoom and drag-pan works anytime on phones/tablets
+        if (ev.touches && ev.touches.length >= 2) {
+          ev.preventDefault();
+          cancelActiveLocalWbStroke();
+          wbPanning = false;
+          wbBlockDrawUntilRelease = true;
+          const pair = getWbTouchPair(ev);
+          wbPinching = true;
+          wbPinchStartDist = pair.dist;
+          wbPinchStartMid = pair.mid;
+          wbPinchStartCam = { ...wbCam };
+          return;
+        }
+        if (wbBlockDrawUntilRelease) return;
+
+        const isLocked = currentUser && currentUser.Role !== "ADMIN" && !!callMeta.boardLocked;
         const pos = getWbPos(ev);
+        const wantPan = wbTool === "pan" || wbSpaceDown || isLocked || (ev.button === 1);
+        if (wantPan) {
+          if (ev.cancelable) ev.preventDefault();
+          wbPanning = true;
+          wbPanStart = { sx: pos[0], sy: pos[1], cx: wbCam.x, cy: wbCam.y };
+          return;
+        }
         const normPt = normalizeWbPt(pos);
         if (wbTool === "text") {
           wbPendingTextPos = normPt;
@@ -5684,8 +5930,11 @@
         wbUnsentPts = [];
         if (wbTool === "pen" || wbTool === "highlighter" || wbTool === "eraser") {
           wbLocalLiveStroke = { id: wbCurrentStrokeId, tool: wbTool, color, size, norm: true, points: wbCurrentPoints };
-          if (wbTool === "pen" || wbTool === "eraser") drawWbSegment(cv.getContext("2d"), wbLocalLiveStroke, normPt, normPt);
-          else redrawWb();
+          if (wbTool === "pen" || wbTool === "eraser") {
+            const ctx = cv.getContext("2d");
+            applyWbTransform(ctx);
+            drawWbSegment(ctx, wbLocalLiveStroke, normPt, normPt);
+          } else redrawWb();
           // Stream starting point immediately to connected peers
           broadcastWbPacket({ t: "wb_start", id: wbCurrentStrokeId, tool: wbTool, color, size, p: normPt });
         } else {
@@ -5693,8 +5942,35 @@
         }
       };
       const move = ev => {
+        if (ev.touches && ev.touches.length >= 2 && wbPinching) {
+          ev.preventDefault();
+          const pair = getWbTouchPair(ev);
+          const scale = pair.dist / wbPinchStartDist;
+          const newZ = Math.max(WB_MIN_ZOOM, Math.min(WB_MAX_ZOOM, wbPinchStartCam.zoom * scale));
+          // Anchor zoom smoothly at the midpoint between the two fingers
+          const wx = (wbPinchStartMid[0] - wbPinchStartCam.x) / wbPinchStartCam.zoom;
+          const wy = (wbPinchStartMid[1] - wbPinchStartCam.y) / wbPinchStartCam.zoom;
+          wbCam.zoom = newZ;
+          wbCam.x = pair.mid[0] - wx * newZ;
+          wbCam.y = pair.mid[1] - wy * newZ;
+          wbCamAutoFit = false;
+          clampWbCam();
+          updateWbZoomBadge();
+          redrawWb();
+          return;
+        }
+        if (wbPanning && wbPanStart) {
+          if (ev.cancelable) ev.preventDefault();
+          const pos = getWbPos(ev);
+          wbCam.x = wbPanStart.cx + (pos[0] - wbPanStart.sx);
+          wbCam.y = wbPanStart.cy + (pos[1] - wbPanStart.sy);
+          wbCamAutoFit = false;
+          clampWbCam();
+          redrawWb();
+          return;
+        }
         if (!wbDrawing) return;
-        ev.preventDefault();
+        if (ev.cancelable) ev.preventDefault();
         const normPt = normalizeWbPt(getWbPos(ev));
         const color = document.getElementById("wb-color").value;
         const size = Number(document.getElementById("wb-size").value);
@@ -5703,8 +5979,11 @@
           if (prev && prev[0] === normPt[0] && prev[1] === normPt[1]) return;
           wbCurrentPoints.push(normPt);
           wbUnsentPts.push(normPt);
-          if (wbTool === "pen" || wbTool === "eraser") drawWbSegment(cv.getContext("2d"), wbLocalLiveStroke, prev, normPt);
-          else redrawWb();
+          if (wbTool === "pen" || wbTool === "eraser") {
+            const ctx = cv.getContext("2d");
+            applyWbTransform(ctx);
+            drawWbSegment(ctx, wbLocalLiveStroke, prev, normPt);
+          } else redrawWb();
           // Throttle streaming to ~25ms so ink appears live with tiny packets
           if (!wbFlushTimer) wbFlushTimer = setTimeout(flushWbPoints, 25);
         } else {
@@ -5718,6 +5997,13 @@
         }
       };
       const end = ev => {
+        if (ev.touches && ev.touches.length < 2) wbPinching = false;
+        if (!ev.touches || ev.touches.length === 0) wbBlockDrawUntilRelease = false;
+        if (wbPanning) {
+          wbPanning = false;
+          wbPanStart = null;
+          return;
+        }
         if (!wbDrawing) return;
         wbDrawing = false;
         clearTimeout(wbFlushTimer); wbFlushTimer = null;
@@ -5742,8 +6028,21 @@
         wbCurrentStrokeId = "";
         pushWbStroke(st);
       };
-      cv.addEventListener("mousedown", start); cv.addEventListener("mousemove", move); window.addEventListener("mouseup", end);
-      cv.addEventListener("touchstart", start, { passive: false }); cv.addEventListener("touchmove", move, { passive: false }); cv.addEventListener("touchend", end);
+      const wheel = ev => {
+        ev.preventDefault();
+        const r = cv.getBoundingClientRect();
+        const cx = ev.clientX - r.left;
+        const cy = ev.clientY - r.top;
+        wbZoomAt(ev.deltaY < 0 ? 1.15 : 0.87, cx, cy);
+      };
+      cv.addEventListener("mousedown", start);
+      cv.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", end);
+      cv.addEventListener("wheel", wheel, { passive: false });
+      cv.addEventListener("touchstart", start, { passive: false });
+      cv.addEventListener("touchmove", move, { passive: false });
+      cv.addEventListener("touchend", end);
+      cv.addEventListener("touchcancel", end);
     }
     function pushWbStroke(st) {
       if (!st.id) st.id = makeWbStrokeId();
