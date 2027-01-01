@@ -375,9 +375,9 @@
        [9] VOICE / VIDEO CALL, WHITEBOARD & LEADER MODERATION
        ===================================================================== */
     .call-modal-card {
-      width: 100%; max-width: 1140px; height: 92vh; max-height: 92vh;
+      width: 100%; max-width: 1140px; height: 88vh; max-height: 88vh;
       background: #0D1210; border: 1px solid var(--emerald-border); border-radius: var(--radius-lg);
-      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      padding: 14px 14px 18px; display: flex; flex-direction: column; gap: 10px;
       box-shadow: 0 24px 80px rgba(0,0,0,0.85); overflow-y: auto;
     }
     .call-header {
@@ -403,9 +403,21 @@
       border-radius: 14px; aspect-ratio: 16 / 10; min-height: 150px; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
     }
-    .call-video-tile video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+    .call-video-tile video {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; background: #000; opacity: 0; transition: opacity 0.18s ease;
+    }
+    .call-video-tile video.has-frame { opacity: 1; }
     .call-video-tile video.screen-fit { object-fit: contain; }
-    .call-tile-avatar { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+    .call-tile-avatar {
+      position: relative; z-index: 2; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .call-cam-wait {
+      font-size: 0.72rem; font-weight: 600; color: var(--emerald);
+      background: rgba(16,185,129,0.12); border: 1px solid var(--emerald-border);
+      padding: 2px 8px; border-radius: 999px;
+    }
     .call-tile-avatar .avatar-big {
       width: 68px; height: 68px; border-radius: 50%; overflow: hidden;
       background: var(--emerald-soft); border: 2px solid var(--emerald-border);
@@ -413,23 +425,11 @@
     }
     .call-tile-avatar .avatar-big img { width: 100%; height: 100%; object-fit: cover; }
     .call-tile-label {
-      position: absolute; bottom: 8px; inset-inline-start: 8px; max-width: calc(100% - 16px);
+      position: absolute; z-index: 3; bottom: 8px; inset-inline-start: 8px; max-width: calc(100% - 16px);
       padding: 3px 9px; border-radius: 8px; background: rgba(0,0,0,0.72);
       font-size: 0.74rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .call-tile-mod { position: absolute; top: 8px; inset-inline-end: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
-    .call-tile-mod-btn {
-      padding: 3px 7px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(0,0,0,0.72); color: #fff; font-size: 0.7rem; font-weight: 700; cursor: pointer;
-    }
-    .call-tile-mod-btn:hover { background: rgba(16,185,129,0.28); border-color: var(--emerald); }
-    .call-tile-mod-btn.muted { background: rgba(245,158,11,0.3); border-color: rgba(245,158,11,0.6); color: #FCD34D; }
-    .call-tile-mod-btn.danger { background: rgba(239,68,68,0.32); border-color: rgba(239,68,68,0.65); color: #FCA5A5; }
-    .call-tile-mod-btn.danger:hover { background: var(--danger); color: #fff; }
-
-    .call-part-drawer {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+    .call-tile-mod { position: absolute; z-index: 3; top: 8px; inset-inline-end: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
     }
     .call-part-row {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -1654,6 +1654,8 @@
     let allLiveCalls = {};
     let callPollTimer = null;
     let callTimerInterval = null;
+    let callPollTick = 0;
+    let callBgSyncCounter = 0;
     let callStartedAt = 0;
     let callViewMode = "videos";
     let callPeopleOpen = false;
@@ -4450,6 +4452,9 @@
       callJoinedAtTs = Date.now();
       callSessionId = "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       callStartedAt = Date.now();
+      callPollTick = 0;
+      const gridEl = document.getElementById("call-video-grid");
+      if (gridEl) gridEl.innerHTML = "";
 
       document.getElementById("call-room-title").textContent = getChatDisplayTitle(roomKey);
       document.getElementById("call-mini-title").textContent = getChatDisplayTitle(roomKey);
@@ -4462,11 +4467,14 @@
       setCallViewMode(startBoard ? "split" : "videos");
       bindWbEvents();
 
+      const audioConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+      const videoConstraints = { width: { ideal: 640, max: 640 }, height: { ideal: 360, max: 480 }, frameRate: { ideal: 20, max: 24 } };
       try {
-        callLocalStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: !!withVideo });
+        callLocalStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: withVideo ? videoConstraints : false });
+        if (withVideo) callLocalStream.getVideoTracks().forEach(t => { try { t.contentHint = "motion"; } catch (err) {} });
       } catch (e) {
         try {
-          callLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          callLocalStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
           callCamEnabled = false;
         } catch (e2) {
           callLocalStream = null;
@@ -4527,9 +4535,15 @@
       if (currentUser.Role !== "ADMIN" && callMeta.micsLocked && callMicMuted) { toast("الميكروفونات مقفولة من الليدر."); return; }
       if (!callLocalStream || !callLocalStream.getAudioTracks().length) {
         try {
-          const ns = await navigator.mediaDevices.getUserMedia({ audio: true });
-          if (!callLocalStream) callLocalStream = ns; else ns.getAudioTracks().forEach(t => callLocalStream.addTrack(t));
+          const ns = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+          const aTrack = ns.getAudioTracks()[0];
+          if (!callLocalStream) callLocalStream = ns; else callLocalStream.addTrack(aTrack);
           callMicMuted = false;
+          // Attach newly unlocked mic track to already connected peers
+          Object.values(callPeers).forEach(p => {
+            const sender = getAudioSender(p.pc);
+            if (sender) sender.replaceTrack(aTrack).then(() => applyAudioSenderPriority(sender)).catch(() => {});
+          });
         } catch (e) { toast("Allow microphone access in your browser."); return; }
       } else {
         callMicMuted = !callMicMuted;
@@ -4538,22 +4552,89 @@
       updateCallControlButtons(); syncMyCallPresence(); renderCallVideoGrid();
     }
 
+    // Helper: reliably find the audio or video sender even when track is initially null
+    function getAudioSender(pc) {
+      const trans = pc.getTransceivers ? pc.getTransceivers() : [];
+      const at = trans.find(tr => (tr.sender && tr.sender.track && tr.sender.track.kind === "audio") || (tr.receiver && tr.receiver.track && tr.receiver.track.kind === "audio"));
+      if (at && at.sender) return at.sender;
+      return pc.getSenders().find(s => s.track && s.track.kind === "audio") || null;
+    }
+
+    function getVideoSender(pc) {
+      const trans = pc.getTransceivers ? pc.getTransceivers() : [];
+      const vt = trans.find(tr => (tr.sender && tr.sender.track && tr.sender.track.kind === "video") || (tr.receiver && tr.receiver.track && tr.receiver.track.kind === "video"));
+      if (vt && vt.sender) return vt.sender;
+      return pc.getSenders().find(s => s.track && s.track.kind === "video") || null;
+    }
+
+    // Helper: prioritize audio packets so TURN Relay congestion never delays voice
+    function applyAudioSenderPriority(sender) {
+      if (!sender || !sender.getParameters || !sender.setParameters) return;
+      try {
+        const params = sender.getParameters();
+        if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+        params.encodings[0].priority = "high";
+        params.encodings[0].networkPriority = "high";
+        sender.setParameters(params).catch(() => {});
+      } catch (e) {}
+    }
+
+    // Helper: cap cam/screen bitrate so free TURN Relay stays smooth without audio lag
+    function applySenderBitrateCap(sender, isScreen) {
+      if (!sender || !sender.getParameters || !sender.setParameters) return;
+      try {
+        const params = sender.getParameters();
+        if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+        params.encodings[0].maxBitrate = isScreen ? 900000 : 450000;
+        params.encodings[0].maxFramerate = isScreen ? 20 : 24;
+        params.encodings[0].priority = "low";
+        params.encodings[0].networkPriority = "low";
+        params.degradationPreference = isScreen ? "maintain-resolution" : "maintain-framerate";
+        sender.setParameters(params).catch(() => {});
+      } catch (e) {}
+    }
+
+    // Helper: minimize jitter buffer delay on incoming audio tracks
+    function tuneReceiverLatency(receiver) {
+      if (!receiver) return;
+      try { if ("playoutDelayHint" in receiver) receiver.playoutDelayHint = 0; } catch (e) {}
+      try { if ("jitterBufferTarget" in receiver) receiver.jitterBufferTarget = 0; } catch (e) {}
+    }
+
     async function toggleCallCam() {
       if (!callCamEnabled) {
         try {
-          const vs = await navigator.mediaDevices.getUserMedia({ video: true });
-          const vTrack = vs.getVideoTracks()[0];
-          if (!callLocalStream) callLocalStream = new MediaStream([vTrack]);
-          else { callLocalStream.getVideoTracks().forEach(t => { t.stop(); callLocalStream.removeTrack(t); }); callLocalStream.addTrack(vTrack); }
-          callCamEnabled = true;
-          Object.values(callPeers).forEach(p => {
-            const sender = p.pc.getSenders().find(s => s.track && s.track.kind === "video") || p.pc.getTransceivers().find(tr => tr.receiver && tr.receiver.track && tr.receiver.track.kind === "video")?.sender;
-            if (sender) sender.replaceTrack(vTrack).catch(() => {});
+          const vs = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640, max: 640 }, height: { ideal: 360, max: 480 }, frameRate: { ideal: 20, max: 24 } }
           });
+          const vTrack = vs.getVideoTracks()[0];
+          try { vTrack.contentHint = "motion"; } catch (err) {}
+          if (!callLocalStream) callLocalStream = new MediaStream([vTrack]);
+          else {
+            callLocalStream.getVideoTracks().forEach(t => { t.stop(); callLocalStream.removeTrack(t); });
+            callLocalStream.addTrack(vTrack);
+          }
+          callCamEnabled = true;
+          if (!callScreenStream) {
+            Object.values(callPeers).forEach(p => {
+              const sender = getVideoSender(p.pc);
+              if (sender) sender.replaceTrack(vTrack).then(() => applySenderBitrateCap(sender, false)).catch(() => {});
+            });
+          } else {
+            toast("الكاميرا جاهزة — هتظهر بعد ما توقف مشاركة الشاشة.");
+          }
         } catch (e) { toast("Camera unavailable or blocked."); return; }
       } else {
         callCamEnabled = false;
-        if (callLocalStream) callLocalStream.getVideoTracks().forEach(t => t.enabled = false);
+        if (callLocalStream) {
+          callLocalStream.getVideoTracks().forEach(t => { t.stop(); callLocalStream.removeTrack(t); });
+        }
+        if (!callScreenStream) {
+          Object.values(callPeers).forEach(p => {
+            const sender = getVideoSender(p.pc);
+            if (sender) sender.replaceTrack(null).catch(() => {});
+          });
+        }
       }
       updateCallControlButtons(); syncMyCallPresence(); renderCallVideoGrid();
     }
@@ -4562,45 +4643,101 @@
       if (callScreenStream) { stopScreenShare(); return; }
       if (currentUser.Role !== "ADMIN" && callMeta.shareLocked) { toast("مشاركة الشاشة مقفولة من الليدر."); return; }
       try {
-        callScreenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        callScreenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { width: { max: 1280 }, height: { max: 720 }, frameRate: { ideal: 15, max: 20 } },
+          audio: false
+        });
         const sTrack = callScreenStream.getVideoTracks()[0];
+        try { sTrack.contentHint = "detail"; } catch (err) {}
         sTrack.onended = () => stopScreenShare();
         Object.values(callPeers).forEach(p => {
-          const sender = p.pc.getSenders().find(s => s.track && s.track.kind === "video") || p.pc.getTransceivers().find(tr => tr.receiver && tr.receiver.track && tr.receiver.track.kind === "video")?.sender;
-          if (sender) sender.replaceTrack(sTrack).catch(() => {});
+          const sender = getVideoSender(p.pc);
+          if (sender) sender.replaceTrack(sTrack).then(() => applySenderBitrateCap(sender, true)).catch(() => {});
         });
         updateCallControlButtons(); syncMyCallPresence(); renderCallVideoGrid();
       } catch (e) {}
     }
     function stopScreenShare() {
       if (callScreenStream) { callScreenStream.getTracks().forEach(t => t.stop()); callScreenStream = null; }
-      const camTrack = callLocalStream && callLocalStream.getVideoTracks()[0] && callCamEnabled ? callLocalStream.getVideoTracks()[0] : null;
+      const camTrack = (callCamEnabled && callLocalStream) ? (callLocalStream.getVideoTracks().find(t => t.readyState === "live") || null) : null;
       Object.values(callPeers).forEach(p => {
-        const sender = p.pc.getSenders().find(s => s.track && s.track.kind === "video");
-        if (sender) sender.replaceTrack(camTrack).catch(() => {});
+        const sender = getVideoSender(p.pc);
+        if (sender) sender.replaceTrack(camTrack).then(() => { if (camTrack) applySenderBitrateCap(sender, false); }).catch(() => {});
       });
       updateCallControlButtons(); syncMyCallPresence(); renderCallVideoGrid();
     }
 
-    function createPeerConnection(peerId, peerInfo) {
+    // Answerer attaches local tracks AFTER setRemoteDescription so audio/video MIDs always match
+    async function attachLocalTracksToAnswerer(pc) {
+      const audioTrack = (callLocalStream && callLocalStream.getAudioTracks()[0]) || null;
+      const videoTrack = (callScreenStream && callScreenStream.getVideoTracks()[0])
+        || (callCamEnabled && callLocalStream && callLocalStream.getVideoTracks()[0])
+        || null;
+
+      const transceivers = pc.getTransceivers ? pc.getTransceivers() : [];
+      const audioTr = transceivers.find(tr => tr.receiver && tr.receiver.track && tr.receiver.track.kind === "audio");
+      const videoTr = transceivers.find(tr => tr.receiver && tr.receiver.track && tr.receiver.track.kind === "video");
+
+      if (audioTr) {
+        try { audioTr.direction = "sendrecv"; } catch (e) {}
+        if (audioTrack) await audioTr.sender.replaceTrack(audioTrack).catch(() => {});
+        applyAudioSenderPriority(audioTr.sender);
+      } else if (audioTrack) {
+        const s = pc.addTrack(audioTrack, callLocalStream);
+        applyAudioSenderPriority(s);
+      }
+
+      if (videoTr) {
+        try { videoTr.direction = "sendrecv"; } catch (e) {}
+        if (videoTrack) {
+          await videoTr.sender.replaceTrack(videoTrack).catch(() => {});
+          applySenderBitrateCap(videoTr.sender, !!callScreenStream);
+        }
+      } else if (videoTrack) {
+        const s = pc.addTrack(videoTrack, callScreenStream || callLocalStream);
+        applySenderBitrateCap(s, !!callScreenStream);
+      }
+    }
+
+    function createPeerConnection(peerId, peerInfo, isAnswerer) {
       if (callPeers[peerId]) { try { callPeers[peerId].pc.close(); } catch (e) {} }
       const pc = new RTCPeerConnection({ iceServers: activeIceServers });
       const remoteStream = new MediaStream();
       const peerObj = { pc, iceQueue: [], remoteStream, connState: "connecting", hasRelay: false, offerSentAt: 0, email: peerInfo.email || "", name: peerInfo.name || peerId };
       callPeers[peerId] = peerObj;
 
-      const audioTrack = callLocalStream && callLocalStream.getAudioTracks()[0];
-      if (audioTrack) pc.addTrack(audioTrack, callLocalStream);
-      else pc.addTransceiver("audio", { direction: "sendrecv" });
+      // Only pre-add transceivers for the offerer; answerer binds after setRemoteDescription
+      if (!isAnswerer) {
+        const audioTrack = callLocalStream && callLocalStream.getAudioTracks()[0];
+        if (audioTrack) {
+          const aSender = pc.addTrack(audioTrack, callLocalStream);
+          applyAudioSenderPriority(aSender);
+        } else {
+          const aTr = pc.addTransceiver("audio", { direction: "sendrecv" });
+          applyAudioSenderPriority(aTr.sender);
+        }
 
-      const videoTrack = (callScreenStream && callScreenStream.getVideoTracks()[0]) || (callCamEnabled && callLocalStream && callLocalStream.getVideoTracks()[0]);
-      if (videoTrack) pc.addTrack(videoTrack, callScreenStream || callLocalStream);
-      else pc.addTransceiver("video", { direction: "sendrecv" });
+        const videoTrack = (callScreenStream && callScreenStream.getVideoTracks()[0]) || (callCamEnabled && callLocalStream && callLocalStream.getVideoTracks()[0]);
+        if (videoTrack) {
+          const vSender = pc.addTrack(videoTrack, callScreenStream || callLocalStream);
+          applySenderBitrateCap(vSender, !!callScreenStream);
+        } else {
+          pc.addTransceiver("video", { direction: "sendrecv" });
+        }
+      }
 
       pc.ontrack = ev => {
         const track = ev.track;
+        if (ev.receiver) tuneReceiverLatency(ev.receiver);
         if (!remoteStream.getTracks().some(t => t.id === track.id)) remoteStream.addTrack(track);
-        attachRemoteAudio(peerId, remoteStream);
+        if (track.kind === "audio") {
+          attachRemoteAudio(peerId, remoteStream);
+        } else if (track.kind === "video") {
+          // Immediately refresh tile when camera frames start/stop flowing
+          track.onunmute = () => renderCallVideoGrid();
+          track.onmute = () => renderCallVideoGrid();
+          track.onended = () => renderCallVideoGrid();
+        }
         renderCallVideoGrid();
       };
       pc.onicecandidate = ev => {
@@ -4628,12 +4765,26 @@
       }).catch(() => {});
     }
 
+    // Play ONLY the audio track in the hidden audio element without resetting active playback
     function attachRemoteAudio(peerId, stream) {
       const bin = document.getElementById("call-remote-audio-bin"); if (!bin) return;
+      const audioTrack = stream && stream.getAudioTracks().find(t => t.readyState === "live");
+      if (!audioTrack) return;
       let a = document.getElementById("raudio-" + peerId);
-      if (!a) { a = document.createElement("audio"); a.id = "raudio-" + peerId; a.autoplay = true; a.playsInline = true; bin.appendChild(a); }
-      if (a.srcObject !== stream) a.srcObject = stream;
-      a.play().catch(() => {});
+      if (!a) {
+        a = document.createElement("audio");
+        a.id = "raudio-" + peerId;
+        a.autoplay = true;
+        a.playsInline = true;
+        bin.appendChild(a);
+      }
+      if (a.dataset.trackId !== audioTrack.id) {
+        a.dataset.trackId = audioTrack.id;
+        a.srcObject = new MediaStream([audioTrack]);
+        a.play().catch(() => {});
+      } else if (a.paused) {
+        a.play().catch(() => {});
+      }
     }
     function enableRemoteAudio() {
       document.querySelectorAll("#call-remote-audio-bin audio").forEach(a => a.play().catch(() => {}));
@@ -4673,6 +4824,8 @@
       if (!activeCallKey || !currentUser || !FIREBASE_DB_URL) return;
       const fk = fbChatKey(activeCallKey);
       const myId = getMyPeerId();
+      callPollTick++;
+      const shouldFetchBoard = callViewMode !== "videos" || (callPollTick % 4 === 0);
       try {
         const [partR, metaR, kickR, sigR, cmdR, boardR] = await Promise.all([
           fetch(fbPath(`calls/${fk}/participants`)),
@@ -4680,7 +4833,7 @@
           fetch(fbPath(`calls/${fk}/kicked`)),
           fetch(fbPath(`calls/${fk}/signals/${myId}`)),
           fetch(fbPath(`calls/${fk}/commands/${myId}`)),
-          fetch(fbPath(`calls/${fk}/board`))
+          shouldFetchBoard ? fetch(fbPath(`calls/${fk}/board`)) : Promise.resolve(null)
         ]);
 
         fetch(fbPath(`calls/${fk}/participants/${myId}/heartbeat`), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Date.now()) }).catch(() => {});
@@ -4746,7 +4899,7 @@
           for (const pid of Object.keys(callParticipants)) {
             if (pid === myId) continue;
             if (!callPeers[pid]) {
-              const pObj = createPeerConnection(pid, callParticipants[pid]);
+              const pObj = createPeerConnection(pid, callParticipants[pid], false);
               if (myId < pid) {
                 try {
                   const offer = await pObj.pc.createOffer();
@@ -4783,9 +4936,10 @@
               const pid = s.from;
               const info = callParticipants[pid] || { email: "", name: pid };
               if (s.type === "offer") {
-                const pObj = createPeerConnection(pid, info);
+                const pObj = createPeerConnection(pid, info, true);
                 try {
                   await pObj.pc.setRemoteDescription(new RTCSessionDescription({ type: "offer", sdp: s.sdp }));
+                  await attachLocalTracksToAnswerer(pObj.pc);
                   while (pObj.iceQueue.length) { await pObj.pc.addIceCandidate(new RTCIceCandidate(pObj.iceQueue.shift())).catch(() => {}); }
                   const ans = await pObj.pc.createAnswer();
                   await pObj.pc.setLocalDescription(ans);
@@ -4827,37 +4981,134 @@
       } catch (e) {}
     }
 
+    // Incremental in-place DOM update so video elements are NEVER destroyed/flickered
     function renderCallVideoGrid() {
       const grid = document.getElementById("call-video-grid"); if (!grid || !currentUser) return;
       const myId = getMyPeerId();
       const isAdmin = currentUser.Role === "ADMIN";
       const ids = [myId, ...Object.keys(callParticipants).filter(id => id !== myId)];
+      const keepTileIds = new Set(ids.map(pid => "vtile-" + pid));
 
-      grid.innerHTML = ids.map(pid => {
+      // Remove tiles only for participants who actually left
+      Array.from(grid.children).forEach(child => {
+        if (!keepTileIds.has(child.id)) child.remove();
+      });
+
+      ids.forEach(pid => {
         const isMe = pid === myId;
-        const info = isMe ? { name: "You", email: currentUser.Email, role: currentUser.Role, muted: callMicMuted, cam: callCamEnabled, screen: !!callScreenStream } : (callParticipants[pid] || { name: pid });
+        const info = isMe
+          ? { name: "You", email: currentUser.Email, role: currentUser.Role, muted: callMicMuted, cam: callCamEnabled, screen: !!callScreenStream }
+          : (callParticipants[pid] || { name: pid });
         const src = getMemberAvatar(info.email);
         const ini = String(info.name || "M").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
         const pObj = !isMe ? callPeers[pid] : null;
-        const showVideo = isMe ? !!(callScreenStream || callCamEnabled) : !!(info.screen || info.cam || (pObj && pObj.remoteStream.getVideoTracks().some(t => t.readyState === "live" && !t.muted)));
-        const connLabel = isMe ? (currentUser.Role === "ADMIN" ? " 👑" : "") : (pObj && pObj.connState === "connected" ? (pObj.hasRelay ? " · 🟢 Relay" : " · 🟢 Connected") : (pObj && pObj.connState === "failed" ? " · 🔴 Failed" : " · 🟡 Connecting"));
-        const modBtns = (!isMe && isAdmin) ? `<div class="call-tile-mod">
-          <button type="button" class="call-tile-mod-btn ${info.muted ? "muted" : ""}" onclick="leaderSendCmd('${escapeHtml(pid)}', 'mute')" title="Mute">🔇</button>
-          ${info.cam ? `<button type="button" class="call-tile-mod-btn" onclick="leaderSendCmd('${escapeHtml(pid)}', 'stop_cam')" title="Stop Cam">📵</button>` : ""}
-          ${info.screen ? `<button type="button" class="call-tile-mod-btn" onclick="leaderSendCmd('${escapeHtml(pid)}', 'stop_share')" title="Stop Share">🛑</button>` : ""}
-          <button type="button" class="call-tile-mod-btn danger" onclick="leaderKickPeer('${escapeHtml(pid)}')">✕ Kick</button>
-        </div>` : "";
-        return `<div class="call-video-tile" id="vtile-${escapeHtml(pid)}">
-          ${showVideo ? `<video id="vid-${escapeHtml(pid)}" class="${info.screen ? "screen-fit" : ""}" autoplay playsinline ${isMe ? "muted" : ""}></video>` : `<div class="call-tile-avatar"><div class="avatar-big">${src ? `<img src="${src}" alt="" />` : escapeHtml(ini)}</div></div>`}
-          ${modBtns}
-          <div class="call-tile-label">${escapeHtml(info.name || pid)}${info.muted ? " 🔇" : ""}${connLabel}</div>
-        </div>`;
-      }).join("");
+        const targetVideoTrack = isMe
+          ? ((callScreenStream && callScreenStream.getVideoTracks().find(t => t.readyState === "live"))
+            || (callCamEnabled && callLocalStream && callLocalStream.getVideoTracks().find(t => t.readyState === "live"))
+            || null)
+          : (pObj ? (pObj.remoteStream.getVideoTracks().find(t => t.readyState === "live") || null) : null);
 
-      ids.forEach(pid => {
-        const v = document.getElementById("vid-" + pid); if (!v) return;
-        const stream = pid === myId ? (callScreenStream || callLocalStream) : (callPeers[pid] ? callPeers[pid].remoteStream : null);
-        if (stream && v.srcObject !== stream) v.srcObject = stream;
+        const showVideoWanted = isMe ? !!targetVideoTrack : !!(info.screen || info.cam || (targetVideoTrack && !targetVideoTrack.muted));
+        const connLabel = isMe
+          ? (currentUser.Role === "ADMIN" ? " 👑" : "")
+          : (pObj && pObj.connState === "connected" ? (pObj.hasRelay ? " · 🟢 Relay" : " · 🟢 Connected") : (pObj && pObj.connState === "failed" ? " · 🔴 Failed" : " · 🟡 Connecting"));
+        const nextLabel = `${info.name || pid}${info.muted ? " 🔇" : ""}${connLabel}`;
+
+        let tile = document.getElementById("vtile-" + pid);
+        if (!tile) {
+          tile = document.createElement("div");
+          tile.className = "call-video-tile";
+          tile.id = "vtile-" + pid;
+
+          const v = document.createElement("video");
+          v.id = "vid-" + pid;
+          v.autoplay = true;
+          v.playsInline = true;
+          // Always muted on <video>: remote audio plays once in #call-remote-audio-bin (prevents double-audio & autoplay blocks)
+          v.muted = true;
+          v.dataset.trackId = "";
+
+          const avWrap = document.createElement("div");
+          avWrap.className = "call-tile-avatar";
+          avWrap.innerHTML = `<div class="avatar-big" data-sig=""></div><span class="call-cam-wait hidden">Loading camera...</span>`;
+
+          const onFrameReady = () => {
+            if (v.videoWidth > 0 && v.dataset.trackId) {
+              v.classList.add("has-frame");
+              avWrap.classList.add("hidden");
+            }
+          };
+          v.addEventListener("loadeddata", onFrameReady);
+          v.addEventListener("playing", onFrameReady);
+          v.addEventListener("resize", onFrameReady);
+
+          const modEl = document.createElement("div");
+          modEl.className = "call-tile-mod hidden";
+          modEl.dataset.sig = "";
+
+          const lblEl = document.createElement("div");
+          lblEl.className = "call-tile-label";
+
+          tile.appendChild(v);
+          tile.appendChild(avWrap);
+          tile.appendChild(modEl);
+          tile.appendChild(lblEl);
+          grid.appendChild(tile);
+        }
+
+        const v = tile.querySelector("video");
+        const avWrap = tile.querySelector(".call-tile-avatar");
+        const bigAv = avWrap.querySelector(".avatar-big");
+        const waitEl = avWrap.querySelector(".call-cam-wait");
+        const modEl = tile.querySelector(".call-tile-mod");
+        const lblEl = tile.querySelector(".call-tile-label");
+
+        // Update avatar only if changed
+        const avatarSig = `${src}|${ini}`;
+        if (bigAv.dataset.sig !== avatarSig) {
+          bigAv.dataset.sig = avatarSig;
+          bigAv.innerHTML = src ? `<img src="${src}" alt="" />` : escapeHtml(ini);
+        }
+
+        // Attach video-only MediaStream only when the video track actually changes
+        v.classList.toggle("screen-fit", !!info.screen);
+        if (showVideoWanted && targetVideoTrack) {
+          if (v.dataset.trackId !== targetVideoTrack.id) {
+            v.dataset.trackId = targetVideoTrack.id;
+            v.classList.remove("has-frame");
+            v.srcObject = new MediaStream([targetVideoTrack]);
+            v.muted = true;
+            v.play().catch(() => {});
+          } else if (v.paused) {
+            v.play().catch(() => {});
+          }
+        } else if (v.dataset.trackId) {
+          v.dataset.trackId = "";
+          v.srcObject = null;
+          v.classList.remove("has-frame");
+        }
+
+        const hasFrame = showVideoWanted && !!targetVideoTrack && v.videoWidth > 0 && v.readyState >= 2;
+        v.classList.toggle("has-frame", hasFrame);
+        avWrap.classList.toggle("hidden", hasFrame);
+        if (waitEl) waitEl.classList.toggle("hidden", !(showVideoWanted && !hasFrame));
+
+        // Update label only if text changed
+        if (lblEl.textContent !== nextLabel) lblEl.textContent = nextLabel;
+
+        // Update Leader moderation buttons only if state changed
+        const showMod = !isMe && isAdmin;
+        const modSig = showMod ? `${info.muted ? 1 : 0}|${info.cam ? 1 : 0}|${info.screen ? 1 : 0}` : "none";
+        if (modEl.dataset.sig !== modSig) {
+          modEl.dataset.sig = modSig;
+          modEl.classList.toggle("hidden", !showMod);
+          modEl.innerHTML = showMod ? `
+            <button type="button" class="call-tile-mod-btn ${info.muted ? "muted" : ""}" onclick="leaderSendCmd('${escapeHtml(pid)}', 'mute')" title="Mute">🔇</button>
+            ${info.cam ? `<button type="button" class="call-tile-mod-btn" onclick="leaderSendCmd('${escapeHtml(pid)}', 'stop_cam')" title="Stop Cam">📵</button>` : ""}
+            ${info.screen ? `<button type="button" class="call-tile-mod-btn" onclick="leaderSendCmd('${escapeHtml(pid)}', 'stop_share')" title="Stop Share">🛑</button>` : ""}
+            <button type="button" class="call-tile-mod-btn danger" onclick="leaderKickPeer('${escapeHtml(pid)}')">✕ Kick</button>
+          ` : "";
+        }
       });
     }
 
@@ -4932,6 +5183,8 @@
         }
       }
       activeCallKey = null; callParticipants = {}; callMeta = {}; callKicked = {};
+      const gridEl = document.getElementById("call-video-grid");
+      if (gridEl) gridEl.innerHTML = "";
       document.getElementById("call-modal").classList.add("hidden");
       document.getElementById("call-mini-bar").classList.add("hidden");
     }
@@ -5160,6 +5413,15 @@
     setInterval(() => {
       if (currentUser) {
         updatePresence();
+        // Throttle full background chat sync while actively inside the call window to keep call latency low
+        const callModalEl = document.getElementById("call-modal");
+        const callOpen = activeCallKey && callModalEl && !callModalEl.classList.contains("hidden");
+        if (callOpen) {
+          callBgSyncCounter++;
+          if (callBgSyncCounter % 4 !== 0) return;
+        } else {
+          callBgSyncCounter = 0;
+        }
         syncChatsFromCloud();
       }
     }, 4500);
